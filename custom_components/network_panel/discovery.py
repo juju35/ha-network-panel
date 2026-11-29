@@ -46,12 +46,12 @@ SLOTS: dict[str, tuple[str, str | None, re.Pattern[str]]] = {
     "rate_down": (
         "sensor",
         "data_rate",
-        re.compile(r"down|_rx\b|rate_rx|receiv|download|kb_s_received|stream_down", re.IGNORECASE),
+        re.compile(r"down|_rx\b|rate_rx|receiv|download|kb_s_received|stream_down|inbytes", re.IGNORECASE),
     ),
     "rate_up": (
         "sensor",
         "data_rate",
-        re.compile(r"(?<!down)up|_tx\b|rate_tx|sent|upload|kb_s_sent|stream_up", re.IGNORECASE),
+        re.compile(r"(?<!down)up|_tx\b|rate_tx|sent|upload|kb_s_sent|stream_up|outbytes", re.IGNORECASE),
     ),
     "wan": ("binary_sensor", "connectivity", re.compile(r"wan|connect|link|internet|status", re.IGNORECASE)),
     "uptime": ("sensor", None, re.compile(r"uptime|boot|last_restart|sys_uptime", re.IGNORECASE)),
@@ -82,7 +82,7 @@ WIFI_RE = re.compile(r"wi-?fi|wlan|ssid|guest", re.IGNORECASE)
 PORT_RE = re.compile(r"port[ _-]?(\d{1,2})(?!\d)", re.IGNORECASE)
 DNS_SLOTS = {
     "queries": re.compile(r"^(dns_)?queries(_today)?$|dns_queries_today|^dns_queries$", re.IGNORECASE),
-    "blocked": re.compile(r"blocked(_today)?$|ads_blocked", re.IGNORECASE),
+    "blocked": re.compile(r"dns_queries_blocked$|ads_blocked(_today)?$", re.IGNORECASE),
     "ratio": re.compile(r"ratio|percentage|percent", re.IGNORECASE),
     "speed": re.compile(r"processing|average|speed|response", re.IGNORECASE),
     "clients": re.compile(r"clients", re.IGNORECASE),
@@ -148,7 +148,7 @@ def _match(entry: er.RegistryEntry, pattern: re.Pattern[str]) -> bool:
     return bool(pattern.search(_key(entry)) or pattern.search(_object_id(entry)))
 
 
-def _slots(entities: list[er.RegistryEntry]) -> dict[str, str]:
+def _slots(entities: list[er.RegistryEntry], platform: str = "") -> dict[str, str]:
     """The first entity of each slot (translation key first, then entity id)."""
     found: dict[str, str] = {}
     # A port's own entities (its PoE switch, its counters) are never the device's
@@ -163,6 +163,18 @@ def _slots(entities: list[er.RegistryEntry]) -> dict[str, str]:
             ]
         by_key = [e for e in candidates if pattern.search(_key(e))]
         by_id = [e for e in candidates if pattern.search(_object_id(e))]
+        if platform == "openwrt_ubus" and slot in ("cpu", "ram"):
+            # openwrt_ubus reports memory in MB and load averages next to its percentage sensors: only the
+            # percentages are what the gauges show, and a load average never stands for CPU usage.
+            suffix = "_cpu_usage" if slot == "cpu" else "_memory_usage"
+            preferred = [e for e in by_key + by_id if _object_id(e).endswith(suffix)]
+            if preferred or slot == "cpu":
+                by_key, by_id = preferred, []
+        if platform == "opnsense" and slot in ("rate_down", "rate_up"):
+            # OPNsense has the same rate sensors for every interface: the WAN one is the traffic of the network.
+            preferred = [e for e in by_key + by_id if "_wan_" in _object_id(e)]
+            if preferred:
+                by_key, by_id = preferred, []
         if pick := (by_key or by_id):
             pick = [e for e in pick if e.entity_id not in found.values()]
             if not pick:
@@ -217,7 +229,7 @@ def _device(platform: str, device: dr.DeviceEntry, entities: list[er.RegistryEnt
         manufacturer=device.manufacturer or "",
         sw_version=device.sw_version or "",
         url=device.configuration_url or "",
-        entities=_slots(entities),
+        entities=_slots(entities, platform),
         wifi=[
             e.entity_id for e in entities if e.domain == "switch" and _match(e, WIFI_RE) and not PORT_RE.search(_key(e))
         ],
@@ -390,6 +402,11 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
                     continue
                 item = _device(platform, device, own, switches)
                 # A box integration also tracks the hosts of the network (a NAS, a phone…): only the box itself
+                # openwrt_ubus also makes a device per client it sees (rx/tx counters) and per virtual SSID of each
+                # node (its clients): keep the nodes themselves, routers or access points, told by their system
+                # figures.
+                if platform == "openwrt_ubus" and not any(k in item.entities for k in ("cpu", "ram", "uptime")):
+                    continue
                 if item.kind == "box" and device.id != box_id:
                     continue
                 seen.add(device.id)

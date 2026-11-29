@@ -1,7 +1,7 @@
 """Constants for the Network Panel integration."""
 
 DOMAIN = "network_panel"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 # Files served by the integration, and the sidebar panel (its own path, not /network_panel, so the frontend's panel
 # route never shadows the files)
@@ -41,11 +41,12 @@ ROUTER_PLATFORMS = (
     "openwrt",
     "luci",
     "ubus",
+    "openwrt_ubus",
     "eero",
     "glinet",
 )
 DNS_PLATFORMS = ("adguard", "pi_hole")
-SPEED_PLATFORMS = ("speedtestdotcom", "fastdotcom")
+SPEED_PLATFORMS = ("speedtestdotnet", "speedtestdotcom", "fastdotcom")
 PROXY_PLATFORMS = ("reverse_proxy", "nginx_proxy_manager", "npm")
 SOURCE_PLATFORMS = (*BOX_PLATFORMS, *ROUTER_PLATFORMS, *DNS_PLATFORMS, *SPEED_PLATFORMS, *PROXY_PLATFORMS)
 # Their names in the config flow (brand names: the same in every language)
@@ -74,10 +75,12 @@ SOURCE_NAMES = {
     "openwrt": "OpenWrt",
     "luci": "OpenWrt (LuCI)",
     "ubus": "OpenWrt (ubus)",
+    "openwrt_ubus": "OpenWrt (openwrt_ubus)",
     "eero": "eero",
     "glinet": "GL.iNet",
     "adguard": "AdGuard Home",
     "pi_hole": "Pi-hole",
+    "speedtestdotnet": "Speedtest.net",
     "speedtestdotcom": "Speedtest.net",
     "fastdotcom": "Fast.com",
     "reverse_proxy": "Reverse Proxy",
