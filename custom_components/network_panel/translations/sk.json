@@ -7,20 +7,20 @@
         "data": {
           "sources": "Zdroje",
           "switches": "Ďalšie prepínače",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "aliases": "Aliasy názvov",
+          "kea_leases_sensor": "Senzor Kea nájmov",
+          "kea_reservations_sensor": "Senzor Kea rezervácií",
+          "vlan_map": "Siete (CIDR → názov)",
+          "show_insights": "Panel Prehľady"
         },
         "data_description": {
           "sources": "Integrácie, ktoré panel číta.",
           "switches": "Zariadenia zobrazené ako prepínače okrem tých rozpoznaných podľa modelu (prepínač, ktorého porty sú entity).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "aliases": "Voliteľný JSON objekt mapujúci IP adresu, názov hostiteľa alebo ID entity na popis zobrazený v panely. Predvolene prázdne.",
+          "kea_leases_sensor": "Voliteľný senzor, ktorého atribút rows obsahuje DHCP nájmy (názov hostiteľa, MAC, IP, výrobca). Predvolene prázdne.",
+          "kea_reservations_sensor": "Voliteľný senzor, ktorého atribút rows obsahuje statické rezervácie. Predvolene prázdne.",
+          "vlan_map": "Voliteľný JSON objekt mapujúci IPv4 CIDR prefixy na názvy sietí. Predvolene prázdne.",
+          "show_insights": "Zobraziť voliteľný panel Prehľady (topológia, WAN, SSID, mesh a kapacita)."
         }
       }
     },
@@ -36,20 +36,20 @@
         "data": {
           "sources": "Zdroje",
           "switches": "Ďalšie prepínače",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "show_insights": "Panel Prehľady",
+          "vlan_map": "Siete (CIDR → názov)",
+          "kea_reservations_sensor": "Senzor Kea rezervácií",
+          "kea_leases_sensor": "Senzor Kea nájmov",
+          "aliases": "Aliasy názvov"
         },
         "data_description": {
           "sources": "Integrácie, ktoré panel číta.",
           "switches": "Zariadenia zobrazené ako prepínače okrem tých rozpoznaných podľa modelu (prepínač, ktorého porty sú entity).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "show_insights": "Zobraziť voliteľný panel Prehľady (topológia, WAN, SSID, mesh a kapacita).",
+          "vlan_map": "Voliteľný JSON objekt mapujúci IPv4 CIDR prefixy na názvy sietí. Predvolene prázdne.",
+          "kea_reservations_sensor": "Voliteľný senzor, ktorého atribút rows obsahuje statické rezervácie. Predvolene prázdne.",
+          "kea_leases_sensor": "Voliteľný senzor, ktorého atribút rows obsahuje DHCP nájmy (názov hostiteľa, MAC, IP, výrobca). Predvolene prázdne.",
+          "aliases": "Voliteľný JSON objekt mapujúci IP adresu, názov hostiteľa alebo ID entity na popis zobrazený v panely. Predvolene prázdne."
         }
       }
     }

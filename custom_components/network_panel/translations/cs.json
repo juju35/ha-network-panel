@@ -7,20 +7,20 @@
         "data": {
           "sources": "Zdroje",
           "switches": "Další přepínače",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "aliases": "Alias názvů",
+          "kea_leases_sensor": "Senzor Kea lease",
+          "kea_reservations_sensor": "Senzor Kea rezervací",
+          "vlan_map": "Sítě (CIDR → název)",
+          "show_insights": "Panel Přehledy"
         },
         "data_description": {
           "sources": "Integrace, které panel čte.",
           "switches": "Zařízení zobrazená jako přepínače kromě těch rozpoznaných podle modelu (přepínač, jehož porty jsou entity).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "aliases": "Volitelný JSON objekt mapující IP adresu, název hostitele nebo ID entity na popisek zobrazený v panelu. Ve výchozím nastavení prázdné.",
+          "kea_leases_sensor": "Volitelný senzor, jehož atribut rows obsahuje DHCP lease (hostname, MAC, IP, výrobce). Ve výchozím nastavení prázdné.",
+          "kea_reservations_sensor": "Volitelný senzor, jehož atribut rows obsahuje statické rezervace. Ve výchozím nastavení prázdné.",
+          "vlan_map": "Volitelný JSON objekt mapující IPv4 CIDR prefixy na názvy sítí. Ve výchozím nastavení prázdné.",
+          "show_insights": "Zobrazit volitelný panel Přehledy (topologie, WAN, SSID, mesh a kapacita)."
         }
       }
     },
@@ -36,20 +36,20 @@
         "data": {
           "sources": "Zdroje",
           "switches": "Další přepínače",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "show_insights": "Panel Přehledy",
+          "vlan_map": "Sítě (CIDR → název)",
+          "kea_reservations_sensor": "Senzor Kea rezervací",
+          "kea_leases_sensor": "Senzor Kea lease",
+          "aliases": "Alias názvů"
         },
         "data_description": {
           "sources": "Integrace, které panel čte.",
           "switches": "Zařízení zobrazená jako přepínače kromě těch rozpoznaných podle modelu (přepínač, jehož porty jsou entity).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "show_insights": "Zobrazit volitelný panel Přehledy (topologie, WAN, SSID, mesh a kapacita).",
+          "vlan_map": "Volitelný JSON objekt mapující IPv4 CIDR prefixy na názvy sítí. Ve výchozím nastavení prázdné.",
+          "kea_reservations_sensor": "Volitelný senzor, jehož atribut rows obsahuje statické rezervace. Ve výchozím nastavení prázdné.",
+          "kea_leases_sensor": "Volitelný senzor, jehož atribut rows obsahuje DHCP lease (hostname, MAC, IP, výrobce). Ve výchozím nastavení prázdné.",
+          "aliases": "Volitelný JSON objekt mapující IP adresu, název hostitele nebo ID entity na popisek zobrazený v panelu. Ve výchozím nastavení prázdné."
         }
       }
     }

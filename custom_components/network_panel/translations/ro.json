@@ -7,20 +7,20 @@
         "data": {
           "sources": "Surse",
           "switches": "Alte switch-uri",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "aliases": "Aliasuri de nume",
+          "kea_leases_sensor": "Senzor de închirieri Kea",
+          "kea_reservations_sensor": "Senzor de rezervări Kea",
+          "vlan_map": "Rețele (CIDR → etichetă)",
+          "show_insights": "Filă Analize"
         },
         "data_description": {
           "sources": "Integrările citite de panou.",
           "switches": "Dispozitive afișate ca switch-uri pe lângă cele recunoscute după model (un switch ale cărui porturi sunt entități).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "aliases": "Obiect JSON opțional care asociază o adresă IP, un nume de gazdă sau un ID de entitate cu eticheta afișată în panou. Gol în mod implicit.",
+          "kea_leases_sensor": "Senzor opțional al cărui atribut rows listează închirierile DHCP (nume de gazdă, MAC, IP, producător). Gol în mod implicit.",
+          "kea_reservations_sensor": "Senzor opțional al cărui atribut rows listează rezervările statice. Gol în mod implicit.",
+          "vlan_map": "Obiect JSON opțional care asociază prefixele CIDR IPv4 cu etichete de rețea. Gol în mod implicit.",
+          "show_insights": "Afișează fila opțională Analize (topologie, WAN, SSID, mesh și capacitate)."
         }
       }
     },
@@ -36,20 +36,20 @@
         "data": {
           "sources": "Surse",
           "switches": "Alte switch-uri",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "show_insights": "Filă Analize",
+          "vlan_map": "Rețele (CIDR → etichetă)",
+          "kea_reservations_sensor": "Senzor de rezervări Kea",
+          "kea_leases_sensor": "Senzor de închirieri Kea",
+          "aliases": "Aliasuri de nume"
         },
         "data_description": {
           "sources": "Integrările citite de panou.",
           "switches": "Dispozitive afișate ca switch-uri pe lângă cele recunoscute după model (un switch ale cărui porturi sunt entități).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "show_insights": "Afișează fila opțională Analize (topologie, WAN, SSID, mesh și capacitate).",
+          "vlan_map": "Obiect JSON opțional care asociază prefixele CIDR IPv4 cu etichete de rețea. Gol în mod implicit.",
+          "kea_reservations_sensor": "Senzor opțional al cărui atribut rows listează rezervările statice. Gol în mod implicit.",
+          "kea_leases_sensor": "Senzor opțional al cărui atribut rows listează închirierile DHCP (nume de gazdă, MAC, IP, producător). Gol în mod implicit.",
+          "aliases": "Obiect JSON opțional care asociază o adresă IP, un nume de gazdă sau un ID de entitate cu eticheta afișată în panou. Gol în mod implicit."
         }
       }
     }

@@ -7,20 +7,20 @@
         "data": {
           "sources": "Sources",
           "switches": "Autres switchs",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "aliases": "Alias de noms",
+          "kea_leases_sensor": "Capteur de baux Kea",
+          "kea_reservations_sensor": "Capteur de réservations Kea",
+          "vlan_map": "Réseaux (CIDR vers libellé)",
+          "show_insights": "Onglet Analyses"
         },
         "data_description": {
           "sources": "Intégrations lues par le panneau.",
           "switches": "Appareils affichés comme switchs en plus de ceux reconnus par leur modèle (un switch dont les ports sont des entités).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "aliases": "Objet JSON facultatif associant une adresse IP, un nom d'hôte ou un identifiant d'entité au libellé affiché dans le panneau. Vide par défaut.",
+          "kea_leases_sensor": "Capteur facultatif dont l'attribut rows liste les baux DHCP (nom d'hôte, MAC, IP, fabricant). Vide par défaut.",
+          "kea_reservations_sensor": "Capteur facultatif dont l'attribut rows liste les réservations statiques. Vide par défaut.",
+          "vlan_map": "Objet JSON facultatif associant les préfixes CIDR IPv4 à des libellés de réseau. Vide par défaut.",
+          "show_insights": "Afficher l'onglet facultatif Analyses (topologie, WAN, SSID, maillage et capacité)."
         }
       }
     },
@@ -36,20 +36,20 @@
         "data": {
           "sources": "Sources",
           "switches": "Autres switchs",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "show_insights": "Onglet Analyses",
+          "vlan_map": "Réseaux (CIDR vers libellé)",
+          "kea_reservations_sensor": "Capteur de réservations Kea",
+          "kea_leases_sensor": "Capteur de baux Kea",
+          "aliases": "Alias de noms"
         },
         "data_description": {
           "sources": "Intégrations lues par le panneau.",
           "switches": "Appareils affichés comme switchs en plus de ceux reconnus par leur modèle (un switch dont les ports sont des entités).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "show_insights": "Afficher l'onglet facultatif Analyses (topologie, WAN, SSID, maillage et capacité).",
+          "vlan_map": "Objet JSON facultatif associant les préfixes CIDR IPv4 à des libellés de réseau. Vide par défaut.",
+          "kea_reservations_sensor": "Capteur facultatif dont l'attribut rows liste les réservations statiques. Vide par défaut.",
+          "kea_leases_sensor": "Capteur facultatif dont l'attribut rows liste les baux DHCP (nom d'hôte, MAC, IP, fabricant). Vide par défaut.",
+          "aliases": "Objet JSON facultatif associant une adresse IP, un nom d'hôte ou un identifiant d'entité au libellé affiché dans le panneau. Vide par défaut."
         }
       }
     }

@@ -656,9 +656,18 @@ Object.assign(NetworkPanel.prototype, {
     return `<div class="c"><div class="h"><span>${networkEsc(this._t("insights_vlans"))}</span><span class="s m">${networkEsc(this._t("reserved"))} ${reserved}</span></div><div class="list">${rows}</div></div>`;
   },
 
+  /** CPU, RAM and uptime of a mesh node, formatted the same way in both Insights cards. */
+  _routerBits(r) {
+    const lang = this._lang;
+    const e = r.entities || {};
+    const cpu = networkValue(this._st(e.cpu));
+    const ram = networkValue(this._st(e.ram));
+    const up = networkUptime(this._st(e.uptime), this._now());
+    return [cpu !== null ? `${this._t("cpu")} ${networkNum(lang, cpu, 0)} %` : "", ram !== null ? `${this._t("ram")} ${networkNum(lang, ram, 0)} %` : "", up !== null ? networkDuration(lang, up) : ""].filter(Boolean);
+  },
+
   /** Parent/AP and backhaul type from the trackers, plus the mesh nodes' own gauges. */
   _insightBackhaul() {
-    const lang = this._lang;
     const links = networkTrackers(this._hass.states)
       .map((s) => {
         const a = s.attributes || {};
@@ -674,12 +683,8 @@ Object.assign(NetworkPanel.prototype, {
       .join("");
     const nodes = this._inv.routers
       .map((r) => {
-        const e = r.entities || {};
-        const cpu = networkValue(this._st(e.cpu));
-        const ram = networkValue(this._st(e.ram));
-        const up = networkUptime(this._st(e.uptime), this._now());
-        const bits = [cpu !== null ? `${this._t("cpu")} ${networkNum(lang, cpu, 0)} %` : "", ram !== null ? `${this._t("ram")} ${networkNum(lang, ram, 0)} %` : "", up !== null ? networkDuration(lang, up) : ""].filter(Boolean).join(" · ");
-        return `<div class="arow"><span class="d ok"></span><span class="grow"><b>${networkEsc(r.name)}</b><div class="s m">${networkEsc(bits || r.model || "")}</div></span></div>`;
+        const bits = this._routerBits(r);
+        return `<div class="arow"><span class="d ok"></span><span class="grow"><b>${networkEsc(r.name)}</b><div class="s m">${networkEsc(bits.join(" · ") || r.model || "")}</div></span></div>`;
       })
       .join("");
     const body = nodes || linkRows
@@ -691,7 +696,6 @@ Object.assign(NetworkPanel.prototype, {
   /** Port and node health: real port states and CPU / memory / uptime, no synthetic errors. */
   _insightHealth() {
     const inv = this._inv;
-    const lang = this._lang;
     const rows = [];
     for (const sw of inv.switches) {
       const ports = this._switchPorts(sw);
@@ -701,11 +705,7 @@ Object.assign(NetworkPanel.prototype, {
       rows.push(`<div class="arow ${down.length ? "warn" : ""}"><span class="d ${down.length ? "warn" : "ok"}"></span><span class="grow"><b>${networkEsc(sw.name)}</b><div class="s m">${networkEsc(sub)}</div></span></div>`);
     }
     for (const r of inv.routers) {
-      const e = r.entities || {};
-      const cpu = networkValue(this._st(e.cpu));
-      const ram = networkValue(this._st(e.ram));
-      const up = networkUptime(this._st(e.uptime), this._now());
-      const bits = [cpu !== null ? `${this._t("cpu")} ${networkNum(lang, cpu, 0)} %` : "", ram !== null ? `${this._t("ram")} ${networkNum(lang, ram, 0)} %` : "", up !== null ? networkDuration(lang, up) : ""].filter(Boolean);
+      const bits = this._routerBits(r);
       rows.push(`<div class="arow"><span class="d ok"></span><span class="grow"><b>${networkEsc(r.name)}</b><div class="s m">${networkEsc(bits.length ? bits.join(" · ") : this._t("no_insight_data"))}</div></span></div>`);
     }
     return rows.length ? `<div class="c"><div class="h"><span>${networkEsc(this._t("insights_health"))}</span></div><div class="list">${rows.join("")}</div></div>` : "";

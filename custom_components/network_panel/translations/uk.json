@@ -7,20 +7,20 @@
         "data": {
           "sources": "Джерела",
           "switches": "Інші комутатори",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "aliases": "Псевдоніми назв",
+          "kea_leases_sensor": "Датчик оренди Kea",
+          "kea_reservations_sensor": "Датчик резервацій Kea",
+          "vlan_map": "Мережі (CIDR → мітка)",
+          "show_insights": "Вкладка Аналітика"
         },
         "data_description": {
           "sources": "Інтеграції, які читає панель.",
           "switches": "Пристрої, показані як комутатори, окрім розпізнаних за моделлю (комутатор, порти якого — сутності).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "aliases": "Необов'язковий JSON-об'єкт, що зіставляє IP-адресу, ім'я хоста або ідентифікатор сутності з міткою, яка відображається на панелі. За замовчуванням порожньо.",
+          "kea_leases_sensor": "Необов'язковий датчик, атрибут rows якого містить оренду DHCP (ім'я хоста, MAC, IP, виробник). За замовчуванням порожньо.",
+          "kea_reservations_sensor": "Необов'язковий датчик, атрибут rows якого містить статичні резервації. За замовчуванням порожньо.",
+          "vlan_map": "Необов'язковий JSON-об'єкт, що зіставляє префікси IPv4 CIDR з назвами мереж. За замовчуванням порожньо.",
+          "show_insights": "Показувати необов'язкову вкладку Аналітика (топологія, WAN, SSID, mesh та ємність)."
         }
       }
     },
@@ -36,20 +36,20 @@
         "data": {
           "sources": "Джерела",
           "switches": "Інші комутатори",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "show_insights": "Вкладка Аналітика",
+          "vlan_map": "Мережі (CIDR → мітка)",
+          "kea_reservations_sensor": "Датчик резервацій Kea",
+          "kea_leases_sensor": "Датчик оренди Kea",
+          "aliases": "Псевдоніми назв"
         },
         "data_description": {
           "sources": "Інтеграції, які читає панель.",
           "switches": "Пристрої, показані як комутатори, окрім розпізнаних за моделлю (комутатор, порти якого — сутності).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "show_insights": "Показувати необов'язкову вкладку Аналітика (топологія, WAN, SSID, mesh та ємність).",
+          "vlan_map": "Необов'язковий JSON-об'єкт, що зіставляє префікси IPv4 CIDR з назвами мереж. За замовчуванням порожньо.",
+          "kea_reservations_sensor": "Необов'язковий датчик, атрибут rows якого містить статичні резервації. За замовчуванням порожньо.",
+          "kea_leases_sensor": "Необов'язковий датчик, атрибут rows якого містить оренду DHCP (ім'я хоста, MAC, IP, виробник). За замовчуванням порожньо.",
+          "aliases": "Необов'язковий JSON-об'єкт, що зіставляє IP-адресу, ім'я хоста або ідентифікатор сутності з міткою, яка відображається на панелі. За замовчуванням порожньо."
         }
       }
     }

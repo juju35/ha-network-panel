@@ -7,20 +7,20 @@
         "data": {
           "sources": "Източници",
           "switches": "Други суичове",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "aliases": "Псевдоними на имена",
+          "kea_leases_sensor": "Сензор за Kea наеми",
+          "kea_reservations_sensor": "Сензор за Kea резервации",
+          "vlan_map": "Мрежи (CIDR → етикет)",
+          "show_insights": "Раздел Анализи"
         },
         "data_description": {
           "sources": "Интеграции, които панелът чете.",
           "switches": "Устройства, показвани като суичове освен разпознатите по модела (суич, чиито портове са обекти).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "aliases": "Незадължителен JSON обект, който съпоставя IP адрес, име на хост или идентификатор на обект с етикета, показан в панела. По подразбиране е празен.",
+          "kea_leases_sensor": "Незадължителен сензор, чийто атрибут rows съдържа DHCP наеми (hostname, MAC, IP, производител). По подразбиране е празен.",
+          "kea_reservations_sensor": "Незадължителен сензор, чийто атрибут rows съдържа статични резервации. По подразбиране е празен.",
+          "vlan_map": "Незадължителен JSON обект, който съпоставя IPv4 CIDR префикси с имена на мрежи. По подразбиране е празен.",
+          "show_insights": "Показвай раздела Анализи при включване (топология, WAN, SSID, mesh и капацитет)."
         }
       }
     },
@@ -36,20 +36,20 @@
         "data": {
           "sources": "Източници",
           "switches": "Други суичове",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "show_insights": "Раздел Анализи",
+          "vlan_map": "Мрежи (CIDR → етикет)",
+          "kea_reservations_sensor": "Сензор за Kea резервации",
+          "kea_leases_sensor": "Сензор за Kea наеми",
+          "aliases": "Псевдоними на имена"
         },
         "data_description": {
           "sources": "Интеграции, които панелът чете.",
           "switches": "Устройства, показвани като суичове освен разпознатите по модела (суич, чиито портове са обекти).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "show_insights": "Показвай раздела Анализи при включване (топология, WAN, SSID, mesh и капацитет).",
+          "vlan_map": "Незадължителен JSON обект, който съпоставя IPv4 CIDR префикси с имена на мрежи. По подразбиране е празен.",
+          "kea_reservations_sensor": "Незадължителен сензор, чийто атрибут rows съдържа статични резервации. По подразбиране е празен.",
+          "kea_leases_sensor": "Незадължителен сензор, чийто атрибут rows съдържа DHCP наеми (hostname, MAC, IP, производител). По подразбиране е празен.",
+          "aliases": "Незадължителен JSON обект, който съпоставя IP адрес, име на хост или идентификатор на обект с етикета, показан в панела. По подразбиране е празен."
         }
       }
     }

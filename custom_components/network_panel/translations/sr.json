@@ -7,20 +7,20 @@
         "data": {
           "sources": "Извори",
           "switches": "Остали свичеви",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "aliases": "Псеудоними имена",
+          "kea_leases_sensor": "Сензор Kea закупа",
+          "kea_reservations_sensor": "Сензор Kea резервација",
+          "vlan_map": "Мреже (CIDR → ознака)",
+          "show_insights": "Картица Увиди"
         },
         "data_description": {
           "sources": "Интеграције које панел чита.",
           "switches": "Уређаји приказани као свичеви поред оних препознатих по моделу (свич чији су портови ентитети).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "aliases": "Опциони JSON објекат који пресликава IP адресу, име домаћина или ID ентитета у ознаку приказану у панелу. Подразумевано празно.",
+          "kea_leases_sensor": "Опциони сензор чији атрибут rows садржи DHCP закупе (назив домаћина, MAC, IP, произвођач). Подразумевано празно.",
+          "kea_reservations_sensor": "Опциони сензор чији атрибут rows садржи статичке резервације. Подразумевано празно.",
+          "vlan_map": "Опциони JSON објекат који пресликава IPv4 CIDR префиксе у називе мрежа. Подразумевано празно.",
+          "show_insights": "Прикажи опциону картицу Увиди (топологија, WAN, SSID, mesh и капацитет)."
         }
       }
     },
@@ -36,20 +36,20 @@
         "data": {
           "sources": "Извори",
           "switches": "Остали свичеви",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "show_insights": "Картица Увиди",
+          "vlan_map": "Мреже (CIDR → ознака)",
+          "kea_reservations_sensor": "Сензор Kea резервација",
+          "kea_leases_sensor": "Сензор Kea закупа",
+          "aliases": "Псеудоними имена"
         },
         "data_description": {
           "sources": "Интеграције које панел чита.",
           "switches": "Уређаји приказани као свичеви поред оних препознатих по моделу (свич чији су портови ентитети).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "show_insights": "Прикажи опциону картицу Увиди (топологија, WAN, SSID, mesh и капацитет).",
+          "vlan_map": "Опциони JSON објекат који пресликава IPv4 CIDR префиксе у називе мрежа. Подразумевано празно.",
+          "kea_reservations_sensor": "Опциони сензор чији атрибут rows садржи статичке резервације. Подразумевано празно.",
+          "kea_leases_sensor": "Опциони сензор чији атрибут rows садржи DHCP закупе (назив домаћина, MAC, IP, произвођач). Подразумевано празно.",
+          "aliases": "Опциони JSON објекат који пресликава IP адресу, име домаћина или ID ентитета у ознаку приказану у панелу. Подразумевано празно."
         }
       }
     }

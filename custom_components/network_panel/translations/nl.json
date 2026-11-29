@@ -7,20 +7,20 @@
         "data": {
           "sources": "Bronnen",
           "switches": "Andere switches",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "aliases": "Naam-aliassen",
+          "kea_leases_sensor": "Kea-leases-sensor",
+          "kea_reservations_sensor": "Kea-reserveringen-sensor",
+          "vlan_map": "Netwerken (CIDR naar label)",
+          "show_insights": "Tabblad Inzichten"
         },
         "data_description": {
           "sources": "Integraties die het paneel leest.",
           "switches": "Apparaten die als switch worden getoond naast de aan hun model herkende (een switch waarvan de poorten entiteiten zijn).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "aliases": "Optioneel JSON-object dat een IP-adres, hostnaam of entiteits-ID koppelt aan het label dat in het paneel wordt weergegeven. Standaard leeg.",
+          "kea_leases_sensor": "Optionele sensor waarvan het rows-attribuut DHCP-leases bevat (hostnaam, MAC, IP, fabrikant). Standaard leeg.",
+          "kea_reservations_sensor": "Optionele sensor waarvan het rows-attribuut statische reserveringen bevat. Standaard leeg.",
+          "vlan_map": "Optioneel JSON-object dat IPv4-CIDR-prefixen koppelt aan netwerklabels. Standaard leeg.",
+          "show_insights": "Toon het optionele tabblad Inzichten (topologie, WAN, SSID, mesh en capaciteit)."
         }
       }
     },
@@ -36,20 +36,20 @@
         "data": {
           "sources": "Bronnen",
           "switches": "Andere switches",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "show_insights": "Tabblad Inzichten",
+          "vlan_map": "Netwerken (CIDR naar label)",
+          "kea_reservations_sensor": "Kea-reserveringen-sensor",
+          "kea_leases_sensor": "Kea-leases-sensor",
+          "aliases": "Naam-aliassen"
         },
         "data_description": {
           "sources": "Integraties die het paneel leest.",
           "switches": "Apparaten die als switch worden getoond naast de aan hun model herkende (een switch waarvan de poorten entiteiten zijn).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "show_insights": "Toon het optionele tabblad Inzichten (topologie, WAN, SSID, mesh en capaciteit).",
+          "vlan_map": "Optioneel JSON-object dat IPv4-CIDR-prefixen koppelt aan netwerklabels. Standaard leeg.",
+          "kea_reservations_sensor": "Optionele sensor waarvan het rows-attribuut statische reserveringen bevat. Standaard leeg.",
+          "kea_leases_sensor": "Optionele sensor waarvan het rows-attribuut DHCP-leases bevat (hostnaam, MAC, IP, fabrikant). Standaard leeg.",
+          "aliases": "Optioneel JSON-object dat een IP-adres, hostnaam of entiteits-ID koppelt aan het label dat in het paneel wordt weergegeven. Standaard leeg."
         }
       }
     }

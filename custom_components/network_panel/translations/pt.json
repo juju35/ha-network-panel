@@ -7,20 +7,20 @@
         "data": {
           "sources": "Fontes",
           "switches": "Outros switches",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "aliases": "Aliases de nomes",
+          "kea_leases_sensor": "Sensor de concessões Kea",
+          "kea_reservations_sensor": "Sensor de reservas Kea",
+          "vlan_map": "Redes (CIDR para etiqueta)",
+          "show_insights": "Separador Análises"
         },
         "data_description": {
           "sources": "Integrações lidas pelo painel.",
           "switches": "Dispositivos mostrados como switches além dos reconhecidos pelo modelo (um switch cujas portas são entidades).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "aliases": "Objeto JSON opcional que mapeia um endereço IP, nome de anfitrião ou ID de entidade para o rótulo mostrado no painel. Vazio por predefinição.",
+          "kea_leases_sensor": "Sensor opcional cujo atributo rows lista as concessões DHCP (nome de anfitrião, MAC, IP, fabricante). Vazio por predefinição.",
+          "kea_reservations_sensor": "Sensor opcional cujo atributo rows lista as reservas estáticas. Vazio por predefinição.",
+          "vlan_map": "Objeto JSON opcional que mapeia prefixos CIDR IPv4 para rótulos de rede. Vazio por predefinição.",
+          "show_insights": "Mostrar o separador opcional Análises (topologia, WAN, SSID, mesh e capacidade)."
         }
       }
     },
@@ -36,20 +36,20 @@
         "data": {
           "sources": "Fontes",
           "switches": "Outros switches",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "show_insights": "Separador Análises",
+          "vlan_map": "Redes (CIDR para etiqueta)",
+          "kea_reservations_sensor": "Sensor de reservas Kea",
+          "kea_leases_sensor": "Sensor de concessões Kea",
+          "aliases": "Aliases de nomes"
         },
         "data_description": {
           "sources": "Integrações lidas pelo painel.",
           "switches": "Dispositivos mostrados como switches além dos reconhecidos pelo modelo (um switch cujas portas são entidades).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "show_insights": "Mostrar o separador opcional Análises (topologia, WAN, SSID, mesh e capacidade).",
+          "vlan_map": "Objeto JSON opcional que mapeia prefixos CIDR IPv4 para rótulos de rede. Vazio por predefinição.",
+          "kea_reservations_sensor": "Sensor opcional cujo atributo rows lista as reservas estáticas. Vazio por predefinição.",
+          "kea_leases_sensor": "Sensor opcional cujo atributo rows lista as concessões DHCP (nome de anfitrião, MAC, IP, fabricante). Vazio por predefinição.",
+          "aliases": "Objeto JSON opcional que mapeia um endereço IP, nome de anfitrião ou ID de entidade para o rótulo mostrado no painel. Vazio por predefinição."
         }
       }
     }

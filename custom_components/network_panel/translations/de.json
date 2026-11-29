@@ -7,20 +7,20 @@
         "data": {
           "sources": "Quellen",
           "switches": "Weitere Switches",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "aliases": "Namensaliase",
+          "kea_leases_sensor": "Kea-Leases-Sensor",
+          "kea_reservations_sensor": "Kea-Reservierungen-Sensor",
+          "vlan_map": "Netze (CIDR → Bezeichnung)",
+          "show_insights": "Reiter „Einblicke“"
         },
         "data_description": {
           "sources": "Integrationen, die das Panel liest.",
           "switches": "Geräte, die zusätzlich zu den am Modell erkannten als Switches angezeigt werden (ein Switch, dessen Ports Entitäten sind).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "aliases": "Optionales JSON-Objekt, das eine IP-Adresse, einen Hostnamen oder eine Entitäts-ID der im Panel angezeigten Bezeichnung zuordnet. Standardmäßig leer.",
+          "kea_leases_sensor": "Optionaler Sensor, dessen Attribut „rows“ DHCP-Leases (Hostname, MAC, IP, Hersteller) enthält. Standardmäßig leer.",
+          "kea_reservations_sensor": "Optionaler Sensor, dessen Attribut „rows“ statische Reservierungen enthält. Standardmäßig leer.",
+          "vlan_map": "Optionales JSON-Objekt, das IPv4-CIDR-Präfixe Netzwerkbezeichnungen zuordnet. Standardmäßig leer.",
+          "show_insights": "Optionalen Reiter „Einblicke“ anzeigen (Topologie, WAN, SSID, Mesh und Kapazität)."
         }
       }
     },
@@ -36,20 +36,20 @@
         "data": {
           "sources": "Quellen",
           "switches": "Weitere Switches",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "show_insights": "Reiter „Einblicke“",
+          "vlan_map": "Netze (CIDR → Bezeichnung)",
+          "kea_reservations_sensor": "Kea-Reservierungen-Sensor",
+          "kea_leases_sensor": "Kea-Leases-Sensor",
+          "aliases": "Namensaliase"
         },
         "data_description": {
           "sources": "Integrationen, die das Panel liest.",
           "switches": "Geräte, die zusätzlich zu den am Modell erkannten als Switches angezeigt werden (ein Switch, dessen Ports Entitäten sind).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "show_insights": "Optionalen Reiter „Einblicke“ anzeigen (Topologie, WAN, SSID, Mesh und Kapazität).",
+          "vlan_map": "Optionales JSON-Objekt, das IPv4-CIDR-Präfixe Netzwerkbezeichnungen zuordnet. Standardmäßig leer.",
+          "kea_reservations_sensor": "Optionaler Sensor, dessen Attribut „rows“ statische Reservierungen enthält. Standardmäßig leer.",
+          "kea_leases_sensor": "Optionaler Sensor, dessen Attribut „rows“ DHCP-Leases (Hostname, MAC, IP, Hersteller) enthält. Standardmäßig leer.",
+          "aliases": "Optionales JSON-Objekt, das eine IP-Adresse, einen Hostnamen oder eine Entitäts-ID der im Panel angezeigten Bezeichnung zuordnet. Standardmäßig leer."
         }
       }
     }

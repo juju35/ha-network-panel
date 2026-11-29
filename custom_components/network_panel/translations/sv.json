@@ -7,20 +7,20 @@
         "data": {
           "sources": "Källor",
           "switches": "Andra switchar",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "aliases": "Namnalias",
+          "kea_leases_sensor": "Kea lease-sensor",
+          "kea_reservations_sensor": "Kea reservationer-sensor",
+          "vlan_map": "Nätverk (CIDR till etikett)",
+          "show_insights": "Fliken Insikter"
         },
         "data_description": {
           "sources": "Integrationer som panelen läser.",
           "switches": "Enheter som visas som switchar utöver de som känns igen på modellen (en switch vars portar är entiteter).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "aliases": "Valfritt JSON-objekt som kopplar en IP-adress, ett värdnamn eller ett entitets-ID till etiketten som visas i panelen. Tomt som standard.",
+          "kea_leases_sensor": "Valfri sensor vars rows-attribut listar DHCP-leases (värdnamn, MAC, IP, tillverkare). Tomt som standard.",
+          "kea_reservations_sensor": "Valfri sensor vars rows-attribut listar statiska reservationer. Tomt som standard.",
+          "vlan_map": "Valfritt JSON-objekt som kopplar IPv4 CIDR-prefix till nätverksetiketter. Tomt som standard.",
+          "show_insights": "Visa den valfria fliken Insikter (topologi, WAN, SSID, mesh och kapacitet)."
         }
       }
     },
@@ -36,20 +36,20 @@
         "data": {
           "sources": "Källor",
           "switches": "Andra switchar",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "show_insights": "Fliken Insikter",
+          "vlan_map": "Nätverk (CIDR till etikett)",
+          "kea_reservations_sensor": "Kea reservationer-sensor",
+          "kea_leases_sensor": "Kea lease-sensor",
+          "aliases": "Namnalias"
         },
         "data_description": {
           "sources": "Integrationer som panelen läser.",
           "switches": "Enheter som visas som switchar utöver de som känns igen på modellen (en switch vars portar är entiteter).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "show_insights": "Visa den valfria fliken Insikter (topologi, WAN, SSID, mesh och kapacitet).",
+          "vlan_map": "Valfritt JSON-objekt som kopplar IPv4 CIDR-prefix till nätverksetiketter. Tomt som standard.",
+          "kea_reservations_sensor": "Valfri sensor vars rows-attribut listar statiska reservationer. Tomt som standard.",
+          "kea_leases_sensor": "Valfri sensor vars rows-attribut listar DHCP-leases (värdnamn, MAC, IP, tillverkare). Tomt som standard.",
+          "aliases": "Valfritt JSON-objekt som kopplar en IP-adress, ett värdnamn eller ett entitets-ID till etiketten som visas i panelen. Tomt som standard."
         }
       }
     }

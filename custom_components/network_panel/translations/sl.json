@@ -7,20 +7,20 @@
         "data": {
           "sources": "Viri",
           "switches": "Druga stikala",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "aliases": "Vzdevki imen",
+          "kea_leases_sensor": "Senzor Kea najem",
+          "kea_reservations_sensor": "Senzor Kea rezervacij",
+          "vlan_map": "Omrežja (CIDR → oznaka)",
+          "show_insights": "Zavihek Vpogledi"
         },
         "data_description": {
           "sources": "Integracije, ki jih plošča bere.",
           "switches": "Naprave, prikazane kot stikala poleg tistih, prepoznanih po modelu (stikalo, katerega vrata so entitete).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "aliases": "Izbirni JSON objekt, ki preslikuje IP naslov, ime gostitelja ali ID entitete na oznako, prikazano v plošči. Privzeto prazno.",
+          "kea_leases_sensor": "Izbirni senzor, katerega atribut rows vsebuje DHCP najeme (ime gostitelja, MAC, IP, proizvajalec). Privzeto prazno.",
+          "kea_reservations_sensor": "Izbirni senzor, katerega atribut rows vsebuje statične rezervacije. Privzeto prazno.",
+          "vlan_map": "Izbirni JSON objekt, ki preslikuje IPv4 CIDR predpone na imena omrežij. Privzeto prazno.",
+          "show_insights": "Prikaži izbirni zavihek Vpogledi (topologija, WAN, SSID, mesh in zmogljivost)."
         }
       }
     },
@@ -36,20 +36,20 @@
         "data": {
           "sources": "Viri",
           "switches": "Druga stikala",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "show_insights": "Zavihek Vpogledi",
+          "vlan_map": "Omrežja (CIDR → oznaka)",
+          "kea_reservations_sensor": "Senzor Kea rezervacij",
+          "kea_leases_sensor": "Senzor Kea najem",
+          "aliases": "Vzdevki imen"
         },
         "data_description": {
           "sources": "Integracije, ki jih plošča bere.",
           "switches": "Naprave, prikazane kot stikala poleg tistih, prepoznanih po modelu (stikalo, katerega vrata so entitete).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "show_insights": "Prikaži izbirni zavihek Vpogledi (topologija, WAN, SSID, mesh in zmogljivost).",
+          "vlan_map": "Izbirni JSON objekt, ki preslikuje IPv4 CIDR predpone na imena omrežij. Privzeto prazno.",
+          "kea_reservations_sensor": "Izbirni senzor, katerega atribut rows vsebuje statične rezervacije. Privzeto prazno.",
+          "kea_leases_sensor": "Izbirni senzor, katerega atribut rows vsebuje DHCP najeme (ime gostitelja, MAC, IP, proizvajalec). Privzeto prazno.",
+          "aliases": "Izbirni JSON objekt, ki preslikuje IP naslov, ime gostitelja ali ID entitete na oznako, prikazano v plošči. Privzeto prazno."
         }
       }
     }

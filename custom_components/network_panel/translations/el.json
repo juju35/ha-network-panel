@@ -7,20 +7,20 @@
         "data": {
           "sources": "Πηγές",
           "switches": "Άλλοι μεταγωγείς",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "aliases": "Ψευδώνυμα ονομάτων",
+          "kea_leases_sensor": "Αισθητήρας μισθώσεων Kea",
+          "kea_reservations_sensor": "Αισθητήρας κρατήσεων Kea",
+          "vlan_map": "Δίκτυα (CIDR σε ετικέτα)",
+          "show_insights": "Καρτέλα Ευρήματα"
         },
         "data_description": {
           "sources": "Ενσωματώσεις που διαβάζει ο πίνακας.",
           "switches": "Συσκευές που εμφανίζονται ως μεταγωγείς πέρα από όσες αναγνωρίζονται από το μοντέλο τους (μεταγωγέας με θύρες ως οντότητες).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "aliases": "Προαιρετικό αντικείμενο JSON που αντιστοιχίζει μια διεύθυνση IP, όνομα κόμβου ή αναγνωριστικό οντότητας στην ετικέτα που εμφανίζεται στον πίνακα. Από προεπιλογή είναι κενό.",
+          "kea_leases_sensor": "Προαιρετικός αισθητήρας του οποίου το χαρακτηριστικό rows περιέχει μισθώσεις DHCP (hostname, MAC, IP, κατασκευαστής). Από προεπιλογή είναι κενό.",
+          "kea_reservations_sensor": "Προαιρετικός αισθητήρας του οποίου το χαρακτηριστικό rows περιέχει στατικές κρατήσεις. Από προεπιλογή είναι κενό.",
+          "vlan_map": "Προαιρετικό αντικείμενο JSON που αντιστοιχίζει προθέματα IPv4 CIDR σε ονόματα δικτύων. Από προεπιλογή είναι κενό.",
+          "show_insights": "Εμφάνιση της προαιρετικής καρτέλας Ευρήματα (τοπολογία, WAN, SSID, mesh και χωρητικότητα)."
         }
       }
     },
@@ -36,20 +36,20 @@
         "data": {
           "sources": "Πηγές",
           "switches": "Άλλοι μεταγωγείς",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "show_insights": "Καρτέλα Ευρήματα",
+          "vlan_map": "Δίκτυα (CIDR σε ετικέτα)",
+          "kea_reservations_sensor": "Αισθητήρας κρατήσεων Kea",
+          "kea_leases_sensor": "Αισθητήρας μισθώσεων Kea",
+          "aliases": "Ψευδώνυμα ονομάτων"
         },
         "data_description": {
           "sources": "Ενσωματώσεις που διαβάζει ο πίνακας.",
           "switches": "Συσκευές που εμφανίζονται ως μεταγωγείς πέρα από όσες αναγνωρίζονται από το μοντέλο τους (μεταγωγέας με θύρες ως οντότητες).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "show_insights": "Εμφάνιση της προαιρετικής καρτέλας Ευρήματα (τοπολογία, WAN, SSID, mesh και χωρητικότητα).",
+          "vlan_map": "Προαιρετικό αντικείμενο JSON που αντιστοιχίζει προθέματα IPv4 CIDR σε ονόματα δικτύων. Από προεπιλογή είναι κενό.",
+          "kea_reservations_sensor": "Προαιρετικός αισθητήρας του οποίου το χαρακτηριστικό rows περιέχει στατικές κρατήσεις. Από προεπιλογή είναι κενό.",
+          "kea_leases_sensor": "Προαιρετικός αισθητήρας του οποίου το χαρακτηριστικό rows περιέχει μισθώσεις DHCP (hostname, MAC, IP, κατασκευαστής). Από προεπιλογή είναι κενό.",
+          "aliases": "Προαιρετικό αντικείμενο JSON που αντιστοιχίζει μια διεύθυνση IP, όνομα κόμβου ή αναγνωριστικό οντότητας στην ετικέτα που εμφανίζεται στον πίνακα. Από προεπιλογή είναι κενό."
         }
       }
     }

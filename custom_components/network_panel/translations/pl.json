@@ -7,20 +7,20 @@
         "data": {
           "sources": "Źródła",
           "switches": "Inne przełączniki",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "aliases": "Alias nazw",
+          "kea_leases_sensor": "Czujnik dzierżaw Kea",
+          "kea_reservations_sensor": "Czujnik rezerwacji Kea",
+          "vlan_map": "Sieci (CIDR → etykieta)",
+          "show_insights": "Karta Analizy"
         },
         "data_description": {
           "sources": "Integracje odczytywane przez panel.",
           "switches": "Urządzenia pokazywane jako przełączniki oprócz rozpoznanych po modelu (przełącznik, którego porty są encjami).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "aliases": "Opcjonalny obiekt JSON mapujący adres IP, nazwę hosta lub identyfikator encji na etykietę wyświetlaną w panelu. Domyślnie pusty.",
+          "kea_leases_sensor": "Opcjonalny czujnik, którego atrybut rows zawiera dzierżawy DHCP (nazwa hosta, MAC, IP, producent). Domyślnie pusty.",
+          "kea_reservations_sensor": "Opcjonalny czujnik, którego atrybut rows zawiera statyczne rezerwacje. Domyślnie pusty.",
+          "vlan_map": "Opcjonalny obiekt JSON mapujący prefiksy IPv4 CIDR na nazwy sieci. Domyślnie pusty.",
+          "show_insights": "Pokaż opcjonalną kartę Analizy (topologia, WAN, SSID, mesh i pojemność)."
         }
       }
     },
@@ -36,20 +36,20 @@
         "data": {
           "sources": "Źródła",
           "switches": "Inne przełączniki",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "show_insights": "Karta Analizy",
+          "vlan_map": "Sieci (CIDR → etykieta)",
+          "kea_reservations_sensor": "Czujnik rezerwacji Kea",
+          "kea_leases_sensor": "Czujnik dzierżaw Kea",
+          "aliases": "Alias nazw"
         },
         "data_description": {
           "sources": "Integracje odczytywane przez panel.",
           "switches": "Urządzenia pokazywane jako przełączniki oprócz rozpoznanych po modelu (przełącznik, którego porty są encjami).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "show_insights": "Pokaż opcjonalną kartę Analizy (topologia, WAN, SSID, mesh i pojemność).",
+          "vlan_map": "Opcjonalny obiekt JSON mapujący prefiksy IPv4 CIDR na nazwy sieci. Domyślnie pusty.",
+          "kea_reservations_sensor": "Opcjonalny czujnik, którego atrybut rows zawiera statyczne rezerwacje. Domyślnie pusty.",
+          "kea_leases_sensor": "Opcjonalny czujnik, którego atrybut rows zawiera dzierżawy DHCP (nazwa hosta, MAC, IP, producent). Domyślnie pusty.",
+          "aliases": "Opcjonalny obiekt JSON mapujący adres IP, nazwę hosta lub identyfikator encji na etykietę wyświetlaną w panelu. Domyślnie pusty."
         }
       }
     }

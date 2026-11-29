@@ -7,20 +7,20 @@
         "data": {
           "sources": "Fonti",
           "switches": "Altri switch",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "aliases": "Alias dei nomi",
+          "kea_leases_sensor": "Sensore lease Kea",
+          "kea_reservations_sensor": "Sensore prenotazioni Kea",
+          "vlan_map": "Reti (CIDR → etichetta)",
+          "show_insights": "Scheda Approfondimenti"
         },
         "data_description": {
           "sources": "Integrazioni lette dal pannello.",
           "switches": "Dispositivi mostrati come switch oltre a quelli riconosciuti dal modello (uno switch le cui porte sono entità).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "aliases": "Oggetto JSON facoltativo che mappa un indirizzo IP, un nome host o un ID entità all'etichetta mostrata nel pannello. Vuoto per impostazione predefinita.",
+          "kea_leases_sensor": "Sensore facoltativo il cui attributo rows elenca i lease DHCP (hostname, MAC, IP, produttore). Vuoto per impostazione predefinita.",
+          "kea_reservations_sensor": "Sensore facoltativo il cui attributo rows elenca le prenotazioni statiche. Vuoto per impostazione predefinita.",
+          "vlan_map": "Oggetto JSON facoltativo che mappa i prefissi CIDR IPv4 alle etichette di rete. Vuoto per impostazione predefinita.",
+          "show_insights": "Mostra la scheda facoltativa Approfondimenti (topologia, WAN, SSID, mesh e capacità)."
         }
       }
     },
@@ -36,20 +36,20 @@
         "data": {
           "sources": "Fonti",
           "switches": "Altri switch",
-          "aliases": "Name aliases",
-          "kea_leases_sensor": "Kea leases sensor",
-          "kea_reservations_sensor": "Kea reservations sensor",
-          "vlan_map": "Networks (CIDR to label)",
-          "show_insights": "Insights tab"
+          "show_insights": "Scheda Approfondimenti",
+          "vlan_map": "Reti (CIDR → etichetta)",
+          "kea_reservations_sensor": "Sensore prenotazioni Kea",
+          "kea_leases_sensor": "Sensore lease Kea",
+          "aliases": "Alias dei nomi"
         },
         "data_description": {
           "sources": "Integrazioni lette dal pannello.",
           "switches": "Dispositivi mostrati come switch oltre a quelli riconosciuti dal modello (uno switch le cui porte sono entità).",
-          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
-          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
-          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
-          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
-          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
+          "show_insights": "Mostra la scheda facoltativa Approfondimenti (topologia, WAN, SSID, mesh e capacità).",
+          "vlan_map": "Oggetto JSON facoltativo che mappa i prefissi CIDR IPv4 alle etichette di rete. Vuoto per impostazione predefinita.",
+          "kea_reservations_sensor": "Sensore facoltativo il cui attributo rows elenca le prenotazioni statiche. Vuoto per impostazione predefinita.",
+          "kea_leases_sensor": "Sensore facoltativo il cui attributo rows elenca i lease DHCP (hostname, MAC, IP, produttore). Vuoto per impostazione predefinita.",
+          "aliases": "Oggetto JSON facoltativo che mappa un indirizzo IP, un nome host o un ID entità all'etichetta mostrata nel pannello. Vuoto per impostazione predefinita."
         }
       }
     }
