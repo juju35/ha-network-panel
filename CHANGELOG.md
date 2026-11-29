@@ -8,7 +8,7 @@
 ### Fixes
 - Speed test: the Speedtest.net integration (`speedtestdotnet`) is found; the panel looked for a `speedtestdotcom` domain that does not exist.
 - DNS: the blocked queries are AdGuard Home's DNS figure, no longer its parental control or safe browsing counter.
-- OPNsense: the traffic is the WAN interface's, not the first interface found.
+- OPNsense: the traffic is read from its WAN interface (`inbytes` / `outbytes` rate sensors), which were not found.
 - An internet box without WAN or rate sensor shows as online while its uptime is live; a router or access point with no client no longer shows « 0 clients ».
 
 ## 1.1.0 - 2026-11-28

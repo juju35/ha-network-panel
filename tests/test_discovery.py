@@ -167,11 +167,34 @@ async def test_openwrt_ubus_keeps_its_nodes(hass: HomeAssistant):
     _entity(hass, ubus, client, "sensor", "aa_bb_cc_dd_ee_ff_rx", device_class="data_rate")
     ssid = _device(hass, ubus, "ssid", "Guest", "Access point")
     _entity(hass, ubus, ssid, "sensor", "guest_clients")
+    # A real access point running OpenWrt is a node too
+    ap = _device(hass, ubus, "ap", "Office AP", "Access point")
+    _entity(hass, ubus, ap, "sensor", "office_ap_uptime", key="uptime")
 
     inv = async_inventory(hass)
-    assert [r["name"] for r in inv.routers] == ["Main router"]
+    assert [r["name"] for r in inv.routers] == ["Main router", "Office AP"]
     assert inv.routers[0]["entities"]["cpu"] == cpu != load
     assert inv.routers[0]["entities"]["ram"] == ram
+
+
+async def test_opnsense_traffic_is_the_wan_interface(hass: HomeAssistant):
+    opn = _entry(hass, "opnsense", "OPNsense")
+    fw = _device(hass, opn, "fw", "OPNsense", "OPNsense")
+    for ifname in ("lan", "wan"):
+        for way in ("inbytes", "outbytes"):
+            _entity(
+                hass,
+                opn,
+                fw,
+                "sensor",
+                f"opnsense_interface_{ifname}_{way}_kilobytes_per_second",
+                device_class="data_rate",
+            )
+
+    inv = async_inventory(hass)
+    entities = inv.routers[0]["entities"]
+    assert entities["rate_down"] == "sensor.opnsense_interface_wan_inbytes_kilobytes_per_second"
+    assert entities["rate_up"] == "sensor.opnsense_interface_wan_outbytes_kilobytes_per_second"
 
 
 async def test_sources_and_switches_from_the_options(hass: HomeAssistant):

@@ -46,12 +46,12 @@ SLOTS: dict[str, tuple[str, str | None, re.Pattern[str]]] = {
     "rate_down": (
         "sensor",
         "data_rate",
-        re.compile(r"down|_rx\b|rate_rx|receiv|download|kb_s_received|stream_down", re.IGNORECASE),
+        re.compile(r"down|_rx\b|rate_rx|receiv|download|kb_s_received|stream_down|inbytes", re.IGNORECASE),
     ),
     "rate_up": (
         "sensor",
         "data_rate",
-        re.compile(r"(?<!down)up|_tx\b|rate_tx|sent|upload|kb_s_sent|stream_up", re.IGNORECASE),
+        re.compile(r"(?<!down)up|_tx\b|rate_tx|sent|upload|kb_s_sent|stream_up|outbytes", re.IGNORECASE),
     ),
     "wan": ("binary_sensor", "connectivity", re.compile(r"wan|connect|link|internet|status", re.IGNORECASE)),
     "uptime": ("sensor", None, re.compile(r"uptime|boot|last_restart|sys_uptime", re.IGNORECASE)),
@@ -402,11 +402,10 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
                     continue
                 item = _device(platform, device, own, switches)
                 # A box integration also tracks the hosts of the network (a NAS, a phone…): only the box itself
-                # openwrt_ubus also makes a device per client it sees (only rx/tx counters) and per virtual SSID of
-                # each node: keep the nodes themselves, the ones with CPU, memory, uptime or clients.
-                if platform == "openwrt_ubus" and (
-                    item.kind == "ap" or not any(k in item.entities for k in ("cpu", "ram", "uptime", "clients"))
-                ):
+                # openwrt_ubus also makes a device per client it sees (rx/tx counters) and per virtual SSID of each
+                # node (its clients): keep the nodes themselves, routers or access points, told by their system
+                # figures.
+                if platform == "openwrt_ubus" and not any(k in item.entities for k in ("cpu", "ram", "uptime")):
                     continue
                 if item.kind == "box" and device.id != box_id:
                     continue
