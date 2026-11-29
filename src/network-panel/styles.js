@@ -4,10 +4,11 @@ export const NETWORK_PANEL_STYLE = `
 :host { display:block; min-height:100vh; background:var(--primary-background-color); color:var(--primary-text-color);
   font-family:var(--ha-font-family-body, Roboto, "Segoe UI", Helvetica, Arial, sans-serif);
   --nw-accent:#2f6fde; --nw-ok:#1e8e5a; --nw-warn:#c77700; --nw-bad:#d93838; --nw-idle:#8a929c;
-  --nw-tile:var(--card-background-color, #fff); --nw-soft:var(--secondary-background-color, #f3f5f8);
+  --nw-tile:var(--card-background-color, #fff); --nw-soft:color-mix(in srgb, var(--primary-text-color, #1f2328) 7%, var(--nw-tile));
   --nw-muted:var(--secondary-text-color, #5b6470); --nw-line:var(--divider-color, rgba(0,0,0,.12));
   --hs-top:#d9dce1; --hs-bottom:#b9bec6; --hs-edge:#8f96a1; --hs-text:#4a525c; }
 :host(.night) { --nw-accent:#7ea4f2; --nw-ok:#5fd39b; --nw-warn:#f5b451; --nw-bad:#f58a8a;
+  --nw-tile:color-mix(in srgb, #fff 7%, var(--card-background-color, #1c1c1c)); --nw-soft:color-mix(in srgb, #fff 14%, var(--card-background-color, #1c1c1c));
   --hs-top:#4a505b; --hs-bottom:#30343c; --hs-edge:#22252b; --hs-text:#d0d4da; }
 * { box-sizing:border-box; }
 button { font:inherit; color:inherit; }
@@ -42,7 +43,8 @@ button { font:inherit; color:inherit; }
 .grid2 { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; align-items:start; }
 .col { display:grid; gap:16px; min-width:0; }
 @media (max-width: 720px) { .grid2, .ovgrid { grid-template-columns:minmax(0, 1fr); } .body { padding:16px 12px 24px; } .banner .scene { opacity:.55; } }
-.c { background:var(--nw-tile); border-radius:20px; padding:16px; box-shadow:0 1px 2px rgba(31,35,40,.05), 0 6px 18px rgba(47,111,222,.07); min-width:0; }
+.c { background:var(--nw-tile); border-radius:20px; padding:16px; box-shadow:0 1px 3px rgba(31,35,40,.10), 0 12px 30px rgba(47,111,222,.16); min-width:0; }
+:host(.night) .c { box-shadow:inset 0 0 0 1px rgba(255,255,255,.08), 0 10px 26px rgba(0,0,0,.45); }
 .h { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:0 0 12px; font-size:15px; font-weight:700; }
 .h .s { font-weight:400; }
 .s { font-size:12px; } .m { color:var(--nw-muted); }

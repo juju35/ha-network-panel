@@ -10,6 +10,7 @@
 ### Fixes
 - One device reads in the singular (« 1 device », « 1 device connected »).
 - A switch byte counter is scaled in base 1024 (KiB, MiB, GiB); a counter in another unit is shown as it is.
+- Contrast: the cards stand out from the page with a deeper soft shadow (raised cards with a thin edge in a dark theme) and their rows from the cards; the Static badge and the network bars read better in a light theme.
 
 ## 1.2.0 - 2026-11-29
 
