@@ -6,11 +6,21 @@
         "description": "Přidá panel Síť do postranního panelu: internetový router, routery, přepínače, Wi-Fi, připojená zařízení, filtr DNS, testy rychlosti a reverzní proxy z integrací níže (nalezeno: {count}). Nechte všechny zdroje zaškrtnuté, aby četl všechny.",
         "data": {
           "sources": "Zdroje",
-          "switches": "Další přepínače"
+          "switches": "Další přepínače",
+          "aliases": "Name aliases",
+          "kea_leases_sensor": "Kea leases sensor",
+          "kea_reservations_sensor": "Kea reservations sensor",
+          "vlan_map": "Networks (CIDR to label)",
+          "show_insights": "Insights tab"
         },
         "data_description": {
           "sources": "Integrace, které panel čte.",
-          "switches": "Zařízení zobrazená jako přepínače kromě těch rozpoznaných podle modelu (přepínač, jehož porty jsou entity)."
+          "switches": "Zařízení zobrazená jako přepínače kromě těch rozpoznaných podle modelu (přepínač, jehož porty jsou entity).",
+          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
+          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
+          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
+          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
+          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
         }
       }
     },
@@ -25,11 +35,21 @@
         "description": "Změňte integrace, které panel čte, a zařízení zobrazená jako přepínače. Nastavení zobrazení jsou v panelu.",
         "data": {
           "sources": "Zdroje",
-          "switches": "Další přepínače"
+          "switches": "Další přepínače",
+          "aliases": "Name aliases",
+          "kea_leases_sensor": "Kea leases sensor",
+          "kea_reservations_sensor": "Kea reservations sensor",
+          "vlan_map": "Networks (CIDR to label)",
+          "show_insights": "Insights tab"
         },
         "data_description": {
           "sources": "Integrace, které panel čte.",
-          "switches": "Zařízení zobrazená jako přepínače kromě těch rozpoznaných podle modelu (přepínač, jehož porty jsou entity)."
+          "switches": "Zařízení zobrazená jako přepínače kromě těch rozpoznaných podle modelu (přepínač, jehož porty jsou entity).",
+          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
+          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
+          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
+          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
+          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
         }
       }
     }

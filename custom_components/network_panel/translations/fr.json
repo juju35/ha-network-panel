@@ -6,11 +6,21 @@
         "description": "Ajoute le panneau Réseau à la barre latérale : la box internet, les routeurs, les switchs, le Wi-Fi, les appareils connectés, le filtre DNS, les tests de débit et le reverse proxy des intégrations ci-dessous ({count} trouvées). Laissez toutes les sources cochées pour toutes les lire.",
         "data": {
           "sources": "Sources",
-          "switches": "Autres switchs"
+          "switches": "Autres switchs",
+          "aliases": "Name aliases",
+          "kea_leases_sensor": "Kea leases sensor",
+          "kea_reservations_sensor": "Kea reservations sensor",
+          "vlan_map": "Networks (CIDR to label)",
+          "show_insights": "Insights tab"
         },
         "data_description": {
           "sources": "Intégrations lues par le panneau.",
-          "switches": "Appareils affichés comme switchs en plus de ceux reconnus par leur modèle (un switch dont les ports sont des entités)."
+          "switches": "Appareils affichés comme switchs en plus de ceux reconnus par leur modèle (un switch dont les ports sont des entités).",
+          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
+          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
+          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
+          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
+          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
         }
       }
     },
@@ -25,11 +35,21 @@
         "description": "Changez les intégrations lues par le panneau et les appareils affichés comme switchs. Les réglages d’affichage sont dans le panneau.",
         "data": {
           "sources": "Sources",
-          "switches": "Autres switchs"
+          "switches": "Autres switchs",
+          "aliases": "Name aliases",
+          "kea_leases_sensor": "Kea leases sensor",
+          "kea_reservations_sensor": "Kea reservations sensor",
+          "vlan_map": "Networks (CIDR to label)",
+          "show_insights": "Insights tab"
         },
         "data_description": {
           "sources": "Intégrations lues par le panneau.",
-          "switches": "Appareils affichés comme switchs en plus de ceux reconnus par leur modèle (un switch dont les ports sont des entités)."
+          "switches": "Appareils affichés comme switchs en plus de ceux reconnus par leur modèle (un switch dont les ports sont des entités).",
+          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
+          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
+          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
+          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
+          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
         }
       }
     }

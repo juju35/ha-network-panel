@@ -90,10 +90,24 @@ SOURCE_NAMES = {
 CONF_SOURCES = "sources"
 CONF_SWITCHES = "switches"
 
+# Optional identity enrichment, off by default: these are network-specific and nothing is read without them.
+# `aliases` maps an IP, host name or entity id to a label; the two sensors are Kea lease / reservation sensors
+# (their `rows` attribute supplies hostnames, vendors and static leases); `vlan_map` maps CIDR prefixes to labels.
+CONF_SHOW_INSIGHTS = "show_insights"
+CONF_ALIASES = "aliases"
+CONF_KEA_LEASES_SENSOR = "kea_leases_sensor"
+CONF_KEA_RESERVATIONS_SENSOR = "kea_reservations_sensor"
+CONF_VLAN_MAP = "vlan_map"
+
 # Settings (also options of the entry), edited in the panel's Settings tab. The panel is for administrators only.
 CONF_SHOW_AWAY = "show_away"
 CONF_CONFIRM_ACTIONS = "confirm_actions"
 DEFAULTS = {
     CONF_SHOW_AWAY: True,
     CONF_CONFIRM_ACTIONS: True,
+    CONF_SHOW_INSIGHTS: False,
+    CONF_ALIASES: {},
+    CONF_KEA_LEASES_SENSOR: "",
+    CONF_KEA_RESERVATIONS_SENSOR: "",
+    CONF_VLAN_MAP: {},
 }

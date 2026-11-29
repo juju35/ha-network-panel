@@ -6,11 +6,21 @@
         "description": "Adaugă panoul Rețea în bara laterală: routerul de internet, routere, switch-uri, Wi-Fi, dispozitive conectate, filtru DNS, teste de viteză și reverse proxy ale integrărilor de mai jos ({count} găsite). Lăsați toate sursele bifate pentru a le citi pe toate.",
         "data": {
           "sources": "Surse",
-          "switches": "Alte switch-uri"
+          "switches": "Alte switch-uri",
+          "aliases": "Name aliases",
+          "kea_leases_sensor": "Kea leases sensor",
+          "kea_reservations_sensor": "Kea reservations sensor",
+          "vlan_map": "Networks (CIDR to label)",
+          "show_insights": "Insights tab"
         },
         "data_description": {
           "sources": "Integrările citite de panou.",
-          "switches": "Dispozitive afișate ca switch-uri pe lângă cele recunoscute după model (un switch ale cărui porturi sunt entități)."
+          "switches": "Dispozitive afișate ca switch-uri pe lângă cele recunoscute după model (un switch ale cărui porturi sunt entități).",
+          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
+          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
+          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
+          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
+          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
         }
       }
     },
@@ -25,11 +35,21 @@
         "description": "Schimbați integrările citite de panou și dispozitivele afișate ca switch-uri. Setările de afișare sunt în panou.",
         "data": {
           "sources": "Surse",
-          "switches": "Alte switch-uri"
+          "switches": "Alte switch-uri",
+          "aliases": "Name aliases",
+          "kea_leases_sensor": "Kea leases sensor",
+          "kea_reservations_sensor": "Kea reservations sensor",
+          "vlan_map": "Networks (CIDR to label)",
+          "show_insights": "Insights tab"
         },
         "data_description": {
           "sources": "Integrările citite de panou.",
-          "switches": "Dispozitive afișate ca switch-uri pe lângă cele recunoscute după model (un switch ale cărui porturi sunt entități)."
+          "switches": "Dispozitive afișate ca switch-uri pe lângă cele recunoscute după model (un switch ale cărui porturi sunt entități).",
+          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
+          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
+          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
+          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
+          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
         }
       }
     }
