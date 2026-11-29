@@ -39,8 +39,8 @@ export const NETWORK_SOURCE_NAMES = {
   huawei_lte: "Huawei LTE", starlink: "Starlink", swisscom: "Swisscom Internet-Box", sagemcom_fast: "Sagemcom F@st", zte_hyperbox: "ZTE Hyperbox",
   unifi: "UniFi Network", tplink_omada: "TP-Link Omada", tplink_deco: "TP-Link Deco", opnsense: "OPNsense", pfsense: "pfSense",
   asuswrt: "ASUSWRT", netgear: "NETGEAR", mikrotik: "MikroTik", keenetic_ndms2: "Keenetic", firewalla: "Firewalla", openwrt: "OpenWrt",
-  luci: "OpenWrt (LuCI)", ubus: "OpenWrt (ubus)", eero: "eero", glinet: "GL.iNet", adguard: "AdGuard Home", pi_hole: "Pi-hole",
-  speedtestdotcom: "Speedtest.net", fastdotcom: "Fast.com", reverse_proxy: "Reverse Proxy", nginx_proxy_manager: "Nginx Proxy Manager", npm: "Nginx Proxy Manager",
+  luci: "OpenWrt (LuCI)", ubus: "OpenWrt (ubus)", openwrt_ubus: "OpenWrt (openwrt_ubus)", eero: "eero", glinet: "GL.iNet", adguard: "AdGuard Home", pi_hole: "Pi-hole",
+  speedtestdotnet: "Speedtest.net", speedtestdotcom: "Speedtest.net", fastdotcom: "Fast.com", reverse_proxy: "Reverse Proxy", nginx_proxy_manager: "Nginx Proxy Manager", npm: "Nginx Proxy Manager",
 };
 
 const NETWORK_HOST_OK = /^(on|ok|online|up|connected|running|available|true|home)$/i;
@@ -365,6 +365,9 @@ export class NetworkPanel extends HTMLElement {
     if (wan) return networkOn(wan);
     const down = this._st(box.entities.rate_down);
     if (down) return down.state !== "unavailable";
+    // A box without WAN or rate sensor: a live uptime means it is up.
+    const uptime = this._st(box.entities.uptime);
+    if (uptime && !["unavailable", "unknown"].includes(uptime.state)) return true;
     return null;
   }
 

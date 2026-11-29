@@ -130,8 +130,10 @@ async def test_dns_speed_and_proxy(hass: HomeAssistant):
         hass, adguard, dev, "sensor", "adguard_home_dns_queries_blocked_ratio", key="dns_queries_blocked_ratio"
     )
     protection = _entity(hass, adguard, dev, "switch", "adguard_home_protection", key="protection")
+    # Its other "blocked" counters are not the DNS figure
+    _entity(hass, adguard, dev, "sensor", "adguard_home_safe_browsing_blocked", key="safe_browsing_blocked")
 
-    speed = _entry(hass, "speedtestdotcom", "Speedtest.net")
+    speed = _entry(hass, "speedtestdotnet", "Speedtest.net")
     sdev = _device(hass, speed, "st", "Speedtest.net")
     download = _entity(hass, speed, sdev, "sensor", "speedtest_download", key="download")
     upload = _entity(hass, speed, sdev, "sensor", "speedtest_upload", key="upload")
@@ -150,6 +152,26 @@ async def test_dns_speed_and_proxy(hass: HomeAssistant):
     assert inv.speed["entities"] == {"download": download, "upload": upload, "ping": ping}
     assert inv.proxy["hosts"] == [{"id": host, "name": "home.example.org", "upstream": host, "problem": False}]
     assert inv.box is None
+
+
+async def test_openwrt_ubus_keeps_its_nodes(hass: HomeAssistant):
+    ubus = _entry(hass, "openwrt_ubus", "OpenWrt")
+    node = _device(hass, ubus, "node", "Main router", "Linksys E8450", "OpenWrt")
+    load = _entity(hass, ubus, node, "sensor", "main_router_load_1")
+    cpu = _entity(hass, ubus, node, "sensor", "main_router_cpu_usage")
+    _entity(hass, ubus, node, "sensor", "main_router_total_memory")
+    ram = _entity(hass, ubus, node, "sensor", "main_router_memory_usage")
+    _entity(hass, ubus, node, "sensor", "main_router_uptime", key="uptime")
+    # A device per client seen (rx/tx counters only) and per virtual SSID: not nodes of the network
+    client = _device(hass, ubus, "client", "aa:bb:cc:dd:ee:ff")
+    _entity(hass, ubus, client, "sensor", "aa_bb_cc_dd_ee_ff_rx", device_class="data_rate")
+    ssid = _device(hass, ubus, "ssid", "Guest", "Access point")
+    _entity(hass, ubus, ssid, "sensor", "guest_clients")
+
+    inv = async_inventory(hass)
+    assert [r["name"] for r in inv.routers] == ["Main router"]
+    assert inv.routers[0]["entities"]["cpu"] == cpu != load
+    assert inv.routers[0]["entities"]["ram"] == ram
 
 
 async def test_sources_and_switches_from_the_options(hass: HomeAssistant):

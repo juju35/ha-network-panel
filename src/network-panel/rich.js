@@ -147,7 +147,7 @@ Object.assign(NetworkPanel.prototype, {
     for (const r of inv.routers) {
       const clients = networkValue(this._st(r.entities.clients));
       const upd = this._st(r.entities.update)?.state === "on";
-      nodes.push(this._pnode(`<img src="${networkEsc(networkRouterPicture(r))}" alt="">`, r.name, [clients !== null ? this._t("clients_n", { n: networkNum(lang, clients) }) : r.model, r.sw_version ? `${this._t("firmware")} ${r.sw_version}` : ""], upd ? "warn" : "ok", upd ? this._t("update_available") : this._t("healthy"), "wifi"));
+      nodes.push(this._pnode(`<img src="${networkEsc(networkRouterPicture(r))}" alt="">`, r.name, [clients !== null && clients > 0 ? this._t("clients_n", { n: networkNum(lang, clients) }) : r.model, r.sw_version ? `${this._t("firmware")} ${r.sw_version}` : ""], upd ? "warn" : "ok", upd ? this._t("update_available") : this._t("healthy"), "wifi"));
     }
     return nodes.length ? `<div class="c plan"><div class="pnodes">${nodes.join('<span class="plink" aria-hidden="true"></span>')}</div></div>` : "";
   },
@@ -343,7 +343,7 @@ Object.assign(NetworkPanel.prototype, {
     const chips = [
       this._chip(this._t(online ? "online" : "offline"), online ? "ok" : "bad"),
       u?.state === "on" ? this._chip(this._t("firmware_update", { v: u.attributes?.latest_version || "" }), "warn") : "",
-      clients !== null ? this._chip(this._t("clients_n", { n: networkNum(lang, clients) })) : "",
+      clients !== null && clients > 0 ? this._chip(this._t("clients_n", { n: networkNum(lang, clients) })) : "",
       up !== null ? this._chip(this._t("online_since", { time: networkDuration(lang, up) })) : "",
     ].join("");
     const tiles = [
