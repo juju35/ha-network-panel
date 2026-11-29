@@ -6,13 +6,25 @@
         "description": "Doda ploščo Omrežje v stransko vrstico: internetni usmerjevalnik, usmerjevalnike, stikala, Wi-Fi, povezane naprave, filter DNS, teste hitrosti in obratni posrednik iz spodnjih integracij (najdenih: {count}). Pustite vse vire označene, da bere vse.",
         "data": {
           "sources": "Viri",
-          "switches": "Druga stikala"
+          "switches": "Druga stikala",
+          "aliases": "Vzdevki imen",
+          "leases_sensor": "Senzor zakupov DHCP",
+          "reservations_sensor": "Senzor rezervacij DHCP",
+          "vlan_map": "Omrežja"
         },
         "data_description": {
           "sources": "Integracije, ki jih plošča bere.",
-          "switches": "Naprave, prikazane kot stikala poleg tistih, prepoznanih po modelu (stikalo, katerega vrata so entitete)."
+          "switches": "Naprave, prikazane kot stikala poleg tistih, prepoznanih po modelu (stikalo, katerega vrata so entitete).",
+          "aliases": "Neobvezno. ID-ju entitete, naslovu IP ali imenu gostitelja dodeli ime, prikazano na plošči, npr. `device_tracker.abc: TV v dnevni sobi`.",
+          "leases_sensor": "Neobvezno. Senzor, ki navaja zakupe DHCP v atributu `rows` (MAC, naslov IP, ime gostitelja, proizvajalec), npr. iz Kea: naslovi IP, proizvajalci in imena gostiteljev na zavihku Naprave.",
+          "reservations_sensor": "Neobvezno. Senzor, ki navaja statične rezervacije v atributu `rows`: značka Statično na zavihku Naprave.",
+          "vlan_map": "Neobvezno. Omrežjem IPv4 (CIDR) dodeli oznako, npr. `192.168.10.0/24: IoT`, za združevanje zakupov na zavihku Analiza."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Vsak vzdevek potrebuje ključ in neprazno ime.",
+      "invalid_vlan_map": "Vsako omrežje mora biti IPv4 CIDR (npr. 192.168.1.0/24) z neprazno oznako."
     },
     "abort": {
       "single_instance_allowed": "Network Panel je že nastavljen."
@@ -25,13 +37,25 @@
         "description": "Spremenite integracije, ki jih plošča bere, in naprave, prikazane kot stikala. Nastavitve prikaza so v plošči.",
         "data": {
           "sources": "Viri",
-          "switches": "Druga stikala"
+          "switches": "Druga stikala",
+          "aliases": "Vzdevki imen",
+          "leases_sensor": "Senzor zakupov DHCP",
+          "reservations_sensor": "Senzor rezervacij DHCP",
+          "vlan_map": "Omrežja"
         },
         "data_description": {
           "sources": "Integracije, ki jih plošča bere.",
-          "switches": "Naprave, prikazane kot stikala poleg tistih, prepoznanih po modelu (stikalo, katerega vrata so entitete)."
+          "switches": "Naprave, prikazane kot stikala poleg tistih, prepoznanih po modelu (stikalo, katerega vrata so entitete).",
+          "aliases": "Neobvezno. ID-ju entitete, naslovu IP ali imenu gostitelja dodeli ime, prikazano na plošči, npr. `device_tracker.abc: TV v dnevni sobi`.",
+          "leases_sensor": "Neobvezno. Senzor, ki navaja zakupe DHCP v atributu `rows` (MAC, naslov IP, ime gostitelja, proizvajalec), npr. iz Kea: naslovi IP, proizvajalci in imena gostiteljev na zavihku Naprave.",
+          "reservations_sensor": "Neobvezno. Senzor, ki navaja statične rezervacije v atributu `rows`: značka Statično na zavihku Naprave.",
+          "vlan_map": "Neobvezno. Omrežjem IPv4 (CIDR) dodeli oznako, npr. `192.168.10.0/24: IoT`, za združevanje zakupov na zavihku Analiza."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Vsak vzdevek potrebuje ključ in neprazno ime.",
+      "invalid_vlan_map": "Vsako omrežje mora biti IPv4 CIDR (npr. 192.168.1.0/24) z neprazno oznako."
     }
   }
 }

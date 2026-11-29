@@ -1,7 +1,7 @@
 """Constants for the Network Panel integration."""
 
 DOMAIN = "network_panel"
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 
 # Files served by the integration, and the sidebar panel (its own path, not /network_panel, so the frontend's panel
 # route never shadows the files)
@@ -93,10 +93,26 @@ SOURCE_NAMES = {
 CONF_SOURCES = "sources"
 CONF_SWITCHES = "switches"
 
+# Optional identity enrichment, set in the options flow and empty by default: nothing is read without them.
+# `aliases` maps an IP address, host name or entity id to a label; the two sensors list DHCP leases and static
+# reservations in a `rows` (or `leases`) attribute, as a Kea or REST sensor can; `vlan_map` maps IPv4 CIDRs to labels.
+CONF_ALIASES = "aliases"
+CONF_LEASES_SENSOR = "leases_sensor"
+CONF_RESERVATIONS_SENSOR = "reservations_sensor"
+CONF_VLAN_MAP = "vlan_map"
+ENRICHMENT_DEFAULTS = {
+    CONF_ALIASES: {},
+    CONF_LEASES_SENSOR: "",
+    CONF_RESERVATIONS_SENSOR: "",
+    CONF_VLAN_MAP: {},
+}
+
 # Settings (also options of the entry), edited in the panel's Settings tab. The panel is for administrators only.
 CONF_SHOW_AWAY = "show_away"
 CONF_CONFIRM_ACTIONS = "confirm_actions"
+CONF_SHOW_INSIGHTS = "show_insights"
 DEFAULTS = {
     CONF_SHOW_AWAY: True,
     CONF_CONFIRM_ACTIONS: True,
+    CONF_SHOW_INSIGHTS: False,
 }

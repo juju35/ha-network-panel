@@ -6,13 +6,25 @@
         "description": "Tilføjer panelet Netværk til sidebjælken: internetboksen, routere, switche, Wi-Fi, tilsluttede enheder, DNS-filter, hastighedstest og reverse proxy fra integrationerne nedenfor ({count} fundet). Lad alle kilder være valgt for at læse dem alle.",
         "data": {
           "sources": "Kilder",
-          "switches": "Andre switche"
+          "switches": "Andre switche",
+          "aliases": "Navnealiasser",
+          "leases_sensor": "Sensor med DHCP-leases",
+          "reservations_sensor": "Sensor med DHCP-reservationer",
+          "vlan_map": "Netværk"
         },
         "data_description": {
           "sources": "Integrationer, panelet læser.",
-          "switches": "Enheder vist som switche ud over dem, der genkendes på modellen (en switch, hvis porte er entiteter)."
+          "switches": "Enheder vist som switche ud over dem, der genkendes på modellen (en switch, hvis porte er entiteter).",
+          "aliases": "Valgfrit. Knytter et entitets-ID, en IP-adresse eller et værtsnavn til navnet i panelet, f.eks. `device_tracker.abc: Stue-tv`.",
+          "leases_sensor": "Valgfrit. En sensor, der viser DHCP-leases i en `rows`-attribut (MAC, IP-adresse, værtsnavn, producent), f.eks. fra Kea: IP-adresser, producenter og værtsnavne på fanen Enheder.",
+          "reservations_sensor": "Valgfrit. En sensor, der viser de faste reservationer i en `rows`-attribut: et Fast-mærke på fanen Enheder.",
+          "vlan_map": "Valgfrit. Knytter IPv4-netværk (CIDR) til en etiket, f.eks. `192.168.10.0/24: IoT`, for at gruppere leases på fanen Analyse."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Hvert alias skal have en nøgle og et navn, der ikke er tomt.",
+      "invalid_vlan_map": "Hvert netværk skal være en IPv4-CIDR (f.eks. 192.168.1.0/24) med en etiket, der ikke er tom."
     },
     "abort": {
       "single_instance_allowed": "Network Panel er allerede sat op."
@@ -25,13 +37,25 @@
         "description": "Skift de integrationer, panelet læser, og de enheder, der vises som switche. Visningsindstillingerne findes i panelet.",
         "data": {
           "sources": "Kilder",
-          "switches": "Andre switche"
+          "switches": "Andre switche",
+          "aliases": "Navnealiasser",
+          "leases_sensor": "Sensor med DHCP-leases",
+          "reservations_sensor": "Sensor med DHCP-reservationer",
+          "vlan_map": "Netværk"
         },
         "data_description": {
           "sources": "Integrationer, panelet læser.",
-          "switches": "Enheder vist som switche ud over dem, der genkendes på modellen (en switch, hvis porte er entiteter)."
+          "switches": "Enheder vist som switche ud over dem, der genkendes på modellen (en switch, hvis porte er entiteter).",
+          "aliases": "Valgfrit. Knytter et entitets-ID, en IP-adresse eller et værtsnavn til navnet i panelet, f.eks. `device_tracker.abc: Stue-tv`.",
+          "leases_sensor": "Valgfrit. En sensor, der viser DHCP-leases i en `rows`-attribut (MAC, IP-adresse, værtsnavn, producent), f.eks. fra Kea: IP-adresser, producenter og værtsnavne på fanen Enheder.",
+          "reservations_sensor": "Valgfrit. En sensor, der viser de faste reservationer i en `rows`-attribut: et Fast-mærke på fanen Enheder.",
+          "vlan_map": "Valgfrit. Knytter IPv4-netværk (CIDR) til en etiket, f.eks. `192.168.10.0/24: IoT`, for at gruppere leases på fanen Analyse."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Hvert alias skal have en nøgle og et navn, der ikke er tomt.",
+      "invalid_vlan_map": "Hvert netværk skal være en IPv4-CIDR (f.eks. 192.168.1.0/24) med en etiket, der ikke er tom."
     }
   }
 }

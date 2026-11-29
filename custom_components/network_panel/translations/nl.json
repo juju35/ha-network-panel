@@ -6,13 +6,25 @@
         "description": "Voegt het Netwerk-paneel toe aan de zijbalk: de internetbox, routers, switches, wifi, verbonden apparaten, DNS-filter, snelheidstests en reverse proxy van de onderstaande integraties ({count} gevonden). Laat alle bronnen aangevinkt om ze allemaal te lezen.",
         "data": {
           "sources": "Bronnen",
-          "switches": "Andere switches"
+          "switches": "Andere switches",
+          "aliases": "Naamaliassen",
+          "leases_sensor": "Sensor met DHCP-leases",
+          "reservations_sensor": "Sensor met DHCP-reserveringen",
+          "vlan_map": "Netwerken"
         },
         "data_description": {
           "sources": "Integraties die het paneel leest.",
-          "switches": "Apparaten die als switch worden getoond naast de aan hun model herkende (een switch waarvan de poorten entiteiten zijn)."
+          "switches": "Apparaten die als switch worden getoond naast de aan hun model herkende (een switch waarvan de poorten entiteiten zijn).",
+          "aliases": "Optioneel. Koppelt een entiteit-ID, IP-adres of hostnaam aan de naam in het paneel, bijv. `device_tracker.abc: Tv woonkamer`.",
+          "leases_sensor": "Optioneel. Een sensor die de DHCP-leases in een attribuut `rows` opsomt (MAC, IP-adres, hostnaam, fabrikant), bijv. van Kea: IP-adressen, fabrikanten en hostnamen in het tabblad Apparaten.",
+          "reservations_sensor": "Optioneel. Een sensor die de vaste reserveringen in een attribuut `rows` opsomt: een badge Vast in het tabblad Apparaten.",
+          "vlan_map": "Optioneel. Koppelt IPv4-netwerken (CIDR) aan een label, bijv. `192.168.10.0/24: IoT`, om de leases te groeperen in het tabblad Analyse."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Elke alias heeft een sleutel en een niet-lege naam nodig.",
+      "invalid_vlan_map": "Elk netwerk moet een IPv4-CIDR zijn (bijv. 192.168.1.0/24) met een niet-leeg label."
     },
     "abort": {
       "single_instance_allowed": "Network Panel is al ingesteld."
@@ -25,13 +37,25 @@
         "description": "Wijzig de integraties die het paneel leest en de apparaten die als switch worden getoond. De weergave-instellingen staan in het paneel.",
         "data": {
           "sources": "Bronnen",
-          "switches": "Andere switches"
+          "switches": "Andere switches",
+          "aliases": "Naamaliassen",
+          "leases_sensor": "Sensor met DHCP-leases",
+          "reservations_sensor": "Sensor met DHCP-reserveringen",
+          "vlan_map": "Netwerken"
         },
         "data_description": {
           "sources": "Integraties die het paneel leest.",
-          "switches": "Apparaten die als switch worden getoond naast de aan hun model herkende (een switch waarvan de poorten entiteiten zijn)."
+          "switches": "Apparaten die als switch worden getoond naast de aan hun model herkende (een switch waarvan de poorten entiteiten zijn).",
+          "aliases": "Optioneel. Koppelt een entiteit-ID, IP-adres of hostnaam aan de naam in het paneel, bijv. `device_tracker.abc: Tv woonkamer`.",
+          "leases_sensor": "Optioneel. Een sensor die de DHCP-leases in een attribuut `rows` opsomt (MAC, IP-adres, hostnaam, fabrikant), bijv. van Kea: IP-adressen, fabrikanten en hostnamen in het tabblad Apparaten.",
+          "reservations_sensor": "Optioneel. Een sensor die de vaste reserveringen in een attribuut `rows` opsomt: een badge Vast in het tabblad Apparaten.",
+          "vlan_map": "Optioneel. Koppelt IPv4-netwerken (CIDR) aan een label, bijv. `192.168.10.0/24: IoT`, om de leases te groeperen in het tabblad Analyse."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Elke alias heeft een sleutel en een niet-lege naam nodig.",
+      "invalid_vlan_map": "Elk netwerk moet een IPv4-CIDR zijn (bijv. 192.168.1.0/24) met een niet-leeg label."
     }
   }
 }

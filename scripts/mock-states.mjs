@@ -36,6 +36,7 @@ const devices = [
   ["e_reader", "E-reader", "192.168.1.69", "not_home", "Home", 86400 * 2],
   ["washing_machine", "Washing machine", "192.168.1.80", "home", "IoT", 86400 * 6],
 ];
+const VENDORS = ["Acme Devices", "Globex", "Initech", "Umbrella Electronics"];
 const MAC = (i) => `a4:5e:60:${(16 + i).toString(16).padStart(2, "0")}:3c:${(32 + i * 7).toString(16).slice(-2).padStart(2, "0")}`;
 
 export const states = Object.fromEntries(
@@ -110,8 +111,29 @@ export const states = Object.fromEntries(
       st(`button.zoraxy_renew_${h}`, "unknown", { domain: `${h}.example.org`, friendly_name: `Renew ${h}.example.org` }),
     ]),
     ...devices.map(([id, name, ip, state, essid, changed], i) =>
-      st(`device_tracker.${id}`, state, { friendly_name: name, source_type: "router", ip, mac: MAC(i), host_name: id.replace(/_/g, "-"), ...(essid ? { essid } : { is_wired: true }) }, changed),
+      st(
+        `device_tracker.${id}`,
+        state,
+        {
+          friendly_name: name,
+          source_type: "router",
+          ip,
+          mac: MAC(i),
+          host_name: id.replace(/_/g, "-"),
+          ...(essid ? { essid, ap_device: i % 2 ? "Upstairs AP" : "Living room AP", connection_type: essid === "IoT" ? "2.4 GHz" : "5 GHz" } : { is_wired: true }),
+        },
+        changed,
+      ),
     ),
+    // Optional DHCP lease and reservation sensors (a Kea-like `rows` attribute): vendors, host names, static leases
+    st("sensor.dhcp_leases", devices.length, {
+      friendly_name: "DHCP leases",
+      rows: devices.map(([id, , ip], i) => ({ hwaddr: MAC(i), address: ip, hostname: `${id.replace(/_/g, "-")}.lan`, mac_info: { vendor: VENDORS[i % VENDORS.length] } })),
+    }),
+    st("sensor.dhcp_reservations", 5, {
+      friendly_name: "DHCP reservations",
+      rows: devices.flatMap(([id, , ip], i) => (["nas", "docker_host", "printer", "living_room_tv", "camera_garden"].includes(id) ? [{ hw_address: MAC(i), ip_address: ip, hostname: id.replace(/_/g, "-") }] : [])),
+    }),
   ].map((s) => [s.entity_id, s]),
 );
 
@@ -192,7 +214,15 @@ export const inventory = {
     { platform: "speedtestdotcom", title: "Speedtest.net", state: "loaded", entry_id: "e4" },
     { platform: "reverse_proxy", title: "Reverse Proxy", state: "loaded", entry_id: "e5" },
   ],
-  settings: { show_away: true, confirm_actions: true },
+  settings: {
+    show_away: true,
+    confirm_actions: true,
+    show_insights: true,
+    aliases: {},
+    leases_sensor: "sensor.dhcp_leases",
+    reservations_sensor: "sensor.dhcp_reservations",
+    vlan_map: { "192.168.1.0/24": "Main", "192.168.1.64/27": "Devices", "192.168.2.0/24": "Guest" },
+  },
 };
 
 // 30 days of speed tests, four a day: around 880 / 600 Mbit/s, the evenings of the weekend slower

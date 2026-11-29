@@ -6,13 +6,25 @@
         "description": "Ajoute le panneau Réseau à la barre latérale : la box internet, les routeurs, les switchs, le Wi-Fi, les appareils connectés, le filtre DNS, les tests de débit et le reverse proxy des intégrations ci-dessous ({count} trouvées). Laissez toutes les sources cochées pour toutes les lire.",
         "data": {
           "sources": "Sources",
-          "switches": "Autres switchs"
+          "switches": "Autres switchs",
+          "aliases": "Alias de noms",
+          "leases_sensor": "Capteur des baux DHCP",
+          "reservations_sensor": "Capteur des réservations DHCP",
+          "vlan_map": "Réseaux"
         },
         "data_description": {
           "sources": "Intégrations lues par le panneau.",
-          "switches": "Appareils affichés comme switchs en plus de ceux reconnus par leur modèle (un switch dont les ports sont des entités)."
+          "switches": "Appareils affichés comme switchs en plus de ceux reconnus par leur modèle (un switch dont les ports sont des entités).",
+          "aliases": "Facultatif. Associe un ID d’entité, une adresse IP ou un nom d’hôte au nom affiché dans le panneau, ex. `device_tracker.abc: TV du salon`.",
+          "leases_sensor": "Facultatif. Un capteur qui liste les baux DHCP dans un attribut `rows` (MAC, adresse IP, nom d’hôte, fabricant), ex. Kea : adresses IP, fabricants et noms d’hôte dans l’onglet Appareils.",
+          "reservations_sensor": "Facultatif. Un capteur qui liste les réservations statiques dans un attribut `rows` : un badge Fixe dans l’onglet Appareils.",
+          "vlan_map": "Facultatif. Associe des réseaux IPv4 (CIDR) à un libellé, ex. `192.168.10.0/24: IoT`, pour regrouper les baux dans l’onglet Analyse."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Chaque alias doit avoir une clé et un nom non vide.",
+      "invalid_vlan_map": "Chaque réseau doit être un CIDR IPv4 (ex. 192.168.1.0/24) avec un libellé non vide."
     },
     "abort": {
       "single_instance_allowed": "Network Panel est déjà configuré."
@@ -25,13 +37,25 @@
         "description": "Changez les intégrations lues par le panneau et les appareils affichés comme switchs. Les réglages d’affichage sont dans le panneau.",
         "data": {
           "sources": "Sources",
-          "switches": "Autres switchs"
+          "switches": "Autres switchs",
+          "aliases": "Alias de noms",
+          "leases_sensor": "Capteur des baux DHCP",
+          "reservations_sensor": "Capteur des réservations DHCP",
+          "vlan_map": "Réseaux"
         },
         "data_description": {
           "sources": "Intégrations lues par le panneau.",
-          "switches": "Appareils affichés comme switchs en plus de ceux reconnus par leur modèle (un switch dont les ports sont des entités)."
+          "switches": "Appareils affichés comme switchs en plus de ceux reconnus par leur modèle (un switch dont les ports sont des entités).",
+          "aliases": "Facultatif. Associe un ID d’entité, une adresse IP ou un nom d’hôte au nom affiché dans le panneau, ex. `device_tracker.abc: TV du salon`.",
+          "leases_sensor": "Facultatif. Un capteur qui liste les baux DHCP dans un attribut `rows` (MAC, adresse IP, nom d’hôte, fabricant), ex. Kea : adresses IP, fabricants et noms d’hôte dans l’onglet Appareils.",
+          "reservations_sensor": "Facultatif. Un capteur qui liste les réservations statiques dans un attribut `rows` : un badge Fixe dans l’onglet Appareils.",
+          "vlan_map": "Facultatif. Associe des réseaux IPv4 (CIDR) à un libellé, ex. `192.168.10.0/24: IoT`, pour regrouper les baux dans l’onglet Analyse."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Chaque alias doit avoir une clé et un nom non vide.",
+      "invalid_vlan_map": "Chaque réseau doit être un CIDR IPv4 (ex. 192.168.1.0/24) avec un libellé non vide."
     }
   }
 }

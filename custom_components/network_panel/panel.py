@@ -22,14 +22,24 @@ from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
-from .const import DEFAULTS, DOMAIN, PANEL_ICON, PANEL_PATH, PANEL_TITLE, PANEL_URL, SOURCE_PLATFORMS, VERSION
+from .const import (
+    DEFAULTS,
+    DOMAIN,
+    ENRICHMENT_DEFAULTS,
+    PANEL_ICON,
+    PANEL_PATH,
+    PANEL_TITLE,
+    PANEL_URL,
+    SOURCE_PLATFORMS,
+    VERSION,
+)
 from .discovery import async_inventory
 
 
 def settings(entry: ConfigEntry | None) -> dict[str, Any]:
-    """The settings, defaults filled in (an option no longer offered is left out)."""
+    """The settings and the enrichment options, defaults filled in (an option no longer offered is left out)."""
     options = entry.options if entry else {}
-    return {key: options.get(key, default) for key, default in DEFAULTS.items()}
+    return {key: options.get(key, default) for key, default in {**DEFAULTS, **ENRICHMENT_DEFAULTS}.items()}
 
 
 def _entry(hass: HomeAssistant) -> ConfigEntry | None:

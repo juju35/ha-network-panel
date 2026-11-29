@@ -6,13 +6,25 @@
         "description": "Lägger till panelen Nätverk i sidofältet: internetboxen, routrar, switchar, Wi-Fi, anslutna enheter, DNS-filter, hastighetstester och omvänd proxy från integrationerna nedan ({count} hittade). Låt alla källor vara markerade för att läsa alla.",
         "data": {
           "sources": "Källor",
-          "switches": "Andra switchar"
+          "switches": "Andra switchar",
+          "aliases": "Namnalias",
+          "leases_sensor": "Sensor för DHCP-leasar",
+          "reservations_sensor": "Sensor för DHCP-reservationer",
+          "vlan_map": "Nätverk"
         },
         "data_description": {
           "sources": "Integrationer som panelen läser.",
-          "switches": "Enheter som visas som switchar utöver de som känns igen på modellen (en switch vars portar är entiteter)."
+          "switches": "Enheter som visas som switchar utöver de som känns igen på modellen (en switch vars portar är entiteter).",
+          "aliases": "Valfritt. Kopplar ett entitets-ID, en IP-adress eller ett värdnamn till namnet i panelen, t.ex. `device_tracker.abc: Vardagsrums-tv`.",
+          "leases_sensor": "Valfritt. En sensor som listar DHCP-leasarna i ett `rows`-attribut (MAC, IP-adress, värdnamn, tillverkare), t.ex. från Kea: IP-adresser, tillverkare och värdnamn på fliken Enheter.",
+          "reservations_sensor": "Valfritt. En sensor som listar de statiska reservationerna i ett `rows`-attribut: en Statisk-bricka på fliken Enheter.",
+          "vlan_map": "Valfritt. Kopplar IPv4-nätverk (CIDR) till en etikett, t.ex. `192.168.10.0/24: IoT`, för att gruppera leasarna på fliken Analys."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Varje alias behöver en nyckel och ett namn som inte är tomt.",
+      "invalid_vlan_map": "Varje nätverk måste vara en IPv4-CIDR (t.ex. 192.168.1.0/24) med en etikett som inte är tom."
     },
     "abort": {
       "single_instance_allowed": "Network Panel är redan konfigurerad."
@@ -25,13 +37,25 @@
         "description": "Ändra integrationerna som panelen läser och enheterna som visas som switchar. Visningsinställningarna finns i panelen.",
         "data": {
           "sources": "Källor",
-          "switches": "Andra switchar"
+          "switches": "Andra switchar",
+          "aliases": "Namnalias",
+          "leases_sensor": "Sensor för DHCP-leasar",
+          "reservations_sensor": "Sensor för DHCP-reservationer",
+          "vlan_map": "Nätverk"
         },
         "data_description": {
           "sources": "Integrationer som panelen läser.",
-          "switches": "Enheter som visas som switchar utöver de som känns igen på modellen (en switch vars portar är entiteter)."
+          "switches": "Enheter som visas som switchar utöver de som känns igen på modellen (en switch vars portar är entiteter).",
+          "aliases": "Valfritt. Kopplar ett entitets-ID, en IP-adress eller ett värdnamn till namnet i panelen, t.ex. `device_tracker.abc: Vardagsrums-tv`.",
+          "leases_sensor": "Valfritt. En sensor som listar DHCP-leasarna i ett `rows`-attribut (MAC, IP-adress, värdnamn, tillverkare), t.ex. från Kea: IP-adresser, tillverkare och värdnamn på fliken Enheter.",
+          "reservations_sensor": "Valfritt. En sensor som listar de statiska reservationerna i ett `rows`-attribut: en Statisk-bricka på fliken Enheter.",
+          "vlan_map": "Valfritt. Kopplar IPv4-nätverk (CIDR) till en etikett, t.ex. `192.168.10.0/24: IoT`, för att gruppera leasarna på fliken Analys."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Varje alias behöver en nyckel och ett namn som inte är tomt.",
+      "invalid_vlan_map": "Varje nätverk måste vara en IPv4-CIDR (t.ex. 192.168.1.0/24) med en etikett som inte är tom."
     }
   }
 }

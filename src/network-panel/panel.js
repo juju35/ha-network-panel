@@ -75,8 +75,139 @@ export const networkTrackers = (states) =>
 /** Whether a link may be opened: http(s) addresses only (a device's configuration URL can be anything). */
 export const networkHttp = (url) => /^https?:\/\//i.test(String(url || ""));
 
-/** The name of an entity: its friendly name, else its object id. */
-export const networkName = (st) => st?.attributes?.friendly_name || st?.entity_id?.split(".")[1] || "";
+/* Optional identity enrichment, set in the integration's options and empty by default: `aliases` maps an entity id,
+ * IP address or host name to a label, two sensors list the DHCP leases and the static reservations (a `rows`, `leases`
+ * or `reservations` attribute, as a Kea or REST sensor can), and `vlan_map` maps IPv4 CIDRs to labels. Without them,
+ * names and addresses stay as the trackers give them. */
+const networkSettings = (panel) => panel?._inv?.settings || {};
+
+// The fields a lease or reservation row may give its MAC address, IP address, host name and vendor in
+const NETWORK_MAC_FIELDS = ["hwaddr", "hw_address", "mac", "mac_address"];
+const NETWORK_IP_FIELDS = ["address", "ip_address", "ip"];
+const NETWORK_HOST_FIELDS = ["hostname", "host_name", "name"];
+
+/** A MAC address reduced to its hex digits, lower case ("" when there is none). */
+export const networkMacKey = (mac) =>
+  String(mac || "")
+    .toLowerCase()
+    .replace(/[^0-9a-f]/g, "");
+
+const networkField = (row, fields) => {
+  for (const f of fields) if (row[f] !== undefined && row[f] !== null && String(row[f]).trim()) return String(row[f]).trim();
+  return null;
+};
+
+/** The vendor of a lease row: a text, or the name in an object (Kea's mac_info). */
+const networkRowVendor = (row) => {
+  const info = row.mac_info ?? row.vendor ?? row.manufacturer;
+  if (typeof info === "string") return info.trim() || null;
+  if (info && typeof info === "object") return info.vendor || info.company || info.manufacturer || info.name || null;
+  return null;
+};
+
+/** The rows of a lease or reservation sensor (an empty list without one). */
+const networkRows = (st) => {
+  const a = st?.attributes || {};
+  const rows = [a.rows, a.leases, a.reservations].find(Array.isArray) || [];
+  return rows.filter((r) => r && typeof r === "object");
+};
+
+/** The leases and reservations indexed by MAC, built again only when one of the two sensors changes. */
+export const networkLeases = (panel) => {
+  const set = networkSettings(panel);
+  const states = panel?._hass?.states || {};
+  const leases = states[set.leases_sensor];
+  const reservations = states[set.reservations_sensor];
+  const key = `${set.leases_sensor || ""}:${leases?.last_updated || ""}|${set.reservations_sensor || ""}:${reservations?.last_updated || ""}`;
+  if (panel?._leaseIndex?.key === key) return panel._leaseIndex;
+  const byMac = new Map();
+  const put = (row, reserved) => {
+    const mac = networkMacKey(networkField(row, NETWORK_MAC_FIELDS));
+    if (!mac) return;
+    const cur = byMac.get(mac) || { ip: null, hostname: null, vendor: null, reserved: false };
+    // The lease (the address in use) comes first, a reservation only fills what it misses
+    cur.ip ||= networkField(row, NETWORK_IP_FIELDS);
+    cur.hostname ||= networkField(row, NETWORK_HOST_FIELDS)?.replace(/\.$/, "") || null;
+    cur.vendor ||= networkRowVendor(row);
+    cur.reserved ||= reserved;
+    byMac.set(mac, cur);
+  };
+  for (const row of networkRows(leases)) put(row, false);
+  for (const row of networkRows(reservations)) put(row, true);
+  const index = { key, byMac, leases: !!set.leases_sensor, reservations: !!set.reservations_sensor };
+  if (panel) panel._leaseIndex = index;
+  return index;
+};
+
+/** The lease / reservation of a MAC address, or null. */
+export const networkLease = (panel, mac) => networkLeases(panel).byMac.get(networkMacKey(mac)) || null;
+
+/** A label from the configured aliases, for the first of the keys that has one. */
+const networkAliasOf = (panel, keys) => {
+  const map = networkSettings(panel).aliases;
+  if (!map || typeof map !== "object" || Array.isArray(map)) return null;
+  for (const key of keys) if (key && typeof map[key] === "string" && map[key].trim()) return map[key].trim();
+  return null;
+};
+
+// A name that is only an address (a MAC or an IPv4) says nothing: the host name is shown instead
+const NETWORK_ADDRESS_NAME = /^(?:(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}|[0-9a-f]{12}|\d{1,3}(?:\.\d{1,3}){3})$/i;
+
+/** The name of an entity: an alias, else its friendly name (a host name when that is only an address), else its object id. */
+export const networkName = (st, panel) => {
+  const a = st?.attributes || {};
+  const name = a.friendly_name || st?.entity_id?.split(".")[1] || "";
+  const alias = networkAliasOf(panel, [st?.entity_id, a.ip, a.ip_address, a.host_name, a.hostname, name]);
+  if (alias) return alias;
+  if (!NETWORK_ADDRESS_NAME.test(name.replace(/_/g, ":"))) return name;
+  return String((a.mac && networkLease(panel, a.mac)?.hostname) || a.host_name || a.hostname || name).replace(/\.$/, "");
+};
+
+/** A tracker's IP address: its lease's, else its own attribute, else "-". */
+export const networkHostIp = (st, panel) => {
+  const a = st?.attributes || {};
+  const lease = a.mac ? networkLease(panel, a.mac) : null;
+  const ip = lease?.ip || a.ip || a.ip_address;
+  return ip && ip !== "Unknown IP" ? String(ip) : "-";
+};
+
+const networkIpv4 = (text) => {
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(String(text || "").trim());
+  if (!m || m.slice(1).some((p) => Number(p) > 255)) return null;
+  return m.slice(1).reduce((n, p) => n * 256 + Number(p), 0) >>> 0;
+};
+
+/** The label of the configured CIDR that contains an IPv4 address (the longest prefix), or null. */
+export const networkVlanOf = (ip, map) => {
+  const addr = networkIpv4(ip);
+  if (addr === null || !map || typeof map !== "object" || Array.isArray(map)) return null;
+  let best = null;
+  for (const [cidr, label] of Object.entries(map)) {
+    const [net, bits] = String(cidr).split("/");
+    const base = networkIpv4(net);
+    const prefix = bits === undefined ? 32 : Number(bits);
+    if (base === null || !Number.isInteger(prefix) || prefix < 0 || prefix > 32 || typeof label !== "string" || !label.trim()) continue;
+    const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+    if ((addr & mask) >>> 0 === (base & mask) >>> 0 && (!best || prefix > best.prefix)) best = { prefix, label: label.trim() };
+  }
+  return best?.label ?? null;
+};
+
+/** A counter as text: a byte unit in base 1024 (KiB, MiB, GiB; 2 / 1 / 0 decimals), any other unit kept as it is. */
+export const networkBytes = (lang, value, unit = "") => {
+  const n = typeof value === "number" ? value : Number.parseFloat(value);
+  if (!Number.isFinite(n)) return "";
+  const u = String(unit || "").trim();
+  if (!/^(?:B|bytes?|octets?)$/i.test(u)) return `${networkNum(lang, n)} ${u}`.trim();
+  const units = ["B", "KiB", "MiB", "GiB", "TiB"];
+  let v = n;
+  let i = 0;
+  while (Math.abs(v) >= 1024 && i < units.length - 1) {
+    v /= 1024;
+    i += 1;
+  }
+  return `${networkNum(lang, v, i === 0 ? 0 : Math.abs(v) < 10 ? 2 : Math.abs(v) < 100 ? 1 : 0)} ${units[i]}`;
+};
 
 /** Daily peaks of a history ([{ t, v }]) over the last `days` days, oldest first (null for a day without value). */
 export const networkDailyPeaks = (points, days, now = Date.now()) => {
@@ -212,7 +343,7 @@ export class NetworkPanel extends HTMLElement {
   _toggle(id, on) {
     const st = this._st(id);
     if (!on && this._inv?.settings?.confirm_actions !== false) {
-      this._ask = { act: "off", id, text: this._t("confirm_off", { name: networkName(st) }) };
+      this._ask = { act: "off", id, text: this._t("confirm_off", { name: networkName(st, this) }) };
       this._render(true);
       return;
     }
@@ -252,7 +383,7 @@ export class NetworkPanel extends HTMLElement {
     else if (act === "press" || act === "install") {
       // A restart cuts the network, an install restarts the device: asked first
       if ((el.dataset.ask || act === "install") && this._inv?.settings?.confirm_actions !== false) {
-        const name = networkName(this._st(arg));
+        const name = networkName(this._st(arg), this);
         this._ask = { act, id: arg, text: this._t(act === "install" ? "confirm_install" : "confirm_press", { name }) };
         this._render(true);
       } else this._do(act, arg);
@@ -312,8 +443,14 @@ export class NetworkPanel extends HTMLElement {
     add(inv.speed?.entities);
     for (const h of inv.proxy?.hosts || []) ids.push(...[h.upstream, h.cert, h.expiring].filter(Boolean));
     add(inv.proxy?.summary);
+    // The optional lease and reservation sensors
+    for (const key of ["leases_sensor", "reservations_sensor"]) if (inv.settings?.[key]) ids.push(inv.settings[key]);
     const parts = ids.map((id) => this._st(id)?.last_updated || "-");
-    for (const s of networkTrackers(this._hass.states)) parts.push(`${s.entity_id}:${s.state}:${s.last_changed}`);
+    // The Insights tab reads the trackers' SSID and access point too
+    for (const s of networkTrackers(this._hass.states)) {
+      const a = s.attributes || {};
+      parts.push(`${s.entity_id}:${s.state}:${s.last_changed}:${a.essid || a.ssid || ""}:${a.ap_device || a.router || ""}:${a.connection_type || ""}`);
+    }
     return parts.join("|");
   }
 
@@ -334,7 +471,9 @@ export class NetworkPanel extends HTMLElement {
 
   _tabs() {
     const inv = this._inv;
-    return NETWORK_TABS.filter((tab) => !NETWORK_TAB_SOURCE[tab] || inv?.[NETWORK_TAB_SOURCE[tab]]);
+    const tabs = NETWORK_TABS.filter((tab) => !NETWORK_TAB_SOURCE[tab] || inv?.[NETWORK_TAB_SOURCE[tab]]);
+    // Insights are opt-in (Settings tab); turned off, /network/insights opens the Overview
+    return inv?.settings?.show_insights ? tabs : tabs.filter((tab) => tab !== "insights");
   }
 
   _html() {
@@ -483,14 +622,15 @@ export class NetworkPanel extends HTMLElement {
     const lang = this._lang;
     const all = networkTrackers(this._hass.states);
     if (!all.length) return this._empty("no_devices");
-    const showAway = this._inv.settings?.show_away !== false;
+    const set = this._inv.settings || {};
+    const showAway = set.show_away !== false;
     const home = all.filter((s) => s.state === "home");
     const pool = showAway ? all : home;
     const filter = showAway ? this._filter : "home";
     const q = this._search.trim().toLowerCase();
     const rows = pool
       .filter((s) => filter === "all" || (filter === "home" ? s.state === "home" : s.state !== "home"))
-      .filter((s) => !q || [networkName(s), s.attributes.ip, s.attributes.mac, s.attributes.host_name].some((v) => String(v || "").toLowerCase().includes(q)));
+      .filter((s) => !q || [networkName(s, this), networkHostIp(s, this), s.attributes.mac, s.attributes.host_name].some((v) => String(v || "").toLowerCase().includes(q)));
     const chip = (arg, label, n) => `<button class="b${filter === arg ? " on" : ""}" data-act="filter" data-arg="${arg}">${networkEsc(label)} · ${n}</button>`;
     const chips = showAway ? [chip("all", this._t("all"), all.length), chip("home", this._t("connected"), home.length), chip("away", this._t("away"), all.length - home.length)].join("") : "";
     const conn = (s) => {
@@ -500,11 +640,19 @@ export class NetworkPanel extends HTMLElement {
       return "-";
     };
     const shown = rows.slice(0, 200);
+    // The vendor column and the Static badge only with the matching optional sensor
+    const leases = networkLeases(this);
+    const showVendor = leases.leases;
+    const showReserved = leases.reservations;
+    const head = ["col_name", "col_ip", "col_mac", showVendor ? "col_vendor" : "", "col_conn", "col_seen"]
+      .filter(Boolean)
+      .map((key) => `<th>${networkEsc(this._t(key))}</th>`)
+      .join("");
     const table = rows.length
-      ? `<div class="scroll"><table><thead><tr><th>${networkEsc(this._t("col_name"))}</th><th>${networkEsc(this._t("col_ip"))}</th><th>${networkEsc(this._t("col_mac"))}</th><th>${networkEsc(this._t("col_conn"))}</th><th>${networkEsc(this._t("col_seen"))}</th></tr></thead><tbody>${shown
+      ? `<div class="scroll"><table><thead><tr>${head}</tr></thead><tbody>${shown
           .map(
             (s) =>
-              `<tr><td><b>${networkEsc(networkName(s))}</b></td><td>${networkEsc(s.attributes.ip || "-")}</td><td class="m">${networkEsc(s.attributes.mac || "-")}</td><td>${networkEsc(conn(s))}</td><td class="${s.state === "home" ? "ok" : "m"}">${networkEsc(s.state === "home" ? this._t("online") : networkAgo(lang, s.last_changed))}</td></tr>`,
+              `<tr><td><b>${networkEsc(networkName(s, this))}</b>${showReserved && networkLease(this, s.attributes.mac)?.reserved ? ` <span class="ins-badge">${networkEsc(this._t("reserved"))}</span>` : ""}</td><td>${networkEsc(networkHostIp(s, this))}</td><td class="m">${networkEsc(s.attributes.mac || "-")}</td>${showVendor ? `<td class="m">${networkEsc(networkLease(this, s.attributes.mac)?.vendor || "-")}</td>` : ""}<td>${networkEsc(conn(s))}</td><td class="${s.state === "home" ? "ok" : "m"}">${networkEsc(s.state === "home" ? this._t("online") : networkAgo(lang, s.last_changed))}</td></tr>`,
           )
           .join("")}</tbody></table></div>${rows.length > shown.length ? `<div class="s m" style="margin-top:10px">${networkEsc(this._t("more", { n: rows.length - shown.length }))}</div>` : ""}`
       : `<div class="empty">${networkEsc(this._t("no_match"))}</div>`;
@@ -570,8 +718,10 @@ export class NetworkPanel extends HTMLElement {
           })
           .join("")
       : `<div class="empty">${networkEsc(this._t("nothing"))}</div>`;
-    const box = (key, label) => `<label class="set"><input type="checkbox" data-act="setting" data-arg="${key}"${set[key] !== false ? " checked" : ""}> ${networkEsc(this._t(label))}</label>`;
-    return `<div class="grid2"><div class="c"><div class="h"><span>${networkEsc(this._t("sources"))}</span></div><div class="list">${sources}</div><div class="s m" style="margin:14px 0 10px">${networkEsc(this._t("sources_hint"))}</div><button class="b" data-act="options">${networkEsc(this._t("options"))}</button></div><div class="c"><div class="h"><span>${networkEsc(this._t("display"))}</span></div>${box("show_away", "set_show_away")}${box("confirm_actions", "set_confirm")}<div class="s m" style="margin-top:12px">v${networkEsc(NETWORK_PANEL_VERSION)}</div></div></div>`;
+    const box = (key, label, def = true) => `<label class="set"><input type="checkbox" data-act="setting" data-arg="${key}"${(set[key] ?? def) ? " checked" : ""}> ${networkEsc(this._t(label))}</label>`;
+    const loaded = inv.sources.filter((s) => s.state === "loaded").length;
+    const count = `<div class="s m" style="margin-top:10px">${networkEsc(this._t("sources_connected", { n: loaded, total: inv.sources.length }))}</div>`;
+    return `<div class="grid2"><div class="c"><div class="h"><span>${networkEsc(this._t("sources"))}</span></div><div class="list">${sources}</div>${count}<div class="s m" style="margin:14px 0 10px">${networkEsc(this._t("sources_hint"))}</div><button class="b" data-act="options">${networkEsc(this._t("options"))}</button></div><div class="c"><div class="h"><span>${networkEsc(this._t("display"))}</span></div>${box("show_away", "set_show_away")}${box("confirm_actions", "set_confirm")}${box("show_insights", "set_show_insights", false)}<div class="s m" style="margin-top:12px">v${networkEsc(NETWORK_PANEL_VERSION)}</div></div></div>`;
   }
 }
 
