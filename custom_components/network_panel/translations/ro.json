@@ -6,13 +6,25 @@
         "description": "Adaugă panoul Rețea în bara laterală: routerul de internet, routere, switch-uri, Wi-Fi, dispozitive conectate, filtru DNS, teste de viteză și reverse proxy ale integrărilor de mai jos ({count} găsite). Lăsați toate sursele bifate pentru a le citi pe toate.",
         "data": {
           "sources": "Surse",
-          "switches": "Alte switch-uri"
+          "switches": "Alte switch-uri",
+          "aliases": "Aliasuri de nume",
+          "leases_sensor": "Senzor de închirieri DHCP",
+          "reservations_sensor": "Senzor de rezervări DHCP",
+          "vlan_map": "Rețele"
         },
         "data_description": {
           "sources": "Integrările citite de panou.",
-          "switches": "Dispozitive afișate ca switch-uri pe lângă cele recunoscute după model (un switch ale cărui porturi sunt entități)."
+          "switches": "Dispozitive afișate ca switch-uri pe lângă cele recunoscute după model (un switch ale cărui porturi sunt entități).",
+          "aliases": "Opțional. Asociază un ID de entitate, o adresă IP sau un nume de gazdă cu numele afișat în panou, de ex. `device_tracker.abc: TV sufragerie`.",
+          "leases_sensor": "Opțional. Un senzor care listează închirierile DHCP într-un atribut `rows` (MAC, adresă IP, nume de gazdă, producător), de ex. din Kea: adrese IP, producători și nume de gazdă în fila Dispozitive.",
+          "reservations_sensor": "Opțional. Un senzor care listează rezervările statice într-un atribut `rows`: o insignă Static în fila Dispozitive.",
+          "vlan_map": "Opțional. Asociază rețele IPv4 (CIDR) cu o etichetă, de ex. `192.168.10.0/24: IoT`, pentru a grupa închirierile în fila Analiză."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Fiecare alias are nevoie de o cheie și de un nume nevid.",
+      "invalid_vlan_map": "Fiecare rețea trebuie să fie un CIDR IPv4 (de ex. 192.168.1.0/24) cu o etichetă nevidă."
     },
     "abort": {
       "single_instance_allowed": "Network Panel este deja configurat."
@@ -25,13 +37,25 @@
         "description": "Schimbați integrările citite de panou și dispozitivele afișate ca switch-uri. Setările de afișare sunt în panou.",
         "data": {
           "sources": "Surse",
-          "switches": "Alte switch-uri"
+          "switches": "Alte switch-uri",
+          "aliases": "Aliasuri de nume",
+          "leases_sensor": "Senzor de închirieri DHCP",
+          "reservations_sensor": "Senzor de rezervări DHCP",
+          "vlan_map": "Rețele"
         },
         "data_description": {
           "sources": "Integrările citite de panou.",
-          "switches": "Dispozitive afișate ca switch-uri pe lângă cele recunoscute după model (un switch ale cărui porturi sunt entități)."
+          "switches": "Dispozitive afișate ca switch-uri pe lângă cele recunoscute după model (un switch ale cărui porturi sunt entități).",
+          "aliases": "Opțional. Asociază un ID de entitate, o adresă IP sau un nume de gazdă cu numele afișat în panou, de ex. `device_tracker.abc: TV sufragerie`.",
+          "leases_sensor": "Opțional. Un senzor care listează închirierile DHCP într-un atribut `rows` (MAC, adresă IP, nume de gazdă, producător), de ex. din Kea: adrese IP, producători și nume de gazdă în fila Dispozitive.",
+          "reservations_sensor": "Opțional. Un senzor care listează rezervările statice într-un atribut `rows`: o insignă Static în fila Dispozitive.",
+          "vlan_map": "Opțional. Asociază rețele IPv4 (CIDR) cu o etichetă, de ex. `192.168.10.0/24: IoT`, pentru a grupa închirierile în fila Analiză."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Fiecare alias are nevoie de o cheie și de un nume nevid.",
+      "invalid_vlan_map": "Fiecare rețea trebuie să fie un CIDR IPv4 (de ex. 192.168.1.0/24) cu o etichetă nevidă."
     }
   }
 }

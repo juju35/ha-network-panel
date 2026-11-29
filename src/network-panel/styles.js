@@ -151,4 +151,9 @@ label.set { display:flex; align-items:center; gap:10px; font-size:13.5px; paddin
 .ask { position:fixed; inset:0; background:rgba(0,0,0,.35); display:grid; place-items:center; z-index:5; }
 .ask .c { width:min(380px, calc(100vw - 32px)); }
 .ask .chips { justify-content:flex-end; margin-top:14px; }
+/* Insights and the optional lease columns */
+.ins-bar { height:6px; border-radius:99px; background:var(--nw-line); overflow:hidden; margin:6px 0 2px; }
+.ins-bar i { display:block; height:100%; background:var(--nw-ok); border-radius:99px; }
+.ins-badge { font-size:10px; font-weight:700; padding:2px 7px; border-radius:999px; background:color-mix(in srgb, var(--nw-ok) 16%, transparent); color:var(--nw-ok); white-space:nowrap; vertical-align:1px; }
+.ins-note { font-size:12px; color:var(--nw-muted); line-height:1.5; margin-top:10px; }
 `;

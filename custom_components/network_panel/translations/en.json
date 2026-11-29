@@ -6,13 +6,25 @@
         "description": "Adds the Network panel to the sidebar: the internet box, routers, switches, Wi-Fi, connected devices, DNS filter, speed tests and reverse proxy of the integrations below ({count} found). Leave every source ticked to read them all.",
         "data": {
           "sources": "Sources",
-          "switches": "Other switches"
+          "switches": "Other switches",
+          "aliases": "Name aliases",
+          "leases_sensor": "DHCP leases sensor",
+          "reservations_sensor": "DHCP reservations sensor",
+          "vlan_map": "Networks"
         },
         "data_description": {
           "sources": "Integrations the panel reads.",
-          "switches": "Devices shown as switches besides the ones recognised by their model (a switch whose ports are entities)."
+          "switches": "Devices shown as switches besides the ones recognised by their model (a switch whose ports are entities).",
+          "aliases": "Optional. Maps an entity ID, IP address or host name to the name shown in the panel, e.g. `device_tracker.abc: Living room TV`.",
+          "leases_sensor": "Optional. A sensor listing the DHCP leases in a `rows` attribute (MAC, IP address, host name, vendor), e.g. from Kea: IP addresses, vendors and host names in the Devices tab.",
+          "reservations_sensor": "Optional. A sensor listing the static reservations in a `rows` attribute: a Static badge in the Devices tab.",
+          "vlan_map": "Optional. Maps IPv4 networks (CIDR) to a label, e.g. `192.168.10.0/24: IoT`, to group the leases in the Insights tab."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Each alias needs a key and a non-empty name.",
+      "invalid_vlan_map": "Each network must be an IPv4 CIDR (e.g. 192.168.1.0/24) with a non-empty label."
     },
     "abort": {
       "single_instance_allowed": "Network Panel is already set up."
@@ -25,13 +37,25 @@
         "description": "Change the integrations the panel reads and the devices shown as switches. The display settings are in the panel.",
         "data": {
           "sources": "Sources",
-          "switches": "Other switches"
+          "switches": "Other switches",
+          "aliases": "Name aliases",
+          "leases_sensor": "DHCP leases sensor",
+          "reservations_sensor": "DHCP reservations sensor",
+          "vlan_map": "Networks"
         },
         "data_description": {
           "sources": "Integrations the panel reads.",
-          "switches": "Devices shown as switches besides the ones recognised by their model (a switch whose ports are entities)."
+          "switches": "Devices shown as switches besides the ones recognised by their model (a switch whose ports are entities).",
+          "aliases": "Optional. Maps an entity ID, IP address or host name to the name shown in the panel, e.g. `device_tracker.abc: Living room TV`.",
+          "leases_sensor": "Optional. A sensor listing the DHCP leases in a `rows` attribute (MAC, IP address, host name, vendor), e.g. from Kea: IP addresses, vendors and host names in the Devices tab.",
+          "reservations_sensor": "Optional. A sensor listing the static reservations in a `rows` attribute: a Static badge in the Devices tab.",
+          "vlan_map": "Optional. Maps IPv4 networks (CIDR) to a label, e.g. `192.168.10.0/24: IoT`, to group the leases in the Insights tab."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Each alias needs a key and a non-empty name.",
+      "invalid_vlan_map": "Each network must be an IPv4 CIDR (e.g. 192.168.1.0/24) with a non-empty label."
     }
   }
 }

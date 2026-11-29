@@ -7,12 +7,13 @@
  * Wi-Fi networks, the devices connected (router device trackers), the DNS filter (AdGuard Home, Pi-hole), the speed
  * tests (Speedtest.net, Fast.com) and a reverse proxy. It reads the states of their entities and acts through their
  * switches and buttons; the integration's own command (network_panel/inventory) only says which entity is which.
- * The cards' illustrated header as its top bar, then eight tabs: Overview, Internet, Devices, Wi-Fi, DNS, Speed, Proxy, Settings.
+ * The cards' illustrated header as its top bar, then the tabs: Overview, Internet, Devices, Insights (opt-in), Wi-Fi,
+ * DNS, Speed, Proxy, Settings.
  * English is built in; the other languages are loaded on demand from /network_panel/i18n/<lang>.json.
  */
 
-export const NETWORK_PANEL_VERSION = "1.2.0";
-export const NETWORK_TABS = ["overview", "internet", "devices", "wifi", "dns", "speed", "proxy", "settings"];
+export const NETWORK_PANEL_VERSION = "1.3.0";
+export const NETWORK_TABS = ["overview", "internet", "devices", "insights", "wifi", "dns", "speed", "proxy", "settings"];
 // Tabs shown only when their source is there (the inventory key that brings them)
 export const NETWORK_TAB_SOURCE = { internet: "box", dns: "dns", speed: "speed", proxy: "proxy" };
 
@@ -21,6 +22,7 @@ export const NETWORK_PANEL_EN = {
   tab_overview: "Overview",
   tab_internet: "Internet",
   tab_devices: "Devices",
+  tab_insights: "Insights",
   tab_wifi: "Wi-Fi & switches",
   tab_dns: "DNS",
   tab_speed: "Speed",
@@ -37,6 +39,7 @@ export const NETWORK_PANEL_EN = {
   pill_offline: "Internet down",
   pill_nobox: "No internet box",
   sub_devices: "{n} devices connected",
+  sub_devices_one: "{n} device connected",
   internet: "Internet",
   online_since: "online · {time}",
   online: "online",
@@ -91,6 +94,7 @@ export const NETWORK_PANEL_EN = {
   ratio: "Blocked ratio",
   avg_time: "Average time",
   clients_n: "{n} devices",
+  clients_n_one: "{n} device",
   port_n: "Port {n}",
   sources: "Sources",
   loaded: "connected",
@@ -152,6 +156,19 @@ export const NETWORK_PANEL_EN = {
   speed_no_result: "No result",
   controls: "Controls",
   rules: "Rules",
+  // Insights (opt-in): only what the inventory, the trackers and the optional lease sensors give
+  set_show_insights: "Show the Insights tab",
+  insights_wan: "Internet",
+  insights_ssids: "Wi-Fi networks",
+  insights_vlans: "Networks",
+  insights_backhaul: "Access points",
+  insights_health: "Capacity & health",
+  no_insight_data: "Nothing to show from the current entities.",
+  col_vendor: "Vendor",
+  reserved: "Static",
+  sources_connected: "{n} / {total} sources connected",
+  avg_30d: "30-day speed test average",
+  unknown: "Unknown",
 };
 
 /** Escapes text for HTML (content and attribute values). */
@@ -185,9 +202,12 @@ export const networkLoadStrings = async (lang) => {
   return strings;
 };
 
-/** A string with its {placeholders} filled in. */
-export const networkT = (strings, key, vars = {}) =>
-  String((strings || NETWORK_PANEL_EN)[key] ?? NETWORK_PANEL_EN[key] ?? key).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+/** A string with its {placeholders} filled in; with a count of one, its `<key>_one` form when there is one. */
+export const networkT = (strings, key, vars = {}) => {
+  const all = strings || NETWORK_PANEL_EN;
+  const one = Number(vars.n) === 1 ? (all[`${key}_one`] ?? NETWORK_PANEL_EN[`${key}_one`]) : undefined;
+  return String(one ?? all[key] ?? NETWORK_PANEL_EN[key] ?? key).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+};
 
 /** A number in the panel's language, `max` decimals at most. */
 export const networkNum = (lang, v, max = 0) => new Intl.NumberFormat(lang, { maximumFractionDigits: max }).format(v);

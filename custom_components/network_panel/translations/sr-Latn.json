@@ -6,13 +6,25 @@
         "description": "Dodaje panel Mreža na bočnu traku: internet ruter, rutere, svičeve, Wi-Fi, povezane uređaje, DNS filter, testove brzine i reverse proxy integracija ispod (pronađeno: {count}). Ostavite sve izvore označene da biste čitali sve.",
         "data": {
           "sources": "Izvori",
-          "switches": "Ostali svičevi"
+          "switches": "Ostali svičevi",
+          "aliases": "Alijasi imena",
+          "leases_sensor": "Senzor DHCP zakupa",
+          "reservations_sensor": "Senzor DHCP rezervacija",
+          "vlan_map": "Mreže"
         },
         "data_description": {
           "sources": "Integracije koje panel čita.",
-          "switches": "Uređaji prikazani kao svičevi pored onih prepoznatih po modelu (svič čiji su portovi entiteti)."
+          "switches": "Uređaji prikazani kao svičevi pored onih prepoznatih po modelu (svič čiji su portovi entiteti).",
+          "aliases": "Opciono. Povezuje ID entiteta, IP adresu ili ime hosta sa imenom prikazanim u panelu, npr. `device_tracker.abc: TV u dnevnoj sobi`.",
+          "leases_sensor": "Opciono. Senzor koji navodi DHCP zakupe u atributu `rows` (MAC, IP adresa, ime hosta, proizvođač), npr. iz Kea: IP adrese, proizvođači i imena hostova u kartici Uređaji.",
+          "reservations_sensor": "Opciono. Senzor koji navodi statičke rezervacije u atributu `rows`: oznaka Statička u kartici Uređaji.",
+          "vlan_map": "Opciono. Povezuje IPv4 mreže (CIDR) sa oznakom, npr. `192.168.10.0/24: IoT`, radi grupisanja zakupa u kartici Analiza."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Svaki alijas mora imati ključ i ime koje nije prazno.",
+      "invalid_vlan_map": "Svaka mreža mora biti IPv4 CIDR (npr. 192.168.1.0/24) sa oznakom koja nije prazna."
     },
     "abort": {
       "single_instance_allowed": "Network Panel je već podešen."
@@ -25,13 +37,25 @@
         "description": "Promenite integracije koje panel čita i uređaje prikazane kao svičevi. Podešavanja prikaza su u panelu.",
         "data": {
           "sources": "Izvori",
-          "switches": "Ostali svičevi"
+          "switches": "Ostali svičevi",
+          "aliases": "Alijasi imena",
+          "leases_sensor": "Senzor DHCP zakupa",
+          "reservations_sensor": "Senzor DHCP rezervacija",
+          "vlan_map": "Mreže"
         },
         "data_description": {
           "sources": "Integracije koje panel čita.",
-          "switches": "Uređaji prikazani kao svičevi pored onih prepoznatih po modelu (svič čiji su portovi entiteti)."
+          "switches": "Uređaji prikazani kao svičevi pored onih prepoznatih po modelu (svič čiji su portovi entiteti).",
+          "aliases": "Opciono. Povezuje ID entiteta, IP adresu ili ime hosta sa imenom prikazanim u panelu, npr. `device_tracker.abc: TV u dnevnoj sobi`.",
+          "leases_sensor": "Opciono. Senzor koji navodi DHCP zakupe u atributu `rows` (MAC, IP adresa, ime hosta, proizvođač), npr. iz Kea: IP adrese, proizvođači i imena hostova u kartici Uređaji.",
+          "reservations_sensor": "Opciono. Senzor koji navodi statičke rezervacije u atributu `rows`: oznaka Statička u kartici Uređaji.",
+          "vlan_map": "Opciono. Povezuje IPv4 mreže (CIDR) sa oznakom, npr. `192.168.10.0/24: IoT`, radi grupisanja zakupa u kartici Analiza."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Svaki alijas mora imati ključ i ime koje nije prazno.",
+      "invalid_vlan_map": "Svaka mreža mora biti IPv4 CIDR (npr. 192.168.1.0/24) sa oznakom koja nije prazna."
     }
   }
 }

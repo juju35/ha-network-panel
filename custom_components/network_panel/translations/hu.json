@@ -6,13 +6,25 @@
         "description": "Hozzáadja a Hálózat panelt az oldalsávhoz: az internetes routert, routereket, switcheket, Wi-Fi-t, csatlakoztatott eszközöket, DNS-szűrőt, sebességteszteket és fordított proxyt az alábbi integrációkból ({count} található). Hagyja bejelölve az összes forrást, hogy mindet olvassa.",
         "data": {
           "sources": "Források",
-          "switches": "Egyéb switchek"
+          "switches": "Egyéb switchek",
+          "aliases": "Névaliasok",
+          "leases_sensor": "DHCP-bérletek érzékelője",
+          "reservations_sensor": "DHCP-foglalások érzékelője",
+          "vlan_map": "Hálózatok"
         },
         "data_description": {
           "sources": "A panel által olvasott integrációk.",
-          "switches": "Switchként megjelenített eszközök a modelljük alapján felismerteken túl (switch, amelynek portjai entitások)."
+          "switches": "Switchként megjelenített eszközök a modelljük alapján felismerteken túl (switch, amelynek portjai entitások).",
+          "aliases": "Nem kötelező. Egy entitásazonosítóhoz, IP-címhez vagy gépnévhez rendeli a panelen megjelenő nevet, pl. `device_tracker.abc: Nappali TV`.",
+          "leases_sensor": "Nem kötelező. Egy érzékelő, amely a DHCP-bérleteket egy `rows` attribútumban sorolja fel (MAC, IP-cím, gépnév, gyártó), pl. a Kea-ból: IP-címek, gyártók és gépnevek az Eszközök lapon.",
+          "reservations_sensor": "Nem kötelező. Egy érzékelő, amely a statikus foglalásokat egy `rows` attribútumban sorolja fel: Statikus jelvény az Eszközök lapon.",
+          "vlan_map": "Nem kötelező. IPv4-hálózatokhoz (CIDR) rendel címkét, pl. `192.168.10.0/24: IoT`, hogy a bérleteket csoportosítsa az Elemzés lapon."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Minden aliasnak kulcs és nem üres név kell.",
+      "invalid_vlan_map": "Minden hálózatnak IPv4 CIDR-nek kell lennie (pl. 192.168.1.0/24) nem üres címkével."
     },
     "abort": {
       "single_instance_allowed": "A Network Panel már be van állítva."
@@ -25,13 +37,25 @@
         "description": "Módosítsa a panel által olvasott integrációkat és a switchként megjelenített eszközöket. A megjelenítési beállítások a panelen vannak.",
         "data": {
           "sources": "Források",
-          "switches": "Egyéb switchek"
+          "switches": "Egyéb switchek",
+          "aliases": "Névaliasok",
+          "leases_sensor": "DHCP-bérletek érzékelője",
+          "reservations_sensor": "DHCP-foglalások érzékelője",
+          "vlan_map": "Hálózatok"
         },
         "data_description": {
           "sources": "A panel által olvasott integrációk.",
-          "switches": "Switchként megjelenített eszközök a modelljük alapján felismerteken túl (switch, amelynek portjai entitások)."
+          "switches": "Switchként megjelenített eszközök a modelljük alapján felismerteken túl (switch, amelynek portjai entitások).",
+          "aliases": "Nem kötelező. Egy entitásazonosítóhoz, IP-címhez vagy gépnévhez rendeli a panelen megjelenő nevet, pl. `device_tracker.abc: Nappali TV`.",
+          "leases_sensor": "Nem kötelező. Egy érzékelő, amely a DHCP-bérleteket egy `rows` attribútumban sorolja fel (MAC, IP-cím, gépnév, gyártó), pl. a Kea-ból: IP-címek, gyártók és gépnevek az Eszközök lapon.",
+          "reservations_sensor": "Nem kötelező. Egy érzékelő, amely a statikus foglalásokat egy `rows` attribútumban sorolja fel: Statikus jelvény az Eszközök lapon.",
+          "vlan_map": "Nem kötelező. IPv4-hálózatokhoz (CIDR) rendel címkét, pl. `192.168.10.0/24: IoT`, hogy a bérleteket csoportosítsa az Elemzés lapon."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Minden aliasnak kulcs és nem üres név kell.",
+      "invalid_vlan_map": "Minden hálózatnak IPv4 CIDR-nek kell lennie (pl. 192.168.1.0/24) nem üres címkével."
     }
   }
 }

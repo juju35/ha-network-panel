@@ -6,13 +6,25 @@
         "description": "Adiciona o painel Rede à barra lateral: a box de internet, routers, switches, Wi-Fi, dispositivos ligados, filtro DNS, testes de velocidade e proxy inverso das integrações abaixo ({count} encontradas). Deixe todas as fontes marcadas para as ler todas.",
         "data": {
           "sources": "Fontes",
-          "switches": "Outros switches"
+          "switches": "Outros switches",
+          "aliases": "Alias de nomes",
+          "leases_sensor": "Sensor de concessões DHCP",
+          "reservations_sensor": "Sensor de reservas DHCP",
+          "vlan_map": "Redes"
         },
         "data_description": {
           "sources": "Integrações lidas pelo painel.",
-          "switches": "Dispositivos mostrados como switches além dos reconhecidos pelo modelo (um switch cujas portas são entidades)."
+          "switches": "Dispositivos mostrados como switches além dos reconhecidos pelo modelo (um switch cujas portas são entidades).",
+          "aliases": "Opcional. Associa um ID de entidade, um endereço IP ou um nome de anfitrião ao nome mostrado no painel, p. ex. `device_tracker.abc: TV da sala`.",
+          "leases_sensor": "Opcional. Um sensor que lista as concessões DHCP num atributo `rows` (MAC, endereço IP, nome de anfitrião, fabricante), p. ex. do Kea: endereços IP, fabricantes e nomes de anfitrião no separador Dispositivos.",
+          "reservations_sensor": "Opcional. Um sensor que lista as reservas estáticas num atributo `rows`: um distintivo Estático no separador Dispositivos.",
+          "vlan_map": "Opcional. Associa redes IPv4 (CIDR) a uma etiqueta, p. ex. `192.168.10.0/24: IoT`, para agrupar as concessões no separador Análise."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Cada alias precisa de uma chave e de um nome não vazio.",
+      "invalid_vlan_map": "Cada rede tem de ser um CIDR IPv4 (p. ex. 192.168.1.0/24) com uma etiqueta não vazia."
     },
     "abort": {
       "single_instance_allowed": "O Network Panel já está configurado."
@@ -25,13 +37,25 @@
         "description": "Altere as integrações lidas pelo painel e os dispositivos mostrados como switches. As definições de apresentação estão no painel.",
         "data": {
           "sources": "Fontes",
-          "switches": "Outros switches"
+          "switches": "Outros switches",
+          "aliases": "Alias de nomes",
+          "leases_sensor": "Sensor de concessões DHCP",
+          "reservations_sensor": "Sensor de reservas DHCP",
+          "vlan_map": "Redes"
         },
         "data_description": {
           "sources": "Integrações lidas pelo painel.",
-          "switches": "Dispositivos mostrados como switches além dos reconhecidos pelo modelo (um switch cujas portas são entidades)."
+          "switches": "Dispositivos mostrados como switches além dos reconhecidos pelo modelo (um switch cujas portas são entidades).",
+          "aliases": "Opcional. Associa um ID de entidade, um endereço IP ou um nome de anfitrião ao nome mostrado no painel, p. ex. `device_tracker.abc: TV da sala`.",
+          "leases_sensor": "Opcional. Um sensor que lista as concessões DHCP num atributo `rows` (MAC, endereço IP, nome de anfitrião, fabricante), p. ex. do Kea: endereços IP, fabricantes e nomes de anfitrião no separador Dispositivos.",
+          "reservations_sensor": "Opcional. Um sensor que lista as reservas estáticas num atributo `rows`: um distintivo Estático no separador Dispositivos.",
+          "vlan_map": "Opcional. Associa redes IPv4 (CIDR) a uma etiqueta, p. ex. `192.168.10.0/24: IoT`, para agrupar as concessões no separador Análise."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Cada alias precisa de uma chave e de um nome não vazio.",
+      "invalid_vlan_map": "Cada rede tem de ser um CIDR IPv4 (p. ex. 192.168.1.0/24) com uma etiqueta não vazia."
     }
   }
 }

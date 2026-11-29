@@ -6,13 +6,25 @@
         "description": "Pievieno paneli Tīkls sānjoslai: interneta maršrutētāju, maršrutētājus, komutatorus, Wi-Fi, pievienotās ierīces, DNS filtru, ātruma testus un reverso starpniekserveri no tālāk norādītajām integrācijām (atrastas: {count}). Atstājiet visus avotus atzīmētus, lai lasītu visus.",
         "data": {
           "sources": "Avoti",
-          "switches": "Citi komutatori"
+          "switches": "Citi komutatori",
+          "aliases": "Nosaukumu aizstājvārdi",
+          "leases_sensor": "DHCP nomu sensors",
+          "reservations_sensor": "DHCP rezervāciju sensors",
+          "vlan_map": "Tīkli"
         },
         "data_description": {
           "sources": "Integrācijas, ko panelis lasa.",
-          "switches": "Ierīces, kas parādītas kā komutatori papildus tām, kas atpazītas pēc modeļa (komutators, kura porti ir entītijas)."
+          "switches": "Ierīces, kas parādītas kā komutatori papildus tām, kas atpazītas pēc modeļa (komutators, kura porti ir entītijas).",
+          "aliases": "Neobligāti. Piesaista entītijas ID, IP adresei vai resursdatora nosaukumam panelī rādīto nosaukumu, piem., `device_tracker.abc: Viesistabas TV`.",
+          "leases_sensor": "Neobligāti. Sensors, kas atribūtā `rows` uzskaita DHCP nomas (MAC, IP adrese, resursdatora nosaukums, ražotājs), piem., no Kea: IP adreses, ražotāji un resursdatoru nosaukumi cilnē Ierīces.",
+          "reservations_sensor": "Neobligāti. Sensors, kas atribūtā `rows` uzskaita statiskās rezervācijas: emblēma Statiska cilnē Ierīces.",
+          "vlan_map": "Neobligāti. Piesaista IPv4 tīkliem (CIDR) nosaukumu, piem., `192.168.10.0/24: IoT`, lai grupētu nomas cilnē Analīze."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Katram aizstājvārdam vajag atslēgu un netukšu nosaukumu.",
+      "invalid_vlan_map": "Katram tīklam jābūt IPv4 CIDR (piem., 192.168.1.0/24) ar netukšu nosaukumu."
     },
     "abort": {
       "single_instance_allowed": "Network Panel jau ir iestatīts."
@@ -25,13 +37,25 @@
         "description": "Mainiet integrācijas, ko panelis lasa, un ierīces, kas parādītas kā komutatori. Attēlošanas iestatījumi ir panelī.",
         "data": {
           "sources": "Avoti",
-          "switches": "Citi komutatori"
+          "switches": "Citi komutatori",
+          "aliases": "Nosaukumu aizstājvārdi",
+          "leases_sensor": "DHCP nomu sensors",
+          "reservations_sensor": "DHCP rezervāciju sensors",
+          "vlan_map": "Tīkli"
         },
         "data_description": {
           "sources": "Integrācijas, ko panelis lasa.",
-          "switches": "Ierīces, kas parādītas kā komutatori papildus tām, kas atpazītas pēc modeļa (komutators, kura porti ir entītijas)."
+          "switches": "Ierīces, kas parādītas kā komutatori papildus tām, kas atpazītas pēc modeļa (komutators, kura porti ir entītijas).",
+          "aliases": "Neobligāti. Piesaista entītijas ID, IP adresei vai resursdatora nosaukumam panelī rādīto nosaukumu, piem., `device_tracker.abc: Viesistabas TV`.",
+          "leases_sensor": "Neobligāti. Sensors, kas atribūtā `rows` uzskaita DHCP nomas (MAC, IP adrese, resursdatora nosaukums, ražotājs), piem., no Kea: IP adreses, ražotāji un resursdatoru nosaukumi cilnē Ierīces.",
+          "reservations_sensor": "Neobligāti. Sensors, kas atribūtā `rows` uzskaita statiskās rezervācijas: emblēma Statiska cilnē Ierīces.",
+          "vlan_map": "Neobligāti. Piesaista IPv4 tīkliem (CIDR) nosaukumu, piem., `192.168.10.0/24: IoT`, lai grupētu nomas cilnē Analīze."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Katram aizstājvārdam vajag atslēgu un netukšu nosaukumu.",
+      "invalid_vlan_map": "Katram tīklam jābūt IPv4 CIDR (piem., 192.168.1.0/24) ar netukšu nosaukumu."
     }
   }
 }

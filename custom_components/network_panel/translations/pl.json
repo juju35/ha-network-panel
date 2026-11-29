@@ -6,13 +6,25 @@
         "description": "Dodaje panel Sieć do paska bocznego: router internetowy, routery, przełączniki, Wi-Fi, podłączone urządzenia, filtr DNS, testy prędkości i reverse proxy z poniższych integracji (znaleziono: {count}). Pozostaw wszystkie źródła zaznaczone, aby czytać wszystkie.",
         "data": {
           "sources": "Źródła",
-          "switches": "Inne przełączniki"
+          "switches": "Inne przełączniki",
+          "aliases": "Aliasy nazw",
+          "leases_sensor": "Sensor dzierżaw DHCP",
+          "reservations_sensor": "Sensor rezerwacji DHCP",
+          "vlan_map": "Sieci"
         },
         "data_description": {
           "sources": "Integracje odczytywane przez panel.",
-          "switches": "Urządzenia pokazywane jako przełączniki oprócz rozpoznanych po modelu (przełącznik, którego porty są encjami)."
+          "switches": "Urządzenia pokazywane jako przełączniki oprócz rozpoznanych po modelu (przełącznik, którego porty są encjami).",
+          "aliases": "Opcjonalne. Przypisuje identyfikatorowi encji, adresowi IP lub nazwie hosta nazwę pokazywaną w panelu, np. `device_tracker.abc: Telewizor w salonie`.",
+          "leases_sensor": "Opcjonalne. Sensor z listą dzierżaw DHCP w atrybucie `rows` (MAC, adres IP, nazwa hosta, producent), np. z Kea: adresy IP, producenci i nazwy hostów w karcie Urządzenia.",
+          "reservations_sensor": "Opcjonalne. Sensor z listą rezerwacji statycznych w atrybucie `rows`: znaczek Statyczny w karcie Urządzenia.",
+          "vlan_map": "Opcjonalne. Przypisuje sieciom IPv4 (CIDR) etykietę, np. `192.168.10.0/24: IoT`, aby pogrupować dzierżawy w karcie Analiza."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Każdy alias wymaga klucza i niepustej nazwy.",
+      "invalid_vlan_map": "Każda sieć musi być CIDR IPv4 (np. 192.168.1.0/24) z niepustą etykietą."
     },
     "abort": {
       "single_instance_allowed": "Network Panel jest już skonfigurowany."
@@ -25,13 +37,25 @@
         "description": "Zmień integracje odczytywane przez panel i urządzenia pokazywane jako przełączniki. Ustawienia wyświetlania są w panelu.",
         "data": {
           "sources": "Źródła",
-          "switches": "Inne przełączniki"
+          "switches": "Inne przełączniki",
+          "aliases": "Aliasy nazw",
+          "leases_sensor": "Sensor dzierżaw DHCP",
+          "reservations_sensor": "Sensor rezerwacji DHCP",
+          "vlan_map": "Sieci"
         },
         "data_description": {
           "sources": "Integracje odczytywane przez panel.",
-          "switches": "Urządzenia pokazywane jako przełączniki oprócz rozpoznanych po modelu (przełącznik, którego porty są encjami)."
+          "switches": "Urządzenia pokazywane jako przełączniki oprócz rozpoznanych po modelu (przełącznik, którego porty są encjami).",
+          "aliases": "Opcjonalne. Przypisuje identyfikatorowi encji, adresowi IP lub nazwie hosta nazwę pokazywaną w panelu, np. `device_tracker.abc: Telewizor w salonie`.",
+          "leases_sensor": "Opcjonalne. Sensor z listą dzierżaw DHCP w atrybucie `rows` (MAC, adres IP, nazwa hosta, producent), np. z Kea: adresy IP, producenci i nazwy hostów w karcie Urządzenia.",
+          "reservations_sensor": "Opcjonalne. Sensor z listą rezerwacji statycznych w atrybucie `rows`: znaczek Statyczny w karcie Urządzenia.",
+          "vlan_map": "Opcjonalne. Przypisuje sieciom IPv4 (CIDR) etykietę, np. `192.168.10.0/24: IoT`, aby pogrupować dzierżawy w karcie Analiza."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Każdy alias wymaga klucza i niepustej nazwy.",
+      "invalid_vlan_map": "Każda sieć musi być CIDR IPv4 (np. 192.168.1.0/24) z niepustą etykietą."
     }
   }
 }

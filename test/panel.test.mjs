@@ -139,7 +139,7 @@ test("tabs without a source are hidden", () => {
   const p = panel();
   p._inv.dns = null;
   p._inv.proxy = null;
-  assert.deepEqual(p._tabs(), ["overview", "internet", "devices", "wifi", "speed", "settings"]);
+  assert.deepEqual(p._tabs(), ["overview", "internet", "devices", "insights", "wifi", "speed", "settings"]);
   p._inv.box = null;
   assert.equal(p._tabs().includes("internet"), false);
   p._tab = "dns";
@@ -343,4 +343,100 @@ test("a switch's own entities are part of what re-renders", () => {
   const before = p._signature();
   p._hass = { ...p._hass, states: { ...states, "switch.office_switch_poe": { ...states["switch.office_switch_poe"], state: "off", last_updated: "2026-03-12T18:31:00Z" } } };
   assert.notEqual(p._signature(), before);
+});
+
+test("the Insights tab is opt-in: hidden by default, a direct link opens the Overview", () => {
+  const p = panel();
+  p._inv.settings.show_insights = false;
+  assert.equal(p._tabs().includes("insights"), false);
+  p._tab = "insights";
+  p._render(true);
+  assert.match(p.shadowRoot.innerHTML, /class="tab on" data-act="tab" data-arg="overview"/);
+  p._tab = "settings";
+  p._render(true);
+  assert.match(p.shadowRoot.innerHTML, /data-arg="show_insights">/);
+  p._inv.settings.show_insights = true;
+  p._render(true);
+  assert.match(p.shadowRoot.innerHTML, /data-arg="show_insights" checked>/);
+});
+
+test("the Insights tab groups by SSID (Wi-Fi only), access point and configured network", () => {
+  const p = panel();
+  p._tab = "insights";
+  p._render(true);
+  const html = p.shadowRoot.innerHTML;
+  for (const title of ["Internet", "Capacity &amp; health", "Wi-Fi networks", "Access points", "Networks"]) assert.match(html, new RegExp(`<span>${title}</span>`));
+  // Wired trackers have no SSID: no "Unknown" group of wired devices
+  assert.doesNotMatch(html, /<b>Unknown<\/b>/);
+  assert.match(html, /<b>Guest<\/b>.*?<b>1 device<\/b>/s);
+  // Nothing configured: no lease-based card, the others stay
+  p._inv.settings.leases_sensor = "";
+  p._inv.settings.reservations_sensor = "";
+  p._leaseIndex = null;
+  p._render(true);
+  assert.doesNotMatch(p.shadowRoot.innerHTML, /<span>Networks<\/span>/);
+});
+
+test("one device reads in the singular", () => {
+  assert.equal(lib.networkT(lib.NETWORK_PANEL_EN, "clients_n", { n: 1 }), "1 device");
+  assert.equal(lib.networkT(lib.NETWORK_PANEL_EN, "clients_n", { n: 2 }), "2 devices");
+  assert.equal(lib.networkT({ ...lib.NETWORK_PANEL_EN, clients_n: "{n} appareils", clients_n_one: "{n} appareil" }, "clients_n", { n: 1 }), "1 appareil");
+});
+
+test("an IPv4 address is matched to the longest configured CIDR", () => {
+  const map = { "192.168.1.0/24": "Main", "192.168.1.64/27": "Devices", "10.0.0.0/8": "VPN", "bad": "x", "192.168.3.0/40": "x" };
+  assert.equal(lib.networkVlanOf("192.168.1.10", map), "Main");
+  assert.equal(lib.networkVlanOf("192.168.1.70", map), "Devices");
+  assert.equal(lib.networkVlanOf("10.20.30.40", map), "VPN");
+  assert.equal(lib.networkVlanOf("192.168.9.1", map), null);
+  assert.equal(lib.networkVlanOf("300.1.1.1", map), null);
+  assert.equal(lib.networkVlanOf("fe80::1", map), null);
+  assert.equal(lib.networkVlanOf("10.0.0.1", null), null);
+});
+
+test("byte counters in base 1024, other units kept as they are", () => {
+  assert.equal(lib.networkBytes("en", 512, "B"), "512 B");
+  assert.equal(lib.networkBytes("en", 1536, "B"), "1.5 KiB");
+  assert.equal(lib.networkBytes("en", 5 * 1024 ** 3, "bytes"), "5 GiB");
+  assert.equal(lib.networkBytes("en", 50.25 * 1024 ** 2, "octets"), "50.3 MiB");
+  assert.equal(lib.networkBytes("en", 300 * 1024 ** 2, "B"), "300 MiB");
+  assert.equal(lib.networkBytes("en", 1234, "MB"), "1,234 MB");
+  assert.equal(lib.networkBytes("en", "x", "B"), "");
+});
+
+test("names: an alias first, a host name for a tracker named after its address, else the friendly name", () => {
+  const p = panel();
+  const tv = states["device_tracker.living_room_tv"];
+  assert.equal(lib.networkName(tv, p), "Living room TV");
+  p._inv.settings.aliases = { "device_tracker.living_room_tv": "TV" };
+  assert.equal(lib.networkName(tv, p), "TV");
+  p._inv.settings.aliases = { "192.168.1.41": "TV by IP" };
+  assert.equal(lib.networkName(tv, p), "TV by IP");
+  const byMac = { entity_id: "device_tracker.0a1b2c3d4e5f", attributes: { friendly_name: "0a:1b:2c:3d:4e:5f", mac: "0a:1b:2c:3d:4e:5f", host_name: "kitchen-radio" } };
+  assert.equal(lib.networkName(byMac, panel()), "kitchen-radio");
+  // Without a configured sensor, the tracker's own address
+  assert.equal(lib.networkHostIp(tv, panel()), "192.168.1.41");
+});
+
+test("leases: IP, vendor and Static badge from the configured sensors only", () => {
+  const p = panel();
+  p._tab = "devices";
+  p._filter = "all";
+  p._render(true);
+  let html = p.shadowRoot.innerHTML;
+  assert.match(html, /<th>Vendor<\/th>/);
+  assert.match(html, /<b>NAS<\/b> <span class="ins-badge">Static<\/span>/);
+  assert.match(html, /Acme Devices/);
+  // The lease's address comes first
+  const laptop = states["device_tracker.laptop"];
+  const leases = states["sensor.dhcp_leases"];
+  const moved = { ...leases, last_updated: "later", attributes: { rows: leases.attributes.rows.map((r) => (r.address === "192.168.1.60" ? { ...r, address: "192.168.1.160" } : r)) } };
+  p._hass = { ...p._hass, states: { ...states, "sensor.dhcp_leases": moved } };
+  assert.equal(lib.networkHostIp(laptop, p), "192.168.1.160");
+  // No sensor: no column, no badge
+  p._inv.settings.leases_sensor = "";
+  p._inv.settings.reservations_sensor = "";
+  p._render(true);
+  html = p.shadowRoot.innerHTML;
+  assert.doesNotMatch(html, /<th>Vendor<\/th>|class="ins-badge"/);
 });

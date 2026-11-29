@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0 - 2026-11-29
+
+### Features
+- New **Insights** tab, off by default (Settings → Show the Insights tab): internet rates and the 30-day speed test average, switch ports and access point health, connected devices per Wi-Fi network and per access point, and the leased devices per configured network with their share of static addresses.
+- Optional enrichment in the integration's options: name aliases (entity ID, IP address or host name), a DHCP leases sensor (lease IP address, host name and vendor in the Devices tab), a DHCP reservations sensor (**Static** badge) and IPv4 networks (CIDR) with a label; checked when saved.
+- Settings: how many sources are connected.
+
+### Fixes
+- One device reads in the singular (« 1 device », « 1 device connected »).
+- A switch byte counter is scaled in base 1024 (KiB, MiB, GiB); a counter in another unit is shown as it is.
+
 ## 1.2.0 - 2026-11-29
 
 ### Features

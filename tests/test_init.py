@@ -5,10 +5,14 @@ from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.network_panel.const import (
+    CONF_ALIASES,
+    CONF_LEASES_SENSOR,
     CONF_SOURCES,
     CONF_SWITCHES,
+    CONF_VLAN_MAP,
     DEFAULTS,
     DOMAIN,
+    ENRICHMENT_DEFAULTS,
     PANEL_ICON,
     PANEL_PATH,
     PANEL_URL,
@@ -36,7 +40,7 @@ async def test_config_flow_single_entry(hass: HomeAssistant):
     )
     assert result["type"] == "create_entry"
     assert result["title"] == "Network Panel"
-    assert result["options"] == {**DEFAULTS, CONF_SOURCES: ["freebox"], CONF_SWITCHES: []}
+    assert result["options"] == {**DEFAULTS, **ENRICHMENT_DEFAULTS, CONF_SOURCES: ["freebox"], CONF_SWITCHES: []}
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
     assert result["type"] == "abort"
     assert result["reason"] == "single_instance_allowed"
@@ -78,12 +82,12 @@ async def test_inventory_and_settings(hass: HomeAssistant, hass_ws_client):
     assert res["success"]
     assert res["result"]["box"] is None
     assert res["result"]["switches"] == []
-    assert res["result"]["settings"] == DEFAULTS
+    assert res["result"]["settings"] == {**DEFAULTS, **ENRICHMENT_DEFAULTS}
 
     await client.send_json_auto_id({"type": f"{DOMAIN}/update_settings", "show_away": False})
     res = await client.receive_json()
     assert res["success"]
-    assert res["result"]["settings"] == {**DEFAULTS, "show_away": False}
+    assert res["result"]["settings"] == {**DEFAULTS, **ENRICHMENT_DEFAULTS, "show_away": False}
 
     await client.send_json_auto_id({"type": f"{DOMAIN}/settings"})
     res = await client.receive_json()
@@ -91,6 +95,14 @@ async def test_inventory_and_settings(hass: HomeAssistant, hass_ws_client):
 
     # An unknown setting is refused
     await client.send_json_auto_id({"type": f"{DOMAIN}/update_settings", "nope": True})
+    res = await client.receive_json()
+    assert not res["success"]
+
+    # The Insights tab is a panel setting; the enrichment is only set in the options flow
+    await client.send_json_auto_id({"type": f"{DOMAIN}/update_settings", "show_insights": True})
+    res = await client.receive_json()
+    assert res["result"]["settings"]["show_insights"] is True
+    await client.send_json_auto_id({"type": f"{DOMAIN}/update_settings", CONF_ALIASES: {"a": "b"}})
     res = await client.receive_json()
     assert not res["success"]
 
@@ -104,3 +116,34 @@ async def test_commands_are_for_administrators(hass: HomeAssistant, hass_ws_clie
         res = await client.receive_json()
         assert not res["success"]
         assert res["error"]["code"] == "unauthorized"
+
+
+async def test_options_flow_validates_the_enrichment(hass: HomeAssistant):
+    entry = await _setup(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_SWITCHES: [], CONF_VLAN_MAP: {"192.168.1.300/24": "LAN"}, CONF_ALIASES: {"x": ""}}
+    )
+    assert result["type"] == "form"
+    assert result["errors"] == {CONF_VLAN_MAP: "invalid_vlan_map", CONF_ALIASES: "invalid_aliases"}
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            CONF_SWITCHES: [],
+            CONF_VLAN_MAP: {"192.168.1.7/24": " LAN "},
+            CONF_ALIASES: {"device_tracker.tv": "TV"},
+            CONF_LEASES_SENSOR: "sensor.dhcp_leases",
+        },
+    )
+    assert result["type"] == "create_entry"
+    await hass.async_block_till_done()
+    assert entry.options[CONF_VLAN_MAP] == {"192.168.1.0/24": "LAN"}
+    assert entry.options[CONF_ALIASES] == {"device_tracker.tv": "TV"}
+    assert entry.options[CONF_LEASES_SENSOR] == "sensor.dhcp_leases"
+    # Cleared fields are emptied, the panel settings are kept
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_SWITCHES: []})
+    await hass.async_block_till_done()
+    assert entry.options[CONF_VLAN_MAP] == {}
+    assert entry.options[CONF_LEASES_SENSOR] == ""
+    assert entry.options["show_away"] is True

@@ -6,13 +6,25 @@
         "description": "Přidá panel Síť do postranního panelu: internetový router, routery, přepínače, Wi-Fi, připojená zařízení, filtr DNS, testy rychlosti a reverzní proxy z integrací níže (nalezeno: {count}). Nechte všechny zdroje zaškrtnuté, aby četl všechny.",
         "data": {
           "sources": "Zdroje",
-          "switches": "Další přepínače"
+          "switches": "Další přepínače",
+          "aliases": "Aliasy názvů",
+          "leases_sensor": "Senzor pronájmů DHCP",
+          "reservations_sensor": "Senzor rezervací DHCP",
+          "vlan_map": "Sítě"
         },
         "data_description": {
           "sources": "Integrace, které panel čte.",
-          "switches": "Zařízení zobrazená jako přepínače kromě těch rozpoznaných podle modelu (přepínač, jehož porty jsou entity)."
+          "switches": "Zařízení zobrazená jako přepínače kromě těch rozpoznaných podle modelu (přepínač, jehož porty jsou entity).",
+          "aliases": "Volitelné. Přiřadí ID entity, IP adrese nebo názvu hostitele název zobrazený v panelu, např. `device_tracker.abc: TV v obýváku`.",
+          "leases_sensor": "Volitelné. Senzor se seznamem pronájmů DHCP v atributu `rows` (MAC, IP adresa, název hostitele, výrobce), např. z Kea: IP adresy, výrobci a názvy hostitelů na kartě Zařízení.",
+          "reservations_sensor": "Volitelné. Senzor se seznamem statických rezervací v atributu `rows`: odznak Statická na kartě Zařízení.",
+          "vlan_map": "Volitelné. Přiřadí sítím IPv4 (CIDR) označení, např. `192.168.10.0/24: IoT`, pro seskupení pronájmů na kartě Analýza."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Každý alias potřebuje klíč a neprázdný název.",
+      "invalid_vlan_map": "Každá síť musí být IPv4 CIDR (např. 192.168.1.0/24) s neprázdným označením."
     },
     "abort": {
       "single_instance_allowed": "Network Panel je již nastaven."
@@ -25,13 +37,25 @@
         "description": "Změňte integrace, které panel čte, a zařízení zobrazená jako přepínače. Nastavení zobrazení jsou v panelu.",
         "data": {
           "sources": "Zdroje",
-          "switches": "Další přepínače"
+          "switches": "Další přepínače",
+          "aliases": "Aliasy názvů",
+          "leases_sensor": "Senzor pronájmů DHCP",
+          "reservations_sensor": "Senzor rezervací DHCP",
+          "vlan_map": "Sítě"
         },
         "data_description": {
           "sources": "Integrace, které panel čte.",
-          "switches": "Zařízení zobrazená jako přepínače kromě těch rozpoznaných podle modelu (přepínač, jehož porty jsou entity)."
+          "switches": "Zařízení zobrazená jako přepínače kromě těch rozpoznaných podle modelu (přepínač, jehož porty jsou entity).",
+          "aliases": "Volitelné. Přiřadí ID entity, IP adrese nebo názvu hostitele název zobrazený v panelu, např. `device_tracker.abc: TV v obýváku`.",
+          "leases_sensor": "Volitelné. Senzor se seznamem pronájmů DHCP v atributu `rows` (MAC, IP adresa, název hostitele, výrobce), např. z Kea: IP adresy, výrobci a názvy hostitelů na kartě Zařízení.",
+          "reservations_sensor": "Volitelné. Senzor se seznamem statických rezervací v atributu `rows`: odznak Statická na kartě Zařízení.",
+          "vlan_map": "Volitelné. Přiřadí sítím IPv4 (CIDR) označení, např. `192.168.10.0/24: IoT`, pro seskupení pronájmů na kartě Analýza."
         }
       }
+    },
+    "error": {
+      "invalid_aliases": "Každý alias potřebuje klíč a neprázdný název.",
+      "invalid_vlan_map": "Každá síť musí být IPv4 CIDR (např. 192.168.1.0/24) s neprázdným označením."
     }
   }
 }

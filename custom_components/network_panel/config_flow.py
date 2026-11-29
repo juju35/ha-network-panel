@@ -1,7 +1,8 @@
-"""Config flow: one entry, the sources read and the extra switches (also in the options)."""
+"""Config flow: one entry, the sources read, the extra switches and the optional enrichment (also in the options)."""
 
 from __future__ import annotations
 
+import ipaddress
 from typing import Any
 
 import voluptuous as vol
@@ -9,12 +10,29 @@ from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResu
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector
 
-from .const import CONF_SOURCES, CONF_SWITCHES, DEFAULTS, DOMAIN, SOURCE_NAMES, SOURCE_PLATFORMS
+from .const import (
+    CONF_ALIASES,
+    CONF_LEASES_SENSOR,
+    CONF_RESERVATIONS_SENSOR,
+    CONF_SOURCES,
+    CONF_SWITCHES,
+    CONF_VLAN_MAP,
+    DEFAULTS,
+    DOMAIN,
+    ENRICHMENT_DEFAULTS,
+    SOURCE_NAMES,
+    SOURCE_PLATFORMS,
+)
 
 
 def available_sources(hass: HomeAssistant) -> list[str]:
     """The supported integrations that have an entry, in the order of SOURCE_PLATFORMS."""
     return [domain for domain in SOURCE_PLATFORMS if hass.config_entries.async_entries(domain)]
+
+
+def _suggested(value: Any) -> dict[str, Any]:
+    """A field pre-filled with its current value, which may still be cleared (an empty optional field)."""
+    return {"suggested_value": value} if value else {}
 
 
 def _schema(hass: HomeAssistant, current: dict[str, Any]) -> vol.Schema:
@@ -32,14 +50,66 @@ def _schema(hass: HomeAssistant, current: dict[str, Any]) -> vol.Schema:
     fields[vol.Optional(CONF_SWITCHES, default=list(current.get(CONF_SWITCHES, [])))] = selector.DeviceSelector(
         selector.DeviceSelectorConfig(multiple=True)
     )
+    # Optional identity enrichment: empty by default, so an existing installation reads exactly as before
+    sensor = selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor"))
+    fields[vol.Optional(CONF_ALIASES, description=_suggested(current.get(CONF_ALIASES)))] = selector.ObjectSelector()
+    fields[vol.Optional(CONF_LEASES_SENSOR, description=_suggested(current.get(CONF_LEASES_SENSOR)))] = sensor
+    fields[vol.Optional(CONF_RESERVATIONS_SENSOR, description=_suggested(current.get(CONF_RESERVATIONS_SENSOR)))] = (
+        sensor
+    )
+    fields[vol.Optional(CONF_VLAN_MAP, description=_suggested(current.get(CONF_VLAN_MAP)))] = selector.ObjectSelector()
     return vol.Schema(fields)
 
 
-def _clean(user_input: dict[str, Any]) -> dict[str, Any]:
+def _labels(value: Any) -> dict[str, str] | None:
+    """A mapping of non-empty strings to non-empty strings (trimmed), or None when it is not one."""
+    if value in (None, ""):
+        return {}
+    if not isinstance(value, dict):
+        return None
+    out: dict[str, str] = {}
+    for key, label in value.items():
+        if not isinstance(key, str) or not isinstance(label, str) or not key.strip() or not label.strip():
+            return None
+        out[key.strip()] = label.strip()
+    return out
+
+
+def _vlans(value: Any) -> dict[str, str] | None:
+    """The CIDR map with every key an IPv4 network (normalised, e.g. 192.168.1.0/24), or None."""
+    labels = _labels(value)
+    if labels is None:
+        return None
+    out: dict[str, str] = {}
+    for cidr, label in labels.items():
+        try:
+            out[str(ipaddress.IPv4Network(cidr, strict=False))] = label
+        except ValueError:
+            return None
+    return out
+
+
+def _clean(user_input: dict[str, Any] | None) -> tuple[dict[str, Any] | None, dict[str, str]]:
+    """The options to store (None until the form is sent and valid), and the errors of the invalid fields."""
+    if user_input is None:
+        return None, {}
+    errors: dict[str, str] = {}
+    aliases = _labels(user_input.get(CONF_ALIASES))
+    if aliases is None:
+        errors[CONF_ALIASES] = "invalid_aliases"
+    vlans = _vlans(user_input.get(CONF_VLAN_MAP))
+    if vlans is None:
+        errors[CONF_VLAN_MAP] = "invalid_vlan_map"
+    if errors:
+        return None, errors
     return {
         CONF_SOURCES: list(user_input.get(CONF_SOURCES, [])),
         CONF_SWITCHES: list(user_input.get(CONF_SWITCHES, [])),
-    }
+        CONF_ALIASES: aliases or {},
+        CONF_LEASES_SENSOR: str(user_input.get(CONF_LEASES_SENSOR) or ""),
+        CONF_RESERVATIONS_SENSOR: str(user_input.get(CONF_RESERVATIONS_SENSOR) or ""),
+        CONF_VLAN_MAP: vlans or {},
+    }, errors
 
 
 class NetworkPanelConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -48,14 +118,18 @@ class NetworkPanelConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        if user_input is None:
-            found = available_sources(self.hass)
-            return self.async_show_form(
-                step_id="user",
-                data_schema=_schema(self.hass, {}),
-                description_placeholders={"count": str(len(found))},
+        options, errors = _clean(user_input)
+        if options is not None:
+            return self.async_create_entry(
+                title="Network Panel", data={}, options={**DEFAULTS, **ENRICHMENT_DEFAULTS, **options}
             )
-        return self.async_create_entry(title="Network Panel", data={}, options={**DEFAULTS, **_clean(user_input)})
+        found = available_sources(self.hass)
+        return self.async_show_form(
+            step_id="user",
+            data_schema=_schema(self.hass, user_input or {}),
+            description_placeholders={"count": str(len(found))},
+            errors=errors,
+        )
 
     @staticmethod
     @callback
@@ -64,9 +138,11 @@ class NetworkPanelConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class NetworkPanelOptionsFlow(OptionsFlow):
-    """Change the sources and the extra switches; the display settings stay in the panel."""
+    """Change the sources, the extra switches and the enrichment; the display settings stay in the panel."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        if user_input is None:
-            return self.async_show_form(step_id="init", data_schema=_schema(self.hass, dict(self.config_entry.options)))
-        return self.async_create_entry(data={**self.config_entry.options, **_clean(user_input)})
+        options, errors = _clean(user_input)
+        if options is not None:
+            return self.async_create_entry(data={**self.config_entry.options, **options})
+        current = {**self.config_entry.options, **(user_input or {})}
+        return self.async_show_form(step_id="init", data_schema=_schema(self.hass, current), errors=errors)
