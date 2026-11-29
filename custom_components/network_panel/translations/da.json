@@ -6,11 +6,21 @@
         "description": "Tilføjer panelet Netværk til sidebjælken: internetboksen, routere, switche, Wi-Fi, tilsluttede enheder, DNS-filter, hastighedstest og reverse proxy fra integrationerne nedenfor ({count} fundet). Lad alle kilder være valgt for at læse dem alle.",
         "data": {
           "sources": "Kilder",
-          "switches": "Andre switche"
+          "switches": "Andre switche",
+          "aliases": "Name aliases",
+          "kea_leases_sensor": "Kea leases sensor",
+          "kea_reservations_sensor": "Kea reservations sensor",
+          "vlan_map": "Networks (CIDR to label)",
+          "show_insights": "Insights tab"
         },
         "data_description": {
           "sources": "Integrationer, panelet læser.",
-          "switches": "Enheder vist som switche ud over dem, der genkendes på modellen (en switch, hvis porte er entiteter)."
+          "switches": "Enheder vist som switche ud over dem, der genkendes på modellen (en switch, hvis porte er entiteter).",
+          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
+          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
+          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
+          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
+          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
         }
       }
     },
@@ -25,11 +35,21 @@
         "description": "Skift de integrationer, panelet læser, og de enheder, der vises som switche. Visningsindstillingerne findes i panelet.",
         "data": {
           "sources": "Kilder",
-          "switches": "Andre switche"
+          "switches": "Andre switche",
+          "aliases": "Name aliases",
+          "kea_leases_sensor": "Kea leases sensor",
+          "kea_reservations_sensor": "Kea reservations sensor",
+          "vlan_map": "Networks (CIDR to label)",
+          "show_insights": "Insights tab"
         },
         "data_description": {
           "sources": "Integrationer, panelet læser.",
-          "switches": "Enheder vist som switche ud over dem, der genkendes på modellen (en switch, hvis porte er entiteter)."
+          "switches": "Enheder vist som switche ud over dem, der genkendes på modellen (en switch, hvis porte er entiteter).",
+          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
+          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
+          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
+          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
+          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
         }
       }
     }

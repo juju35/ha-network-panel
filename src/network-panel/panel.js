@@ -75,8 +75,134 @@ export const networkTrackers = (states) =>
 /** Whether a link may be opened: http(s) addresses only (a device's configuration URL can be anything). */
 export const networkHttp = (url) => /^https?:\/\//i.test(String(url || ""));
 
-/** The name of an entity: its friendly name, else its object id. */
-export const networkName = (st) => st?.attributes?.friendly_name || st?.entity_id?.split(".")[1] || "";
+/* Optional identity enrichment. Nothing is read until the user configures it in the integration's options:
+ * `aliases` maps an IP / host name / entity id to a label, the Kea sensors supply lease and reservation rows, and
+ * `vlan_map` maps CIDR prefixes to labels. Without any of them, names and hosts stay exactly as upstream. */
+const networkSettings = (panel) => panel?._inv?.settings || {};
+
+/** The opt-in Kea rows, read only from the sensor ids chosen in the settings. */
+export const networkKea = (panel) => {
+  const set = networkSettings(panel);
+  const states = panel?._hass?.states || {};
+  const rows = (id) => (id ? states[id]?.attributes?.rows : null);
+  const leases = rows(set.kea_leases_sensor);
+  const reservations = rows(set.kea_reservations_sensor);
+  return {
+    leases: Array.isArray(leases) ? leases : [],
+    reservations: Array.isArray(reservations) ? reservations : [],
+    configured: !!(set.kea_leases_sensor || set.kea_reservations_sensor),
+  };
+};
+
+/** A label from the configured aliases, for any of the given keys (first match wins). */
+const networkAliasOf = (panel, keys) => {
+  const map = networkSettings(panel).aliases;
+  if (!map || typeof map !== "object" || Array.isArray(map)) return null;
+  for (const key of keys) {
+    if (key && key !== "-" && typeof map[key] === "string" && map[key].trim()) return map[key].trim();
+  }
+  return null;
+};
+
+export const networkMacKey = (mac) => String(mac || "").toLowerCase().replace(/[^0-9a-f]/g, "");
+
+/** The lease or reservation of a MAC, from the configured Kea sensors only. */
+const networkLease = (panel, mac) => {
+  const key = networkMacKey(mac);
+  if (!key) return null;
+  const { leases, reservations } = networkKea(panel);
+  const match = (r, fields) => fields.some((f) => networkMacKey(r[f]) === key);
+  const lease = leases.find((r) => match(r, ["hwaddr", "mac", "mac_address"]));
+  if (lease) return { address: lease.address || lease.ip || lease.ip_address, hostname: lease.hostname };
+  const reservation = reservations.find((r) => match(r, ["hw_address", "hwaddr", "mac"]));
+  return reservation ? { address: reservation.ip_address || reservation.address, hostname: reservation.hostname } : null;
+};
+
+/** The name of an entity: its friendly name, else its object id. Aliases and Kea are opt-in. */
+export const networkName = (st, panel) => {
+  const a = st?.attributes || {};
+  const name = a.friendly_name || st?.entity_id?.split(".")[1] || "";
+  const set = networkSettings(panel);
+  const aliased = networkAliasOf(panel, [name, a.name, a.hostname, a.ip, a.ip_address, st?.entity_id]);
+  if (aliased) return aliased;
+  if (!set.kea_leases_sensor && !set.kea_reservations_sensor) return name;
+  const lease = a.mac ? networkLease(panel, a.mac) : null;
+  if (lease?.hostname) return String(lease.hostname).replace(/\.$/, "");
+  // A tracker named after its MAC is hard to read; prefer the hostname its integration reports.
+  const flat = networkMacKey(a.mac);
+  const macish =
+    /^(?:[0-9a-f]{12}|(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}|fe80::|192 )/i.test(name) ||
+    (flat && networkMacKey(name) === flat);
+  if (macish) {
+    const good = [a.name, a.hostname, a.ip].find(
+      (v) => v && !/^(?:192|unknown ip|[0-9a-f]{12})$/i.test(String(v)) && !/^(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}$/i.test(String(v))
+    );
+    return String(good || name).replace(/\.$/, "");
+  }
+  return name;
+};
+
+/** A tracker's IP: the configured Kea lease first, then the tracker's own address attributes. */
+export const networkHostIp = (st, panel) => {
+  const a = st?.attributes || {};
+  const lease = a.mac ? networkLease(panel, a.mac) : null;
+  if (lease?.address) return lease.address;
+  for (const value of [a.ip, a.ip_address, a.ipv4, a.host, a.hostname]) {
+    if (value && value !== "Unknown IP" && /^(?:\d+\.\d+\.\d+\.\d+|fe80:|\[?[0-9a-f:]+\]?$)/i.test(String(value))) {
+      return value;
+    }
+  }
+  return "-";
+};
+
+/** The label of a configured CIDR containing an IPv4 address, or null (unknown network). */
+export const networkVlanOf = (ip, map) => {
+  if (!map || typeof map !== "object" || Array.isArray(map)) return null;
+  const text = String(ip || "");
+  if (!/^\d+\.\d+\.\d+\.\d+$/.test(text)) return null;
+  const addr = text.split(".").reduce((n, p) => n * 256 + Number(p), 0) >>> 0;
+  for (const [cidr, label] of Object.entries(map)) {
+    const m = /^(\d+)\.(\d+)\.(\d+)\.(\d+)\/(\d{1,2})$/.exec(String(cidr || "").trim());
+    const prefix = m ? Number(m[5]) : -1;
+    if (prefix < 0 || prefix > 32 || typeof label !== "string" || !label.trim()) continue;
+    const base = [m[1], m[2], m[3], m[4]].reduce((n, p) => n * 256 + Number(p), 0) >>> 0;
+    const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+    if ((addr & mask) === (base & mask)) return label.trim();
+  }
+  return null;
+};
+
+/** The vendor a configured Kea lease reports for a MAC, or null. */
+export const networkVendor = (panel, mac) => {
+  const key = networkMacKey(mac);
+  if (!key) return null;
+  const info = networkKea(panel).leases.find((r) => networkMacKey(r.hwaddr || r.mac) === key)?.mac_info;
+  if (typeof info === "string") return info;
+  if (info && typeof info === "object") return info.vendor || info.company || info.manufacturer || info.description || info.name || null;
+  return null;
+};
+
+/** Whether a MAC has a static reservation in a configured Kea sensor. */
+export const networkReserved = (panel, mac) => {
+  const key = networkMacKey(mac);
+  return !!key && networkKea(panel).reservations.some((r) => networkMacKey(r.hw_address || r.hwaddr) === key);
+};
+
+/** Human-readable byte counter: only a byte unit is scaled, any other unit (MB, GiB, …) is kept verbatim. */
+export const networkBytes = (value, lang = "en", unit = "") => {
+  const n = typeof value === "number" ? value : Number.parseFloat(value);
+  if (!Number.isFinite(n)) return "";
+  const u = String(unit || "").trim();
+  if (!/^(?:B|bytes?|octets?)$/i.test(u)) return `${networkNum(lang, n)} ${u}`.trim();
+  let v = n;
+  const units = ["B", "kB", "MB", "GB", "TB"];
+  let i = 0;
+  while (Math.abs(v) >= 1000 && i < units.length - 1) {
+    v /= 1000;
+    i += 1;
+  }
+  return `${v >= 100 || i === 0 ? Math.round(v) : v.toFixed(1)} ${units[i]}`;
+};
 
 /** Daily peaks of a history ([{ t, v }]) over the last `days` days, oldest first (null for a day without value). */
 export const networkDailyPeaks = (points, days, now = Date.now()) => {
@@ -212,7 +338,7 @@ export class NetworkPanel extends HTMLElement {
   _toggle(id, on) {
     const st = this._st(id);
     if (!on && this._inv?.settings?.confirm_actions !== false) {
-      this._ask = { act: "off", id, text: this._t("confirm_off", { name: networkName(st) }) };
+      this._ask = { act: "off", id, text: this._t("confirm_off", { name: networkName(st, this) }) };
       this._render(true);
       return;
     }
@@ -252,7 +378,7 @@ export class NetworkPanel extends HTMLElement {
     else if (act === "press" || act === "install") {
       // A restart cuts the network, an install restarts the device: asked first
       if ((el.dataset.ask || act === "install") && this._inv?.settings?.confirm_actions !== false) {
-        const name = networkName(this._st(arg));
+        const name = networkName(this._st(arg), this);
         this._ask = { act, id: arg, text: this._t(act === "install" ? "confirm_install" : "confirm_press", { name }) };
         this._render(true);
       } else this._do(act, arg);
@@ -312,8 +438,12 @@ export class NetworkPanel extends HTMLElement {
     add(inv.speed?.entities);
     for (const h of inv.proxy?.hosts || []) ids.push(...[h.upstream, h.cert, h.expiring].filter(Boolean));
     add(inv.proxy?.summary);
+    // The optional Kea sensors, when the user chose them
+    for (const key of ["kea_leases_sensor", "kea_reservations_sensor"]) if (inv.settings?.[key]) ids.push(inv.settings[key]);
     const parts = ids.map((id) => this._st(id)?.last_updated || "-");
-    for (const s of networkTrackers(this._hass.states)) parts.push(`${s.entity_id}:${s.state}:${s.last_changed}`);
+    // The Insights cards read the trackers' SSID and backhaul attributes too
+    for (const s of networkTrackers(this._hass.states))
+      parts.push(`${s.entity_id}:${s.state}:${s.last_changed}:${s.attributes?.ssid || s.attributes?.essid || ""}:${s.attributes?.router || ""}:${s.attributes?.ap_device || ""}:${s.attributes?.connection_type || ""}`);
     return parts.join("|");
   }
 
@@ -334,7 +464,9 @@ export class NetworkPanel extends HTMLElement {
 
   _tabs() {
     const inv = this._inv;
-    return NETWORK_TABS.filter((tab) => !NETWORK_TAB_SOURCE[tab] || inv?.[NETWORK_TAB_SOURCE[tab]]);
+    const tabs = NETWORK_TABS.filter((tab) => !NETWORK_TAB_SOURCE[tab] || inv?.[NETWORK_TAB_SOURCE[tab]]);
+    // Insights are opt-in; a direct link to /network/insights still renders them
+    return inv?.settings?.show_insights || this._tab === "insights" ? tabs : tabs.filter((tab) => tab !== "insights");
   }
 
   _html() {
@@ -483,14 +615,15 @@ export class NetworkPanel extends HTMLElement {
     const lang = this._lang;
     const all = networkTrackers(this._hass.states);
     if (!all.length) return this._empty("no_devices");
-    const showAway = this._inv.settings?.show_away !== false;
+    const set = this._inv.settings || {};
+    const showAway = set.show_away !== false;
     const home = all.filter((s) => s.state === "home");
     const pool = showAway ? all : home;
     const filter = showAway ? this._filter : "home";
     const q = this._search.trim().toLowerCase();
     const rows = pool
       .filter((s) => filter === "all" || (filter === "home" ? s.state === "home" : s.state !== "home"))
-      .filter((s) => !q || [networkName(s), s.attributes.ip, s.attributes.mac, s.attributes.host_name].some((v) => String(v || "").toLowerCase().includes(q)));
+      .filter((s) => !q || [networkName(s, this), s.attributes.ip, s.attributes.mac, s.attributes.host_name].some((v) => String(v || "").toLowerCase().includes(q)));
     const chip = (arg, label, n) => `<button class="b${filter === arg ? " on" : ""}" data-act="filter" data-arg="${arg}">${networkEsc(label)} · ${n}</button>`;
     const chips = showAway ? [chip("all", this._t("all"), all.length), chip("home", this._t("connected"), home.length), chip("away", this._t("away"), all.length - home.length)].join("") : "";
     const conn = (s) => {
@@ -500,11 +633,18 @@ export class NetworkPanel extends HTMLElement {
       return "-";
     };
     const shown = rows.slice(0, 200);
+    // Extra columns only when the matching opt-in sensor is configured
+    const showVendor = !!set.kea_leases_sensor;
+    const showReserved = !!set.kea_reservations_sensor;
+    const head = ["col_name", "col_ip", "col_mac", showVendor ? "col_vendor" : "", "col_conn", "col_seen"]
+      .filter(Boolean)
+      .map((key) => `<th>${networkEsc(this._t(key))}</th>`)
+      .join("");
     const table = rows.length
-      ? `<div class="scroll"><table><thead><tr><th>${networkEsc(this._t("col_name"))}</th><th>${networkEsc(this._t("col_ip"))}</th><th>${networkEsc(this._t("col_mac"))}</th><th>${networkEsc(this._t("col_conn"))}</th><th>${networkEsc(this._t("col_seen"))}</th></tr></thead><tbody>${shown
+      ? `<div class="scroll"><table><thead><tr>${head}</tr></thead><tbody>${shown
           .map(
             (s) =>
-              `<tr><td><b>${networkEsc(networkName(s))}</b></td><td>${networkEsc(s.attributes.ip || "-")}</td><td class="m">${networkEsc(s.attributes.mac || "-")}</td><td>${networkEsc(conn(s))}</td><td class="${s.state === "home" ? "ok" : "m"}">${networkEsc(s.state === "home" ? this._t("online") : networkAgo(lang, s.last_changed))}</td></tr>`,
+              `<tr><td><b>${networkEsc(networkName(s, this))}</b>${showReserved && networkReserved(this, s.attributes.mac) ? ` <span class="ins-badge" title="${networkEsc(this._t("reserved"))}">${networkEsc(this._t("reserved"))}</span>` : ""}</td><td>${networkEsc(s.attributes.ip || "-")}</td><td class="m">${networkEsc(s.attributes.mac || "-")}</td>${showVendor ? `<td class="m">${networkEsc(networkVendor(this, s.attributes.mac) || "-")}</td>` : ""}<td>${networkEsc(conn(s))}</td><td class="${s.state === "home" ? "ok" : "m"}">${networkEsc(s.state === "home" ? this._t("online") : networkAgo(lang, s.last_changed))}</td></tr>`,
           )
           .join("")}</tbody></table></div>${rows.length > shown.length ? `<div class="s m" style="margin-top:10px">${networkEsc(this._t("more", { n: rows.length - shown.length }))}</div>` : ""}`
       : `<div class="empty">${networkEsc(this._t("no_match"))}</div>`;
@@ -571,7 +711,9 @@ export class NetworkPanel extends HTMLElement {
           .join("")
       : `<div class="empty">${networkEsc(this._t("nothing"))}</div>`;
     const box = (key, label) => `<label class="set"><input type="checkbox" data-act="setting" data-arg="${key}"${set[key] !== false ? " checked" : ""}> ${networkEsc(this._t(label))}</label>`;
-    return `<div class="grid2"><div class="c"><div class="h"><span>${networkEsc(this._t("sources"))}</span></div><div class="list">${sources}</div><div class="s m" style="margin:14px 0 10px">${networkEsc(this._t("sources_hint"))}</div><button class="b" data-act="options">${networkEsc(this._t("options"))}</button></div><div class="c"><div class="h"><span>${networkEsc(this._t("display"))}</span></div>${box("show_away", "set_show_away")}${box("confirm_actions", "set_confirm")}<div class="s m" style="margin-top:12px">v${networkEsc(NETWORK_PANEL_VERSION)}</div></div></div>`;
+    const loaded = inv.sources.filter((s) => s.state === "loaded").length;
+    const count = `<div class="s m" style="margin:0 0 10px">${networkEsc(this._t("sources_connected", { n: loaded, total: inv.sources.length }))}</div>`;
+    return `<div class="grid2"><div class="c"><div class="h"><span>${networkEsc(this._t("sources"))}</span></div><div class="list">${sources}</div>${count}<div class="s m" style="margin:14px 0 10px">${networkEsc(this._t("sources_hint"))}</div><button class="b" data-act="options">${networkEsc(this._t("options"))}</button></div><div class="c"><div class="h"><span>${networkEsc(this._t("display"))}</span></div>${box("show_away", "set_show_away")}${box("confirm_actions", "set_confirm")}<div class="s m" style="margin-top:12px">v${networkEsc(NETWORK_PANEL_VERSION)}</div></div></div>`;
   }
 }
 

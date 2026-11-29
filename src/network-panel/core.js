@@ -7,12 +7,13 @@
  * Wi-Fi networks, the devices connected (router device trackers), the DNS filter (AdGuard Home, Pi-hole), the speed
  * tests (Speedtest.net, Fast.com) and a reverse proxy. It reads the states of their entities and acts through their
  * switches and buttons; the integration's own command (network_panel/inventory) only says which entity is which.
- * The cards' illustrated header as its top bar, then eight tabs: Overview, Internet, Devices, Wi-Fi, DNS, Speed, Proxy, Settings.
+ * The cards' illustrated header as its top bar, then nine tabs: Overview, Internet, Devices, Insights, Wi-Fi, DNS, Speed,
+ * Proxy, Settings.
  * English is built in; the other languages are loaded on demand from /network_panel/i18n/<lang>.json.
  */
 
 export const NETWORK_PANEL_VERSION = "1.2.0";
-export const NETWORK_TABS = ["overview", "internet", "devices", "wifi", "dns", "speed", "proxy", "settings"];
+export const NETWORK_TABS = ["overview", "internet", "devices", "insights", "wifi", "dns", "speed", "proxy", "settings"];
 // Tabs shown only when their source is there (the inventory key that brings them)
 export const NETWORK_TAB_SOURCE = { internet: "box", dns: "dns", speed: "speed", proxy: "proxy" };
 
@@ -21,6 +22,7 @@ export const NETWORK_PANEL_EN = {
   tab_overview: "Overview",
   tab_internet: "Internet",
   tab_devices: "Devices",
+  tab_insights: "Insights",
   tab_wifi: "Wi-Fi & switches",
   tab_dns: "DNS",
   tab_speed: "Speed",
@@ -152,6 +154,22 @@ export const NETWORK_PANEL_EN = {
   speed_no_result: "No result",
   controls: "Controls",
   rules: "Rules",
+  // Insights: everything comes from the inventory and the device trackers; no value is invented
+  insights_topology: "Live topology",
+  insights_wan: "WAN history",
+  insights_ssids: "Per-SSID clients",
+  insights_vlans: "Per-VLAN clients",
+  insights_backhaul: "Mesh backhaul",
+  insights_health: "Capacity & health",
+  security: "DNS & security",
+  top_blocked: "Top blocked domain",
+  no_insight_data: "No data available from the current entities.",
+  col_vendor: "Vendor",
+  reserved: "Static",
+  sources_connected: "{n} / {total} sources connected",
+  avg_30d: "30-day average",
+  router: "Router",
+  unknown: "Unknown",
 };
 
 /** Escapes text for HTML (content and attribute values). */

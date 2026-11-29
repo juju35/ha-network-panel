@@ -22,8 +22,35 @@ from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
-from .const import DEFAULTS, DOMAIN, PANEL_ICON, PANEL_PATH, PANEL_TITLE, PANEL_URL, SOURCE_PLATFORMS, VERSION
+from .const import (
+    CONF_ALIASES,
+    CONF_CONFIRM_ACTIONS,
+    CONF_KEA_LEASES_SENSOR,
+    CONF_KEA_RESERVATIONS_SENSOR,
+    CONF_SHOW_AWAY,
+    CONF_SHOW_INSIGHTS,
+    CONF_VLAN_MAP,
+    DEFAULTS,
+    DOMAIN,
+    PANEL_ICON,
+    PANEL_PATH,
+    PANEL_TITLE,
+    PANEL_URL,
+    SOURCE_PLATFORMS,
+    VERSION,
+)
 from .discovery import async_inventory
+
+# The panel's settings include opt-in mappings and entity ids, not only booleans.
+SETTING_TYPES = {
+    CONF_SHOW_AWAY: bool,
+    CONF_CONFIRM_ACTIONS: bool,
+    CONF_SHOW_INSIGHTS: bool,
+    CONF_ALIASES: dict,
+    CONF_KEA_LEASES_SENSOR: str,
+    CONF_KEA_RESERVATIONS_SENSOR: str,
+    CONF_VLAN_MAP: dict,
+}
 
 
 def settings(entry: ConfigEntry | None) -> dict[str, Any]:
@@ -107,7 +134,7 @@ def _ws_settings(hass: HomeAssistant, connection: websocket_api.ActiveConnection
 @websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/update_settings",
-        **{vol.Optional(key): bool for key in DEFAULTS},
+        **{vol.Optional(key): SETTING_TYPES.get(key, bool) for key in DEFAULTS},
     }
 )
 @websocket_api.require_admin

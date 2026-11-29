@@ -6,11 +6,21 @@
         "description": "Προσθέτει τον πίνακα Δίκτυο στην πλαϊνή μπάρα: το ρούτερ internet, τα ρούτερ, τους μεταγωγείς, το Wi-Fi, τις συνδεδεμένες συσκευές, το φίλτρο DNS, τις μετρήσεις ταχύτητας και τον reverse proxy από τις παρακάτω ενσωματώσεις (βρέθηκαν: {count}). Αφήστε όλες τις πηγές επιλεγμένες για να διαβάζονται όλες.",
         "data": {
           "sources": "Πηγές",
-          "switches": "Άλλοι μεταγωγείς"
+          "switches": "Άλλοι μεταγωγείς",
+          "aliases": "Name aliases",
+          "kea_leases_sensor": "Kea leases sensor",
+          "kea_reservations_sensor": "Kea reservations sensor",
+          "vlan_map": "Networks (CIDR to label)",
+          "show_insights": "Insights tab"
         },
         "data_description": {
           "sources": "Ενσωματώσεις που διαβάζει ο πίνακας.",
-          "switches": "Συσκευές που εμφανίζονται ως μεταγωγείς πέρα από όσες αναγνωρίζονται από το μοντέλο τους (μεταγωγέας με θύρες ως οντότητες)."
+          "switches": "Συσκευές που εμφανίζονται ως μεταγωγείς πέρα από όσες αναγνωρίζονται από το μοντέλο τους (μεταγωγέας με θύρες ως οντότητες).",
+          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
+          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
+          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
+          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
+          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
         }
       }
     },
@@ -25,11 +35,21 @@
         "description": "Αλλάξτε τις ενσωματώσεις που διαβάζει ο πίνακας και τις συσκευές που εμφανίζονται ως μεταγωγείς. Οι ρυθμίσεις εμφάνισης είναι στον πίνακα.",
         "data": {
           "sources": "Πηγές",
-          "switches": "Άλλοι μεταγωγείς"
+          "switches": "Άλλοι μεταγωγείς",
+          "aliases": "Name aliases",
+          "kea_leases_sensor": "Kea leases sensor",
+          "kea_reservations_sensor": "Kea reservations sensor",
+          "vlan_map": "Networks (CIDR to label)",
+          "show_insights": "Insights tab"
         },
         "data_description": {
           "sources": "Ενσωματώσεις που διαβάζει ο πίνακας.",
-          "switches": "Συσκευές που εμφανίζονται ως μεταγωγείς πέρα από όσες αναγνωρίζονται από το μοντέλο τους (μεταγωγέας με θύρες ως οντότητες)."
+          "switches": "Συσκευές που εμφανίζονται ως μεταγωγείς πέρα από όσες αναγνωρίζονται από το μοντέλο τους (μεταγωγέας με θύρες ως οντότητες).",
+          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
+          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
+          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
+          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
+          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
         }
       }
     }

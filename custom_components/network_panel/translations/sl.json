@@ -6,11 +6,21 @@
         "description": "Doda ploščo Omrežje v stransko vrstico: internetni usmerjevalnik, usmerjevalnike, stikala, Wi-Fi, povezane naprave, filter DNS, teste hitrosti in obratni posrednik iz spodnjih integracij (najdenih: {count}). Pustite vse vire označene, da bere vse.",
         "data": {
           "sources": "Viri",
-          "switches": "Druga stikala"
+          "switches": "Druga stikala",
+          "aliases": "Name aliases",
+          "kea_leases_sensor": "Kea leases sensor",
+          "kea_reservations_sensor": "Kea reservations sensor",
+          "vlan_map": "Networks (CIDR to label)",
+          "show_insights": "Insights tab"
         },
         "data_description": {
           "sources": "Integracije, ki jih plošča bere.",
-          "switches": "Naprave, prikazane kot stikala poleg tistih, prepoznanih po modelu (stikalo, katerega vrata so entitete)."
+          "switches": "Naprave, prikazane kot stikala poleg tistih, prepoznanih po modelu (stikalo, katerega vrata so entitete).",
+          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
+          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
+          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
+          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
+          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
         }
       }
     },
@@ -25,11 +35,21 @@
         "description": "Spremenite integracije, ki jih plošča bere, in naprave, prikazane kot stikala. Nastavitve prikaza so v plošči.",
         "data": {
           "sources": "Viri",
-          "switches": "Druga stikala"
+          "switches": "Druga stikala",
+          "aliases": "Name aliases",
+          "kea_leases_sensor": "Kea leases sensor",
+          "kea_reservations_sensor": "Kea reservations sensor",
+          "vlan_map": "Networks (CIDR to label)",
+          "show_insights": "Insights tab"
         },
         "data_description": {
           "sources": "Integracije, ki jih plošča bere.",
-          "switches": "Naprave, prikazane kot stikala poleg tistih, prepoznanih po modelu (stikalo, katerega vrata so entitete)."
+          "switches": "Naprave, prikazane kot stikala poleg tistih, prepoznanih po modelu (stikalo, katerega vrata so entitete).",
+          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
+          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
+          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
+          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
+          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
         }
       }
     }

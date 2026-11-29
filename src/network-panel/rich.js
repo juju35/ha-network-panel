@@ -5,7 +5,7 @@
 import { networkAgo, networkBits, networkDuration, networkEsc, networkNum, networkOn, networkRate, networkUptime, networkValue } from "./core.js";
 import { networkBoxModel, networkBoxPicture, networkRouterPicture } from "./models.js";
 import { NETWORK_DNS_ART } from "./dns-art.js";
-import { NetworkPanel, networkHttp, networkIcon, networkName, networkTrackers } from "./panel.js";
+import { NetworkPanel, networkBytes, networkHostIp, networkHttp, networkIcon, networkKea, networkMacKey, networkName, networkTrackers, networkVlanOf } from "./panel.js";
 import { networkChassisSvg } from "./switch.js";
 
 /** A sparkline of the last 24 hours behind a tile, scaled on `max` (else the series' own maximum). */
@@ -51,7 +51,7 @@ Object.assign(NetworkPanel.prototype, {
     if (!st) return "";
     const on = networkOn(st);
     const off = st.state === "unavailable";
-    return `<button class="tg${on ? " on" : ""}" role="switch" aria-checked="${on}" aria-label="${networkEsc(name || networkName(st))}" data-act="toggle" data-arg="${networkEsc(id)}" data-on="${on ? "0" : "1"}"${off ? " disabled" : ""}></button>`;
+    return `<button class="tg${on ? " on" : ""}" role="switch" aria-checked="${on}" aria-label="${networkEsc(name || networkName(st, this))}" data-act="toggle" data-arg="${networkEsc(id)}" data-on="${on ? "0" : "1"}"${off ? " disabled" : ""}></button>`;
   },
 
   /** The named port down by its name, several by their count. */
@@ -218,7 +218,7 @@ Object.assign(NetworkPanel.prototype, {
     const latest = [...home].sort((a, b) => Date.parse(b.last_changed) - Date.parse(a.last_changed)).slice(0, 3);
     const t = (label, n) => `<div class="t"><div class="s m">${networkEsc(this._t(label))}</div><b>${n}</b></div>`;
     return `<div class="c"><div class="h"><span>${networkEsc(this._t("devices"))}</span><span class="s m">${networkEsc(this._t("connected_away", { home: home.length, away: trackers.length - home.length }))}</span></div><div class="kpis k3">${t("wired", split.wired)}${t("wifi", split.wifi)}${t("guest", split.guest)}</div><div class="s m sect">${networkEsc(this._t("latest"))}</div><div class="list">${latest
-      .map((s) => `<div class="arow"><span class="d ok"></span><span class="grow">${networkEsc(networkName(s))}<span class="s m"> · ${networkEsc(s.attributes.essid || s.attributes.ssid || this._t(networkLinkOf(s)))}</span></span><span class="s m">${networkEsc(networkAgo(lang, s.last_changed))}</span></div>`)
+      .map((s) => `<div class="arow"><span class="d ok"></span><span class="grow">${networkEsc(networkName(s, this))}<span class="s m"> · ${networkEsc(s.attributes.essid || s.attributes.ssid || this._t(networkLinkOf(s)))}</span></span><span class="s m">${networkEsc(networkAgo(lang, s.last_changed))}</span></div>`)
       .join("")}</div></div>`;
   },
 
@@ -239,7 +239,7 @@ Object.assign(NetworkPanel.prototype, {
     }
     if (inv.wifi.length) {
       const on = inv.wifi.filter((id) => networkOn(this._st(id)));
-      rows.push(["ok", `<b>${networkEsc(this._t("wifi"))}</b> · ${networkEsc(inv.wifi.map((id) => `${networkName(this._st(id))} ${this._t(networkOn(this._st(id)) ? "state_on" : "state_off")}`).join(", "))}`, `${on.length} / ${inv.wifi.length}`, "wifi"]);
+      rows.push(["ok", `<b>${networkEsc(this._t("wifi"))}</b> · ${networkEsc(inv.wifi.map((id) => `${networkName(this._st(id), this)} ${this._t(networkOn(this._st(id)) ? "state_on" : "state_off")}`).join(", "))}`, `${on.length} / ${inv.wifi.length}`, "wifi"]);
     }
     if (inv.speed) {
       const last = this._speedLast();
@@ -279,20 +279,20 @@ Object.assign(NetworkPanel.prototype, {
     if (last && last.down !== null) tiles.push(this._gauge(this._inv.speed.entities.download, this._t("last_test"), `${networkRate(lang, last.down)}${last.up !== null ? ` / ${networkRate(lang, last.up)}` : ""}`, "", null, last.ping !== null ? `${this._t("ping")} ${networkNum(lang, last.ping, 0)} ms` : ""));
     for (const id of box.temps || []) {
       const v = networkValue(this._st(id));
-      if (v !== null) tiles.push(this._gauge(id, networkName(this._st(id)).replace(box.name, "").trim() || this._t("temperature"), `${networkNum(lang, v, 0)} °C`, NETWORK_LEVEL(v, 65, 80), 100));
+      if (v !== null) tiles.push(this._gauge(id, networkName(this._st(id), this).replace(box.name, "").trim() || this._t("temperature"), `${networkNum(lang, v, 0)} °C`, NETWORK_LEVEL(v, 65, 80), 100));
     }
     for (const id of box.fans || []) {
       const v = networkValue(this._st(id));
-      if (v !== null) tiles.push(this._gauge(id, networkName(this._st(id)).replace(box.name, "").trim() || this._t("fan"), `${networkNum(lang, v)} ${this._st(id)?.attributes?.unit_of_measurement || "rpm"}`));
+      if (v !== null) tiles.push(this._gauge(id, networkName(this._st(id), this).replace(box.name, "").trim() || this._t("fan"), `${networkNum(lang, v)} ${this._st(id)?.attributes?.unit_of_measurement || "rpm"}`));
     }
     const services = [];
-    if (box.wifi.length) services.push(`<div class="arow"><span class="grow"><b>${networkEsc(this._t("wifi"))}</b> · ${networkEsc(box.wifi.map((id) => networkName(this._st(id))).join(", "))}</span>${box.wifi.map((id) => this._toggleSw(id)).join("")}</div>`);
+    if (box.wifi.length) services.push(`<div class="arow"><span class="grow"><b>${networkEsc(this._t("wifi"))}</b> · ${networkEsc(box.wifi.map((id) => networkName(this._st(id), this)).join(", "))}</span>${box.wifi.map((id) => this._toggleSw(id)).join("")}</div>`);
     if (e.missed_calls) services.push(`<div class="arow ${missed ? "warn" : ""}"><span class="grow"><b>${networkEsc(this._t("missed_calls"))}</b> · ${networkEsc(networkNum(lang, missed ?? 0))}</span>${missed ? this._actBtn("press", e.mark_calls, this._t("mark_read"), "on") : ""}</div>`);
     const clients = networkValue(this._st(e.clients)) ?? networkTrackers(this._hass.states).filter((s) => s.state === "home").length;
     services.push(`<div class="arow"><span class="grow"><b>${networkEsc(this._t("connected_devices"))}</b></span><b>${networkEsc(networkNum(lang, clients))}</b></div>`);
     const disk = this._st(e.disk);
     const storage = disk
-      ? `<div><div class="s m sect">${networkEsc(this._t("storage"))}</div><div class="list"><button class="arow" data-act="more" data-arg="${networkEsc(e.disk)}" style="display:block;text-align:left"><div class="r"><b>${networkEsc(networkName(disk).replace(box.name, "").trim() || this._t("storage"))}</b><span class="s m">${networkEsc(`${disk.state} ${disk.attributes?.unit_of_measurement || ""}`)}</span></div>${disk.attributes?.unit_of_measurement === "%" ? `<div class="bar"><i style="width:${Math.min(100, Number(disk.state) || 0)}%"></i></div>` : ""}</button></div></div>`
+      ? `<div><div class="s m sect">${networkEsc(this._t("storage"))}</div><div class="list"><button class="arow" data-act="more" data-arg="${networkEsc(e.disk)}" style="display:block;text-align:left"><div class="r"><b>${networkEsc(networkName(disk, this).replace(box.name, "").trim() || this._t("storage"))}</b><span class="s m">${networkEsc(`${disk.state} ${disk.attributes?.unit_of_measurement || ""}`)}</span></div>${disk.attributes?.unit_of_measurement === "%" ? `<div class="bar"><i style="width:${Math.min(100, Number(disk.state) || 0)}%"></i></div>` : ""}</button></div></div>`
       : "";
     return `<div class="c">${head}<div class="gs">${tiles.join("")}</div><div class="grid2" style="margin-top:4px"><div><div class="s m sect">${networkEsc(this._t("services"))}</div><div class="list">${services.join("")}</div></div>${storage}</div></div>`;
   },
@@ -318,12 +318,13 @@ Object.assign(NetworkPanel.prototype, {
     return `<div class="c swc"><div class="h"><span>${networkEsc(sw.name)}</span><span class="s m">${networkEsc([sw.model, up !== null ? this._t("online_since", { time: networkDuration(lang, up) }) : ""].filter(Boolean).join(" · "))}</span></div>${networkChassisSvg(ports, `tab${i}`)}${names}<div class="gs">${tiles}</div>${power}</div>`;
   },
 
-  /** A switch's traffic: its rate, else its byte counter; nothing when neither reads. */
+  /** A switch's traffic: its rate, else its counter. Byte units are scaled; every other unit is preserved. */
   _traffic(rate, total, label) {
     const bits = this._rate(rate);
     if (bits !== null) return this._gauge(rate, label, networkRate(this._lang, bits));
-    const v = networkValue(this._st(total));
-    return v === null ? "" : this._gauge(total, label, `${networkNum(this._lang, v)} ${this._st(total).attributes?.unit_of_measurement || ""}`.trim());
+    const st = this._st(total);
+    const v = networkValue(st);
+    return v === null ? "" : this._gauge(total, label, networkBytes(v, this._lang, st.attributes?.unit_of_measurement));
   },
 
   _apCard(r) {
@@ -361,7 +362,7 @@ Object.assign(NetworkPanel.prototype, {
     this._fetch24();
     const trackers = networkTrackers(this._hass.states).filter((s) => s.state === "home");
     const ssidClients = (st) => {
-      const n = networkName(st).toLowerCase();
+      const n = networkName(st, this).toLowerCase();
       return trackers.filter((t) => String(t.attributes.essid || t.attributes.ssid || "").toLowerCase() && n.includes(String(t.attributes.essid || t.attributes.ssid).toLowerCase())).length;
     };
     const wifi = inv.wifi.length
@@ -371,7 +372,7 @@ Object.assign(NetworkPanel.prototype, {
             const on = networkOn(st);
             const owners = [inv.box, ...inv.routers].filter((d) => d?.wifi?.includes(id)).map((d) => d.name);
             const n = ssidClients(st);
-            return `<div class="arow"><span class="d ${on ? "ok" : ""}"></span><span class="grow"><b>${networkEsc(networkName(st) || id)}</b><span class="s m"> · ${networkEsc([owners.join(", "), on ? (n ? this._t("clients_n", { n }) : this._t("state_on")) : this._t("state_off")].filter(Boolean).join(" · "))}</span></span>${this._toggleSw(id)}</div>`;
+            return `<div class="arow"><span class="d ${on ? "ok" : ""}"></span><span class="grow"><b>${networkEsc(networkName(st, this) || id)}</b><span class="s m"> · ${networkEsc([owners.join(", "), on ? (n ? this._t("clients_n", { n }) : this._t("state_on")) : this._t("state_off")].filter(Boolean).join(" · "))}</span></span>${this._toggleSw(id)}</div>`;
           })
           .join("")}</div></div>`
       : "";
@@ -405,7 +406,7 @@ Object.assign(NetworkPanel.prototype, {
       .map((id) => {
         const st = this._st(id);
         const on = networkOn(st);
-        const label = networkName(st).replace(new RegExp(`^${dns.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*`, "i"), "") || networkName(st);
+        const label = networkName(st, this).replace(new RegExp(`^${dns.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*`, "i"), "") || networkName(st, this);
         return `<button class="chip set${on ? " ok" : ""}" data-act="toggle" data-arg="${networkEsc(id)}" data-on="${on ? "0" : "1"}" aria-pressed="${on}">${networkEsc(label)}</button>`;
       })
       .join("");
@@ -414,7 +415,7 @@ Object.assign(NetworkPanel.prototype, {
         const st = this._st(id);
         if (!st || st.state === "unknown") return "";
         const v = networkValue(st);
-        return `<button class="arow" data-act="more" data-arg="${networkEsc(id)}"><span class="grow">${networkEsc(networkName(st).replace(dns.title, "").trim() || networkName(st))}</span><b>${networkEsc(v !== null ? networkNum(lang, v, 1) : st.state)}</b></button>`;
+        return `<button class="arow" data-act="more" data-arg="${networkEsc(id)}"><span class="grow">${networkEsc(networkName(st, this).replace(dns.title, "").trim() || networkName(st, this))}</span><b>${networkEsc(v !== null ? networkNum(lang, v, 1) : st.state)}</b></button>`;
       })
       .join("");
     const updates = (dns.updates || [])
@@ -422,8 +423,41 @@ Object.assign(NetworkPanel.prototype, {
       .filter((u) => u?.state === "on")
       .map((u) => `<button class="chip warn" data-act="more" data-arg="${networkEsc(u.entity_id)}">${networkEsc(this._t("firmware_update", { v: u.attributes?.latest_version || "" }))}</button>`)
       .join("");
-    const buttons = (dns.buttons || []).map((id) => this._actBtn("press", id, networkName(this._st(id)).replace(dns.title, "").trim() || this._t("refresh"), "on")).join("");
-    return `<div class="grid2"><div class="c"><div class="dnsart">${NETWORK_DNS_ART}</div><div class="h"><span>${networkEsc(this._t("dns_filter"))}<span class="s m"> · ${networkEsc(dns.title)}</span></span>${pill}</div><div class="gs g2">${tiles}</div></div><div class="c">${settings ? `<div class="s m sect">${networkEsc(this._t("settings_dns"))}</div><div class="chips">${settings}</div>` : ""}${details ? `<div class="s m sect">${networkEsc(this._t("details"))}</div><div class="list">${details}</div>` : ""}${updates || buttons ? `<div class="r" style="margin-top:12px"><div class="chips">${updates}</div><div class="chips">${buttons}</div></div>` : ""}</div></div>`;
+    const buttons = (dns.buttons || []).map((id) => this._actBtn("press", id, networkName(this._st(id), this).replace(dns.title, "").trim() || this._t("refresh"), "on")).join("");
+    return `<div class="grid2"><div class="c"><div class="dnsart">${NETWORK_DNS_ART}</div><div class="h"><span>${networkEsc(this._t("dns_filter"))}<span class="s m"> · ${networkEsc(dns.title)}</span></span>${pill}</div><div class="gs g2">${tiles}</div></div><div class="c">${settings ? `<div class="s m sect">${networkEsc(this._t("settings_dns"))}</div><div class="chips">${settings}</div>` : ""}${details ? `<div class="s m sect">${networkEsc(this._t("details"))}</div><div class="list">${details}</div>` : ""}${updates || buttons ? `<div class="r" style="margin-top:12px"><div class="chips">${updates}</div><div class="chips">${buttons}</div></div>` : ""}</div></div>${this._dnsSecurity()}`;
+  },
+
+  /** DNS & security: real values from the inventory's entities; a top domain only when a sensor exposes one. */
+  _dnsSecurity() {
+    const dns = this._inv.dns;
+    if (!dns) return "";
+    const lang = this._lang;
+    const rows = [];
+    const b = networkValue(this._st(dns.entities.blocked));
+    const r = networkValue(this._st(dns.entities.ratio));
+    if (b !== null) rows.push(`<div class="arow"><span class="grow">${networkEsc(this._t("blocked"))}</span><b>${networkEsc(networkNum(lang, b))}</b></div>`);
+    if (r !== null) rows.push(`<div class="arow"><span class="grow">${networkEsc(this._t("ratio"))}</span><b>${networkEsc(networkNum(lang, r, 1))} %</b></div>`);
+    // No invented domain: only an entity the inventory already reads may report one in its attributes.
+    const ids = [...Object.values(dns.entities || {}), ...(dns.details || [])];
+    let top = null;
+    for (const id of ids) {
+      const a = this._st(id)?.attributes || {};
+      for (const key of ["top_blocked_domain", "most_blocked_domain", "top_blocked", "top_domain"]) {
+        if (typeof a[key] === "string" && a[key].trim()) {
+          top = a[key].trim();
+          break;
+        }
+      }
+      if (top) break;
+    }
+    if (top) rows.push(`<div class="arow"><span class="grow">${networkEsc(this._t("top_blocked"))}</span><b>${networkEsc(top)}</b></div>`);
+    for (const id of dns.switches || []) {
+      const st = this._st(id);
+      if (!st) continue;
+      const label = networkName(st, this).replace(new RegExp(`^${dns.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*`, "i"), "") || networkName(st, this);
+      rows.push(`<div class="arow"><span class="grow">${networkEsc(label)}</span><span class="chip ${networkOn(st) ? "ok" : ""}">${networkEsc(this._t(networkOn(st) ? "state_on" : "state_off"))}</span></div>`);
+    }
+    return rows.length ? `<div class="c"><div class="h"><span>${networkEsc(this._t("security"))}</span></div><div class="list">${rows.join("")}</div></div>` : "";
   },
 
   // ----- Speed -----
@@ -473,7 +507,7 @@ Object.assign(NetworkPanel.prototype, {
     const px = this._inv.proxy;
     const ids = (px.controls || []).filter((id) => this._st(id));
     // The device name all the controls start with ("Zoraxy HTTPS redirect") is left out
-    const names = ids.map((id) => networkName(this._st(id)));
+    const names = ids.map((id) => networkName(this._st(id), this));
     const first = names[0]?.split(" ")[0] || "";
     const strip = names.length > 1 && names.every((n) => n.startsWith(`${first} `));
     const controls = ids.map((id, i) => `<div class="arow"><span class="grow">${networkEsc(strip ? names[i].slice(first.length + 1) : names[i])}</span>${this._toggleSw(id)}</div>`).join("");
@@ -489,5 +523,198 @@ Object.assign(NetworkPanel.prototype, {
           .join("")
       : "";
     return { controls, rules: ruleRows };
+  },
+
+  // ----- Insights (only the inventory and the trackers' own attributes; no invented values) -----
+
+  /** One node of the chain: clicking it opens the tab that owns the device. */
+  _insightNode(name, sub, tab, cls = "") {
+    const chip = cls === "ok" || cls === "bad" ? `<span class="chip ${cls}">${networkEsc(this._t(cls === "bad" ? "offline" : "online"))}</span>` : "";
+    return `<button class="ins-node" data-act="tab" data-arg="${networkEsc(tab)}"><b>${networkEsc(name)}</b><span class="s">${networkEsc(sub || "")}</span>${chip}</button>`;
+  },
+
+  /** Internet → switches → mesh nodes → devices, all from the inventory. */
+  _insightTopology() {
+    const inv = this._inv;
+    const lang = this._lang;
+    const online = this._online();
+    const home = networkTrackers(this._hass.states).filter((s) => s.state === "home").length;
+    const nodes = [];
+    if (inv.box)
+      nodes.push(this._insightNode(this._t("internet"), networkBoxModel(inv.box)?.name || inv.box.name, "internet", online === false ? "bad" : "ok"));
+    for (const sw of inv.switches) {
+      const ports = this._switchPorts(sw);
+      nodes.push(this._insightNode(sw.name, this._t("ports_active", { n: ports.length, active: ports.filter((p) => p.state === "up").length }), "wifi"));
+    }
+    for (const r of inv.routers) {
+      const clients = networkValue(this._st(r.entities.clients));
+      nodes.push(this._insightNode(r.name, clients !== null ? this._t("clients_n", { n: networkNum(lang, clients) }) : r.model || "", "wifi"));
+    }
+    nodes.push(this._insightNode(this._t("devices"), this._t("sub_devices", { n: home }), "devices"));
+    return nodes.length ? `<div class="c"><div class="h"><span>${networkEsc(this._t("insights_topology"))}</span></div><div class="ins-nodes">${nodes.join('<span class="plink" aria-hidden="true"></span>')}</div></div>` : "";
+  },
+
+  /** Live WAN rates and the recorder's speed-test history (no value invented without a recorder). */
+  _insightWan() {
+    const inv = this._inv;
+    const lang = this._lang;
+    const tiles = [];
+    if (inv.box) {
+      const d = this._rate(inv.box.entities.rate_down);
+      const u = this._rate(inv.box.entities.rate_up);
+      if (d !== null) tiles.push(this._gauge(inv.box.entities.rate_down, `${this._t("internet")} ↓`, networkRate(lang, d)));
+      if (u !== null) tiles.push(this._gauge(inv.box.entities.rate_up, `${this._t("internet")} ↑`, networkRate(lang, u)));
+    }
+    const last = this._speedLast();
+    if (last && last.down !== null && inv.speed)
+      tiles.push(this._gauge(inv.speed.entities.download, this._t("last_test"), networkRate(lang, last.down), "", null, last.ping !== null ? `${this._t("ping")} ${networkNum(lang, last.ping, 0)} ms` : ""));
+    const st = inv.speed ? this._st(inv.speed.entities.download) : null;
+    const bits = st ? networkBits(st) : null;
+    const n = st ? networkValue(st) : null;
+    const factor = bits !== null && n ? bits / n : null;
+    const points = (this._history?.download || []).filter((p) => p.t >= Date.now() - 30 * 86400000);
+    const avg = points.length && factor !== null ? (points.reduce((a, p) => a + p.v, 0) / points.length) * factor : null;
+    const note = avg !== null ? `${this._t("avg_30d")}: ${networkRate(lang, avg)}` : this._t("no_insight_data");
+    return `<div class="c"><div class="h"><span>${networkEsc(this._t("insights_wan"))}</span></div>${tiles.length ? `<div class="gs">${tiles.join("")}</div>` : ""}<div class="ins-note" style="margin-top:10px">${networkEsc(note)}</div></div>`;
+  },
+
+  /** Connected trackers grouped by the SSID in their own attributes. */
+  _insightSsidGroups() {
+    const groups = new Map();
+    for (const s of networkTrackers(this._hass.states).filter((x) => x.state === "home")) {
+      const a = s.attributes || {};
+      const ssid = String(a.essid || a.ssid || "").trim();
+      const name = ssid || this._t("unknown");
+      if (!groups.has(name)) groups.set(name, []);
+      groups.get(name).push(s);
+    }
+    return groups;
+  },
+
+  _insightSsids() {
+    const groups = this._insightSsidGroups();
+    if (!groups.size)
+      return `<div class="c"><div class="h"><span>${networkEsc(this._t("insights_ssids"))}</span></div><div class="ins-note">${networkEsc(this._t("no_insight_data"))}</div></div>`;
+    const rows = [...groups.entries()]
+      .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
+      .slice(0, 12)
+      .map(([ssid, list]) => {
+        const split = { wired: 0, wifi: 0, guest: 0 };
+        for (const s of list) split[networkLinkOf(s)]++;
+        const top = list.slice(0, 3).map((s) => `${networkName(s, this)} (${networkHostIp(s, this)})`).join(", ");
+        const bits = [this._t("clients_n", { n: list.length }), split.wired ? `${split.wired} ${this._t("wired").toLowerCase()}` : "", split.wifi ? `${split.wifi} ${this._t("wifi").toLowerCase()}` : "", split.guest ? `${split.guest} ${this._t("guest").toLowerCase()}` : "", top].filter(Boolean).join(" · ");
+        return `<div class="arow"><span class="grow"><b>${networkEsc(ssid)}</b><div class="s m">${networkEsc(bits)}</div></span></div>`;
+      })
+      .join("");
+    return `<div class="c"><div class="h"><span>${networkEsc(this._t("insights_ssids"))}</span><span class="s m">${groups.size}</span></div><div class="list">${rows}</div></div>`;
+  },
+
+  /** Kea clients grouped by the configured CIDR map, with their reservation status. */
+  _insightVlanGroups() {
+    const kea = networkKea(this);
+    if (!kea.configured) return new Map();
+    const map = this._inv.settings?.vlan_map;
+    const byMac = new Map();
+    const put = (mac, ip, hostname, reserved) => {
+      const key = networkMacKey(mac) || networkMacKey(ip) || String(hostname || "");
+      if (!key) return;
+      const cur = byMac.get(key) || { vlan: networkVlanOf(ip, map), ip: ip || "-", hostname: String(hostname || ""), reserved: false };
+      cur.reserved = cur.reserved || reserved;
+      if (!cur.vlan) cur.vlan = networkVlanOf(ip, map);
+      if (!cur.hostname && hostname) cur.hostname = String(hostname);
+      if (ip && ip !== "-") cur.ip = ip;
+      byMac.set(key, cur);
+    };
+    for (const r of kea.leases) put(r.hwaddr || r.mac, r.address || r.ip, r.hostname, false);
+    for (const r of kea.reservations) put(r.hw_address || r.hwaddr, r.ip_address || r.address, r.hostname, true);
+    const groups = new Map();
+    for (const c of byMac.values()) {
+      const name = c.vlan || this._t("unknown");
+      if (!groups.has(name)) groups.set(name, { total: 0, reserved: 0, top: "" });
+      const g = groups.get(name);
+      g.total++;
+      if (c.reserved) g.reserved++;
+      if (!g.top) g.top = c.hostname || String(c.ip);
+    }
+    return groups;
+  },
+
+  _insightVlans() {
+    const groups = this._insightVlanGroups();
+    if (!groups.size)
+      return `<div class="c"><div class="h"><span>${networkEsc(this._t("insights_vlans"))}</span></div><div class="ins-note">${networkEsc(this._t("no_insight_data"))}</div></div>`;
+    const rows = [...groups.entries()]
+      .sort((a, b) => b[1].total - a[1].total || a[0].localeCompare(b[0]))
+      .slice(0, 12)
+      .map(([name, g]) => {
+        const pct = g.total ? Math.round((g.reserved / g.total) * 100) : 0;
+        const bits = [this._t("clients_n", { n: g.total }), `${g.reserved} ${this._t("reserved").toLowerCase()}`, g.top].filter(Boolean).join(" · ");
+        return `<div class="arow"><span class="grow"><b>${networkEsc(name)}</b><div class="s m">${networkEsc(bits)}</div><div class="ins-bar"><i style="width:${pct}%"></i></div></span><b>${g.total}</b></div>`;
+      })
+      .join("");
+    const reserved = [...groups.values()].reduce((n, g) => n + g.reserved, 0);
+    return `<div class="c"><div class="h"><span>${networkEsc(this._t("insights_vlans"))}</span><span class="s m">${networkEsc(this._t("reserved"))} ${reserved}</span></div><div class="list">${rows}</div></div>`;
+  },
+
+  /** Parent/AP and backhaul type from the trackers, plus the mesh nodes' own gauges. */
+  _insightBackhaul() {
+    const lang = this._lang;
+    const links = networkTrackers(this._hass.states)
+      .map((s) => {
+        const a = s.attributes || {};
+        return { s, parent: String(a.router || a.ap_device || ""), conn: String(a.connection_type || "") };
+      })
+      .filter((x) => x.parent || x.conn);
+    const linkRows = links
+      .slice(0, 20)
+      .map(({ s, parent, conn }) => {
+        const bits = [parent ? `${this._t("router")}: ${parent}` : "", conn || (s.attributes.is_wired ? this._t("wired") : "")].filter(Boolean).join(" · ");
+        return `<div class="arow"><span class="d ok"></span><span class="grow"><b>${networkEsc(networkName(s, this))}</b><div class="s m">${networkEsc(bits || networkHostIp(s, this))}</div></span>${conn ? this._chip(conn) : ""}</div>`;
+      })
+      .join("");
+    const nodes = this._inv.routers
+      .map((r) => {
+        const e = r.entities || {};
+        const cpu = networkValue(this._st(e.cpu));
+        const ram = networkValue(this._st(e.ram));
+        const up = networkUptime(this._st(e.uptime), this._now());
+        const bits = [cpu !== null ? `${this._t("cpu")} ${networkNum(lang, cpu, 0)} %` : "", ram !== null ? `${this._t("ram")} ${networkNum(lang, ram, 0)} %` : "", up !== null ? networkDuration(lang, up) : ""].filter(Boolean).join(" · ");
+        return `<div class="arow"><span class="d ok"></span><span class="grow"><b>${networkEsc(r.name)}</b><div class="s m">${networkEsc(bits || r.model || "")}</div></span></div>`;
+      })
+      .join("");
+    const body = nodes || linkRows
+      ? `${nodes ? `<div class="s m sect">${networkEsc(this._t("devices"))}</div><div class="list">${nodes}</div>` : ""}${linkRows ? `<div class="s m sect">${networkEsc(this._t("insights_backhaul"))}</div><div class="list">${linkRows}</div>` : ""}`
+      : `<div class="ins-note">${networkEsc(this._t("no_insight_data"))}</div>`;
+    return `<div class="c"><div class="h"><span>${networkEsc(this._t("insights_backhaul"))}</span></div>${body}</div>`;
+  },
+
+  /** Port and node health: real port states and CPU / memory / uptime, no synthetic errors. */
+  _insightHealth() {
+    const inv = this._inv;
+    const lang = this._lang;
+    const rows = [];
+    for (const sw of inv.switches) {
+      const ports = this._switchPorts(sw);
+      const up = ports.filter((p) => p.state === "up").length;
+      const down = ports.filter((p) => p.state === "down" && p.watched);
+      const sub = [`${this._t("ports_up")}: ${up} / ${ports.length}`, down.length ? this._watchedLabel(ports, down.length) : ""].filter(Boolean).join(" · ");
+      rows.push(`<div class="arow ${down.length ? "warn" : ""}"><span class="d ${down.length ? "warn" : "ok"}"></span><span class="grow"><b>${networkEsc(sw.name)}</b><div class="s m">${networkEsc(sub)}</div></span></div>`);
+    }
+    for (const r of inv.routers) {
+      const e = r.entities || {};
+      const cpu = networkValue(this._st(e.cpu));
+      const ram = networkValue(this._st(e.ram));
+      const up = networkUptime(this._st(e.uptime), this._now());
+      const bits = [cpu !== null ? `${this._t("cpu")} ${networkNum(lang, cpu, 0)} %` : "", ram !== null ? `${this._t("ram")} ${networkNum(lang, ram, 0)} %` : "", up !== null ? networkDuration(lang, up) : ""].filter(Boolean);
+      rows.push(`<div class="arow"><span class="d ok"></span><span class="grow"><b>${networkEsc(r.name)}</b><div class="s m">${networkEsc(bits.length ? bits.join(" · ") : this._t("no_insight_data"))}</div></span></div>`);
+    }
+    return rows.length ? `<div class="c"><div class="h"><span>${networkEsc(this._t("insights_health"))}</span></div><div class="list">${rows.join("")}</div></div>` : "";
+  },
+
+  /** The Insights tab, built only from states and the inventory. */
+  _tab_insights() {
+    this._fetch24();
+    const parts = [this._insightTopology(), this._insightWan(), this._insightSsids(), this._insightVlans(), this._insightBackhaul(), this._insightHealth()].filter(Boolean);
+    return parts.length ? `<div class="grid2">${parts.join("")}</div>` : `<div class="c empty">${networkEsc(this._t("no_insight_data"))}</div>`;
   },
 });

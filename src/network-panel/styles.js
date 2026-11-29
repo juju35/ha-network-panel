@@ -96,9 +96,9 @@ tr:last-child td { border-bottom:0; }
 .pnode b { font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:6px; }
 .pnode .pl { font-size:12px; color:var(--nw-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .pnode .chip { align-self:flex-start; margin-top:6px; }
-.ppic { height:58px; border-radius:12px; background:#eef3fb; display:flex; align-items:center; justify-content:center; overflow:hidden; padding:4px 8px; }
+.ppic { width:96px; flex:0 0 96px; height:58px; border-radius:12px; background:#eef3fb; display:flex; align-items:center; justify-content:center; overflow:hidden; padding:4px 8px; }
 :host(.night) .ppic { background:#252a44; }
-.ppic img { max-width:100%; max-height:100%; display:block; }
+.ppic img { width:100%; height:100%; object-fit:contain; display:block; }
 .ppic .chassis { width:100%; height:auto; max-height:50px; }
 .globe { width:100%; height:100%; display:grid; place-items:center; color:var(--nw-ok); background:color-mix(in srgb, var(--nw-ok) 12%, transparent); border-radius:10px; }
 .globe.down { color:var(--nw-bad); background:color-mix(in srgb, var(--nw-bad) 12%, transparent); }
@@ -151,4 +151,15 @@ label.set { display:flex; align-items:center; gap:10px; font-size:13.5px; paddin
 .ask { position:fixed; inset:0; background:rgba(0,0,0,.35); display:grid; place-items:center; z-index:5; }
 .ask .c { width:min(380px, calc(100vw - 32px)); }
 .ask .chips { justify-content:flex-end; margin-top:14px; }
+/* Insights: compact chains and bars reusing the card charter */
+.ins-nodes { display:flex; align-items:stretch; gap:0; overflow-x:auto; scrollbar-width:thin; }
+.ins-node { flex:1 1 0; min-width:150px; border:0; border-radius:16px; background:var(--nw-soft); padding:10px; text-align:left; cursor:pointer; display:flex; flex-direction:column; gap:4px; font:inherit; color:inherit; }
+.ins-node:hover { background:color-mix(in srgb, var(--nw-accent) 8%, var(--nw-soft)); }
+.ins-node b { font-size:13.5px; }
+.ins-node .s { font-size:12px; color:var(--nw-muted); }
+.ins-node .chip { align-self:flex-start; }
+.ins-bar { height:8px; border-radius:99px; background:var(--nw-line); overflow:hidden; margin:5px 0 1px; }
+.ins-bar i { display:block; height:100%; background:var(--nw-accent); border-radius:99px; }
+.ins-badge { font-size:10px; font-weight:700; padding:2px 7px; border-radius:999px; background:color-mix(in srgb, var(--nw-ok) 16%, transparent); color:var(--nw-ok); white-space:nowrap; }
+.ins-note { font-size:12px; color:var(--nw-muted); line-height:1.5; }
 `;

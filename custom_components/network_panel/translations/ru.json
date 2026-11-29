@@ -6,11 +6,21 @@
         "description": "Добавляет панель «Сеть» на боковую панель: интернет-роутер, маршрутизаторы, коммутаторы, Wi-Fi, подключённые устройства, DNS-фильтр, тесты скорости и обратный прокси из интеграций ниже (найдено: {count}). Оставьте все источники отмеченными, чтобы читать их все.",
         "data": {
           "sources": "Источники",
-          "switches": "Другие коммутаторы"
+          "switches": "Другие коммутаторы",
+          "aliases": "Name aliases",
+          "kea_leases_sensor": "Kea leases sensor",
+          "kea_reservations_sensor": "Kea reservations sensor",
+          "vlan_map": "Networks (CIDR to label)",
+          "show_insights": "Insights tab"
         },
         "data_description": {
           "sources": "Интеграции, которые читает панель.",
-          "switches": "Устройства, показываемые как коммутаторы помимо распознанных по модели (коммутатор, порты которого — объекты)."
+          "switches": "Устройства, показываемые как коммутаторы помимо распознанных по модели (коммутатор, порты которого — объекты).",
+          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
+          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
+          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
+          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
+          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
         }
       }
     },
@@ -25,11 +35,21 @@
         "description": "Измените интеграции, которые читает панель, и устройства, показываемые как коммутаторы. Настройки отображения находятся в панели.",
         "data": {
           "sources": "Источники",
-          "switches": "Другие коммутаторы"
+          "switches": "Другие коммутаторы",
+          "aliases": "Name aliases",
+          "kea_leases_sensor": "Kea leases sensor",
+          "kea_reservations_sensor": "Kea reservations sensor",
+          "vlan_map": "Networks (CIDR to label)",
+          "show_insights": "Insights tab"
         },
         "data_description": {
           "sources": "Интеграции, которые читает панель.",
-          "switches": "Устройства, показываемые как коммутаторы помимо распознанных по модели (коммутатор, порты которого — объекты)."
+          "switches": "Устройства, показываемые как коммутаторы помимо распознанных по модели (коммутатор, порты которого — объекты).",
+          "aliases": "Optional JSON object mapping an IP address, host name or entity id to the label shown in the panel. Empty by default.",
+          "kea_leases_sensor": "Optional sensor whose rows attribute lists DHCP leases (hostname, MAC, IP, vendor). Empty by default.",
+          "kea_reservations_sensor": "Optional sensor whose rows attribute lists static reservations. Empty by default.",
+          "vlan_map": "Optional JSON object mapping IPv4 CIDR prefixes to network labels. Empty by default.",
+          "show_insights": "Show the opt-in Insights tab (topology, WAN, SSID, mesh and capacity views)."
         }
       }
     }

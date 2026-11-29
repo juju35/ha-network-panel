@@ -9,7 +9,19 @@ from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResu
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector
 
-from .const import CONF_SOURCES, CONF_SWITCHES, DEFAULTS, DOMAIN, SOURCE_NAMES, SOURCE_PLATFORMS
+from .const import (
+    CONF_ALIASES,
+    CONF_KEA_LEASES_SENSOR,
+    CONF_KEA_RESERVATIONS_SENSOR,
+    CONF_SHOW_INSIGHTS,
+    CONF_SOURCES,
+    CONF_SWITCHES,
+    CONF_VLAN_MAP,
+    DEFAULTS,
+    DOMAIN,
+    SOURCE_NAMES,
+    SOURCE_PLATFORMS,
+)
 
 
 def available_sources(hass: HomeAssistant) -> list[str]:
@@ -32,6 +44,12 @@ def _schema(hass: HomeAssistant, current: dict[str, Any]) -> vol.Schema:
     fields[vol.Optional(CONF_SWITCHES, default=list(current.get(CONF_SWITCHES, [])))] = selector.DeviceSelector(
         selector.DeviceSelectorConfig(multiple=True)
     )
+    # Opt-in additions: off / empty by default, so an existing installation reads exactly as before.
+    fields[vol.Optional(CONF_SHOW_INSIGHTS, default=bool(current.get(CONF_SHOW_INSIGHTS, False)))] = bool
+    fields[vol.Optional(CONF_ALIASES, default=dict(current.get(CONF_ALIASES) or {}))] = selector.ObjectSelector()
+    fields[vol.Optional(CONF_KEA_LEASES_SENSOR, default=current.get(CONF_KEA_LEASES_SENSOR, ""))] = str
+    fields[vol.Optional(CONF_KEA_RESERVATIONS_SENSOR, default=current.get(CONF_KEA_RESERVATIONS_SENSOR, ""))] = str
+    fields[vol.Optional(CONF_VLAN_MAP, default=dict(current.get(CONF_VLAN_MAP) or {}))] = selector.ObjectSelector()
     return vol.Schema(fields)
 
 
@@ -39,6 +57,11 @@ def _clean(user_input: dict[str, Any]) -> dict[str, Any]:
     return {
         CONF_SOURCES: list(user_input.get(CONF_SOURCES, [])),
         CONF_SWITCHES: list(user_input.get(CONF_SWITCHES, [])),
+        CONF_SHOW_INSIGHTS: bool(user_input.get(CONF_SHOW_INSIGHTS, False)),
+        CONF_ALIASES: dict(user_input.get(CONF_ALIASES) or {}),
+        CONF_KEA_LEASES_SENSOR: str(user_input.get(CONF_KEA_LEASES_SENSOR) or ""),
+        CONF_KEA_RESERVATIONS_SENSOR: str(user_input.get(CONF_KEA_RESERVATIONS_SENSOR) or ""),
+        CONF_VLAN_MAP: dict(user_input.get(CONF_VLAN_MAP) or {}),
     }
 
 
