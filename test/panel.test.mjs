@@ -72,6 +72,7 @@ test("the box model comes from its integration, else a generic drawing", () => {
   assert.equal(lib.networkBoxModel(null), null);
   assert.ok(lib.networkBoxModel(inventory.box).name);
   assert.equal(lib.networkBoxModel({ platform: "unknown_box", name: "Box" }).id, "generic_router");
+  assert.equal(lib.networkBoxModel({ platform: "opnsense", kind: "box", name: "OPNsense" }).id, "firewall");
 });
 
 test("router trackers only, connected first then by name", () => {

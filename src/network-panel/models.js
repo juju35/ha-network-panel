@@ -70,6 +70,8 @@ export const NETWORK_BOXES = {
 export const networkBoxModel = (box) => {
   if (!box) return null;
   const brand = NETWORK_BOXES[box.platform];
+  // A firewall chosen as the box in the options keeps its firewall drawing
+  if (!brand && NETWORK_FIREWALLS.has(box.platform)) return { id: "firewall", name: box.model || box.name };
   if (!brand) return { id: "generic_router", name: box.model || box.name, pic: "generic_router" };
   const text = `${box.model || ""} ${box.name || ""}`;
   const m = brand.models.find((x) => x.re.test(text));
@@ -81,6 +83,7 @@ export const networkBoxModel = (box) => {
 export const networkBoxPicture = (box) => {
   const m = networkBoxModel(box);
   if (!m) return "";
+  if (m.id === "firewall") return networkRouterPicture(box);
   return modelPic(m, NETWORK_BOXES[box.platform]?.color);
 };
 

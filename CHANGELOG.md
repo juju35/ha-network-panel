@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.1 - 2026-11-30
+
+### Fixes
+- With an internet box device chosen in the options, the box found automatically (an ISP box in front of a firewall, say) stays in view as an upstream router instead of disappearing; a chosen device that no source brings leaves the box found in place.
+- A firewall (OPNsense, pfSense, Firewalla) chosen as the internet box keeps its firewall drawing.
+- The internet box device picker lists only the devices of the supported box and router integrations.
+
 ## 1.4.0 - 2026-11-30
 
 ### Features

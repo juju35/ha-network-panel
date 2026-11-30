@@ -1,7 +1,7 @@
 """Constants for the Network Panel integration."""
 
 DOMAIN = "network_panel"
-VERSION = "1.4.0"
+VERSION = "1.4.1"
 
 # Files served by the integration, and the sidebar panel (its own path, not /network_panel, so the frontend's panel
 # route never shadows the files)
@@ -103,7 +103,6 @@ CONF_LEASES_SENSOR = "leases_sensor"
 CONF_RESERVATIONS_SENSOR = "reservations_sensor"
 CONF_VLAN_MAP = "vlan_map"
 ENRICHMENT_DEFAULTS = {
-    CONF_BOX_DEVICE: "",
     CONF_ALIASES: {},
     CONF_LEASES_SENSOR: "",
     CONF_RESERVATIONS_SENSOR: "",
