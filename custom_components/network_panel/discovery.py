@@ -443,15 +443,17 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
                 own = device_entities(device.id, entry.entry_id)
                 if not own and not SWITCH_RE.search(device.model or ""):
                     continue
+                forced_box = box_device is not None and device.id == box_device
                 # UniFi also makes a device per client it tracks, and lists its UPS and PDUs: only the network gear
-                if platform == "unifi" and own and _unifi_role(own) != "device" and device.id not in switches:
+                # (a device chosen in the options stays, whatever it looks like)
+                picked = forced_box or device.id in switches
+                if platform == "unifi" and own and not picked and _unifi_role(own) != "device":
                     continue
                 item = _device(platform, device, own, switches)
-                if item.kind == "power":
-                    continue
-                forced_box = box_device is not None and device.id == box_device
                 if forced_box:
                     item.kind = "box"
+                elif item.kind == "power":
+                    continue
                 # A box integration also tracks the hosts of the network (a NAS, a phone…): only the box itself
                 # openwrt_ubus also makes a device per client it sees (rx/tx counters) and per virtual SSID of each
                 # node (its clients): keep the nodes themselves, routers or access points, told by their system

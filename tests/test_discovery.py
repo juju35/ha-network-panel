@@ -443,3 +443,14 @@ async def test_unifi_clients_power_devices_and_wlans(hass: HomeAssistant):
     assert {(r["name"], r["kind"]) for r in inv.routers} == {("Gateway", "router"), ("Office AP", "ap")}
     assert [s["name"] for s in inv.switches] == ["Flex"]
     assert inv.wifi == [home]
+
+
+async def test_a_box_chosen_in_the_options_stays_whatever_its_name(hass: HomeAssistant):
+    box_entry = _entry(hass, "freebox", "Freebox")
+    box = _device(hass, box_entry, "box", "Box UPS", "Freebox v9")
+    _entity(hass, box_entry, box, "sensor", "box_uptime", key="uptime")
+    MockConfigEntry(
+        domain=DOMAIN, options={**DEFAULTS, CONF_SOURCES: ["freebox"], CONF_BOX_DEVICE: box.id}
+    ).add_to_hass(hass)
+    inv = async_inventory(hass)
+    assert inv.box is not None and inv.box["name"] == "Box UPS"
