@@ -16,7 +16,7 @@
         "data_description": {
           "sources": "Intégrations lues par le panneau.",
           "switches": "Appareils affichés comme switchs en plus de ceux reconnus par leur modèle (un switch dont les ports sont des entités).",
-          "box_device": "Facultatif. L'appareil à afficher comme box Internet, par exemple votre routeur ou pare-feu. Laissez vide pour la détection automatique.",
+          "box_device": "Facultatif. L’appareil à afficher comme box Internet, ex. un routeur ou un pare-feu. Laissez vide pour la détection automatique.",
           "aliases": "Facultatif. Associe un ID d’entité, une adresse IP ou un nom d’hôte au nom affiché dans le panneau, ex. `device_tracker.abc: TV du salon`.",
           "leases_sensor": "Facultatif. Un capteur qui liste les baux DHCP dans un attribut `rows` (MAC, adresse IP, nom d’hôte, fabricant), ex. Kea : adresses IP, fabricants et noms d’hôte dans l’onglet Appareils.",
           "reservations_sensor": "Facultatif. Un capteur qui liste les réservations statiques dans un attribut `rows` : un badge Fixe dans l’onglet Appareils.",
@@ -49,7 +49,7 @@
         "data_description": {
           "sources": "Intégrations lues par le panneau.",
           "switches": "Appareils affichés comme switchs en plus de ceux reconnus par leur modèle (un switch dont les ports sont des entités).",
-          "box_device": "Facultatif. L'appareil à afficher comme box Internet, par exemple votre routeur ou pare-feu. Laissez vide pour la détection automatique.",
+          "box_device": "Facultatif. L’appareil à afficher comme box Internet, ex. un routeur ou un pare-feu. Laissez vide pour la détection automatique.",
           "aliases": "Facultatif. Associe un ID d’entité, une adresse IP ou un nom d’hôte au nom affiché dans le panneau, ex. `device_tracker.abc: TV du salon`.",
           "leases_sensor": "Facultatif. Un capteur qui liste les baux DHCP dans un attribut `rows` (MAC, adresse IP, nom d’hôte, fabricant), ex. Kea : adresses IP, fabricants et noms d’hôte dans l’onglet Appareils.",
           "reservations_sensor": "Facultatif. Un capteur qui liste les réservations statiques dans un attribut `rows` : un badge Fixe dans l’onglet Appareils.",

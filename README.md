@@ -120,6 +120,7 @@ The **Network** entry of the sidebar, at `/network` (each tab has its own addres
 |---|---|
 | Sources | The integrations the panel reads (all of the supported ones set up, when none is chosen) |
 | Switches | Devices shown as switches whatever their model, including from integrations not listed above |
+| Internet box device | Optional: the device shown as the internet box instead of the one found automatically, e.g. an OPNsense or pfSense firewall; it must come from one of the sources |
 | Name aliases | Optional: a name for an entity ID, IP address or host name (e.g. `device_tracker.abc: Living room TV`); it replaces the tracker's name everywhere in the panel |
 | DHCP leases sensor | Optional: a sensor whose `rows` (or `leases`) attribute lists the DHCP leases — the IP address, host name and vendor of each MAC address, as a Kea REST sensor can give them; the Devices tab then shows the lease's IP and a Vendor column |
 | DHCP reservations sensor | Optional: a sensor whose `rows` (or `reservations`) attribute lists the static reservations; their devices get a **Static** badge |

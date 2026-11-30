@@ -351,9 +351,7 @@ async def test_opt_in_box_device(hass: HomeAssistant):
     assert inv.box is None
     assert [r["name"] for r in inv.routers] == ["OPNsense"]
 
-    hass.config_entries.async_update_entry(
-        panel, options={CONF_SOURCES: ["opnsense"], CONF_BOX_DEVICE: box.id}
-    )
+    hass.config_entries.async_update_entry(panel, options={CONF_SOURCES: ["opnsense"], CONF_BOX_DEVICE: box.id})
     inv = async_inventory(hass)
     assert inv.box["name"] == "OPNsense"
     assert inv.box["entities"]["uptime"] == uptime
