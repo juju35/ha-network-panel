@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.2 - 2026-11-30
+
+### Fixes
+- UniFi (#12): the clients UniFi tracks are no longer listed as routers in the Wi-Fi & switches tab, its UPS and PDUs (UPS Tower, SmartPower) are no longer taken for switches, and its Wi-Fi networks (WLAN control switches) now appear in the Wi-Fi & switches tab.
+- UniFi's raw model codes are recognized: access points such as U7PRO, U6LR or U7PIW, switches such as USF5P (Flex), USL16LP or USMINI.
+
 ## 1.4.1 - 2026-11-30
 
 ### Fixes

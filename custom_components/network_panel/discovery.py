@@ -38,9 +38,23 @@ from .const import (
 # A device is a switch when its model or name says so (UniFi USW / US-8, Omada TL-SG / SG, Netgear GS / XS, MikroTik
 # CRS / CSS, or the word itself), an access point when it is one (UniFi U6 / U7 / UAP, Omada EAP, mesh nodes).
 SWITCH_RE = re.compile(
-    r"switch|\busw|\bus-?\d|tl-?sg|\bsg\d{3}|\bgs\d{3}|\bxs\d{3}|\bes\d{3}|\bcrs\d|\bcss\d", re.IGNORECASE
+    r"switch|\busw|\bus-?\d|\bus(?:l|f|c|pm)\d|\busmini|\busxg|\busagg|tl-?sg|\bsg\d{3}|\bgs\d{3}|\bxs\d{3}|\bes\d{3}"
+    r"|\bcrs\d|\bcss\d",
+    re.IGNORECASE,
 )
-AP_RE = re.compile(r"\bu[67]\b|\bu[67][-\s]|\buap|\beap\d|access ?point|\bap\b|mesh|\bdeco\b", re.IGNORECASE)
+# UniFi gives its raw model codes too: U6LR, U7PRO, U7PIW for access points, USF5P (Flex), USL16LP for switches.
+AP_RE = re.compile(
+    r"\bu[67]\b|\bu[67][-\s]|\bu[67][a-z]+\d*\b|\buap|\beap\d|access ?point|\bap\b|mesh|\bdeco\b", re.IGNORECASE
+)
+# Power devices some network integrations list beside the network gear: a UPS, a PDU (UniFi UPS Tower, SmartPower
+# USP-*). Not switches, not routers: left out.
+POWER_RE = re.compile(r"\bups\b|\bups[-\s]|\busp(?!m)|\bpdu\b|smartpower", re.IGNORECASE)
+# UniFi's unique ids say what an entity belongs to: a network device (its state, restart, ports, outlets), a client of
+# the network (block, bandwidth, uptime, link speed) or a Wi-Fi network (WLAN control, its clients).
+UNIFI_CLIENT_UID = re.compile(r"^(block|rx|tx|uptime|wired_speed)-")
+UNIFI_OUTLET_UID = re.compile(r"^(outlet|outlet_power|ac_power_budget|ac_power_conumption)-")
+UNIFI_PORT_UID = re.compile(r"^(port|poe|poe_power|port_rx|port_tx|power_cycle)-")
+UNIFI_WLAN_MODEL = "UniFi WLAN"
 
 # Entity slots, by domain: a regular expression tried on the translation key, then on the entity id (object id).
 SLOTS: dict[str, tuple[str, str | None, re.Pattern[str]]] = {
@@ -208,9 +222,24 @@ def _ports(entities: list[er.RegistryEntry]) -> list[dict[str, Any]]:
     return [{k: v for k, v in p.items() if k != "rank"} for _, p in sorted(ports.items())]
 
 
+def _unifi_role(entities: list[er.RegistryEntry]) -> str:
+    """What a UniFi device is, from its entities' unique ids: a client of the network (a phone, a NAS: only trackers
+    and client sensors), a power device (outlets, no network port) or a network device."""
+    uids = [e.unique_id or "" for e in entities if e.domain != "device_tracker"]
+    if all(UNIFI_CLIENT_UID.match(u) for u in uids):
+        return "client"
+    if any(UNIFI_OUTLET_UID.match(u) for u in uids) and not any(UNIFI_PORT_UID.match(u) for u in uids):
+        return "power"
+    return "device"
+
+
 def _kind(platform: str, device: dr.DeviceEntry, switches: set[str]) -> str:
     text = " ".join(filter(None, (device.model, device.name, device.name_by_user)))
-    if device.id in switches or SWITCH_RE.search(text):
+    if device.id in switches:
+        return "switch"
+    if POWER_RE.search(text):
+        return "power"
+    if SWITCH_RE.search(text):
         return "switch"
     if platform in BOX_PLATFORMS:
         return "box"
@@ -398,15 +427,33 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
                 else None
             )
             for device in entry_devices:
-                if device.id in seen or device.entry_type is dr.DeviceEntryType.SERVICE:
+                if device.id in seen:
+                    continue
+                if device.entry_type is dr.DeviceEntryType.SERVICE:
+                    # UniFi's Wi-Fi networks are service devices: their WLAN switch is a Wi-Fi network of the panel
+                    if platform == "unifi" and device.model == UNIFI_WLAN_MODEL:
+                        for e in device_entities(device.id, entry.entry_id):
+                            if (
+                                e.domain == "switch"
+                                and (e.unique_id or "").startswith("wlan-")
+                                and e.entity_id not in inv.wifi
+                            ):
+                                inv.wifi.append(e.entity_id)
                     continue
                 own = device_entities(device.id, entry.entry_id)
                 if not own and not SWITCH_RE.search(device.model or ""):
                     continue
-                item = _device(platform, device, own, switches)
                 forced_box = box_device is not None and device.id == box_device
+                # UniFi also makes a device per client it tracks, and lists its UPS and PDUs: only the network gear
+                # (a device chosen in the options stays, whatever it looks like)
+                picked = forced_box or device.id in switches
+                if platform == "unifi" and own and not picked and _unifi_role(own) != "device":
+                    continue
+                item = _device(platform, device, own, switches)
                 if forced_box:
                     item.kind = "box"
+                elif item.kind == "power":
+                    continue
                 # A box integration also tracks the hosts of the network (a NAS, a phone…): only the box itself
                 # openwrt_ubus also makes a device per client it sees (rx/tx counters) and per virtual SSID of each
                 # node (its clients): keep the nodes themselves, routers or access points, told by their system

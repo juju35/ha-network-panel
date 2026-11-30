@@ -6,7 +6,7 @@ from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.network_panel.const import CONF_BOX_DEVICE, CONF_SOURCES, CONF_SWITCHES, DEFAULTS, DOMAIN
-from custom_components.network_panel.discovery import AP_RE, SWITCH_RE, async_inventory
+from custom_components.network_panel.discovery import AP_RE, POWER_RE, SWITCH_RE, async_inventory
 
 
 def _entry(hass, domain, title=None):
@@ -47,8 +47,15 @@ def _entity(hass, entry, device, domain, object_id, *, key=None, device_class=No
 def test_device_kinds_by_model():
     for model in ("USW Lite 8 PoE", "US-8-60W", "TL-SG2008P", "GS308E", "CRS326-24G", "Switch Flex Mini"):
         assert SWITCH_RE.search(model), model
-    for model in ("U6 Lite", "U7 Pro", "UAP-AC-Lite", "EAP650", "Deco X50", "Mesh node"):
+    for model in ("USF5P", "USL16LP", "USMINI", "USPM16P", "US24P250"):
+        assert SWITCH_RE.search(model), model
+    for model in ("U6 Lite", "U7 Pro", "UAP-AC-Lite", "EAP650", "Deco X50", "Mesh node", "U7PRO", "U6LR", "U7PIW"):
         assert AP_RE.search(model), model
+    for model in ("UPS Tower", "USPPDUP", "USPRPS", "UniFi SmartPower"):
+        assert POWER_RE.search(model), model
+    for model in ("UDR7", "UDM Pro", "USPM16P"):
+        assert not POWER_RE.search(model), model
+        assert not AP_RE.search(model), model
     for model in ("Freebox v9", "UDM Pro", "OPNsense"):
         assert not SWITCH_RE.search(model), model
 
@@ -391,3 +398,59 @@ async def test_opt_in_box_device_not_found_falls_back(hass: HomeAssistant):
     inv = async_inventory(hass)
     assert inv.box["name"] == "Freebox Server"
     assert inv.routers == []
+
+
+def _uid_entity(hass, entry, device, domain, uid, object_id, **kw):
+    return (
+        er.async_get(hass)
+        .async_get_or_create(
+            domain, entry.domain, uid, config_entry=entry, device_id=device.id, suggested_object_id=object_id, **kw
+        )
+        .entity_id
+    )
+
+
+async def test_unifi_clients_power_devices_and_wlans(hass: HomeAssistant):
+    """#12: UniFi clients and its UPS are not network gear; its Wi-Fi networks (service devices) are Wi-Fi networks."""
+    unifi = _entry(hass, "unifi", "Home network")
+    gw = _device(hass, unifi, "gw", "Gateway", "UDR7", "Ubiquiti Networks")
+    _uid_entity(hass, unifi, gw, "sensor", "device_state-aa", "gateway_state")
+    _uid_entity(hass, unifi, gw, "sensor", "port_rx-aa_1", "gateway_port_1_rx")
+    sw = _device(hass, unifi, "sw", "Flex", "USF5P", "Ubiquiti Networks")
+    _uid_entity(hass, unifi, sw, "sensor", "device_state-bb", "flex_state")
+    _uid_entity(hass, unifi, sw, "switch", "poe-bb_2", "flex_port_2_poe")
+    ap = _device(hass, unifi, "ap", "Office AP", "U7PRO", "Ubiquiti Networks")
+    _uid_entity(hass, unifi, ap, "sensor", "device_state-cc", "office_ap_state")
+    ups = _device(hass, unifi, "ups", "Rack UPS", "UPS Tower", "Ubiquiti Networks")
+    _uid_entity(hass, unifi, ups, "sensor", "device_state-dd", "rack_ups_state")
+    _uid_entity(hass, unifi, ups, "switch", "outlet-dd_1", "rack_ups_outlet_1")
+    pdu = _device(hass, unifi, "pdu", "Rack", "UXX", "Ubiquiti Networks")
+    _uid_entity(hass, unifi, pdu, "sensor", "ac_power_budget-ee", "rack_budget")
+    phone = _device(hass, unifi, "phone", "Phone")
+    _uid_entity(hass, unifi, phone, "device_tracker", "default-ff", "phone")
+    _uid_entity(hass, unifi, phone, "sensor", "rx-ff", "phone_rx")
+    wlan = dr.async_get(hass).async_get_or_create(
+        config_entry_id=unifi.entry_id,
+        identifiers={("unifi", "wlan1")},
+        name="Home",
+        model="UniFi WLAN",
+        entry_type=dr.DeviceEntryType.SERVICE,
+    )
+    home = _uid_entity(hass, unifi, wlan, "switch", "wlan-wlan1", "home")
+    _uid_entity(hass, unifi, wlan, "sensor", "wlan_clients-wlan1", "home_clients")
+    MockConfigEntry(domain=DOMAIN, options={**DEFAULTS, CONF_SOURCES: ["unifi"]}).add_to_hass(hass)
+    inv = async_inventory(hass)
+    assert {(r["name"], r["kind"]) for r in inv.routers} == {("Gateway", "router"), ("Office AP", "ap")}
+    assert [s["name"] for s in inv.switches] == ["Flex"]
+    assert inv.wifi == [home]
+
+
+async def test_a_box_chosen_in_the_options_stays_whatever_its_name(hass: HomeAssistant):
+    box_entry = _entry(hass, "freebox", "Freebox")
+    box = _device(hass, box_entry, "box", "Box UPS", "Freebox v9")
+    _entity(hass, box_entry, box, "sensor", "box_uptime", key="uptime")
+    MockConfigEntry(
+        domain=DOMAIN, options={**DEFAULTS, CONF_SOURCES: ["freebox"], CONF_BOX_DEVICE: box.id}
+    ).add_to_hass(hass)
+    inv = async_inventory(hass)
+    assert inv.box is not None and inv.box["name"] == "Box UPS"
