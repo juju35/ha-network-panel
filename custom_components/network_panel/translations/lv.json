@@ -7,6 +7,7 @@
         "data": {
           "sources": "Avoti",
           "switches": "Citi komutatori",
+          "box_device": "Internetkārbas ierīce",
           "aliases": "Nosaukumu aizstājvārdi",
           "leases_sensor": "DHCP nomu sensors",
           "reservations_sensor": "DHCP rezervāciju sensors",
@@ -15,6 +16,7 @@
         "data_description": {
           "sources": "Integrācijas, ko panelis lasa.",
           "switches": "Ierīces, kas parādītas kā komutatori papildus tām, kas atpazītas pēc modeļa (komutators, kura porti ir entītijas).",
+          "box_device": "Neobligāti. Ierīce, kas tiek parādīta kā internetkārba, piemēram, maršrutētājs vai ugunsgrēks. Atstājiet tukšu automātiskai noteikšanai.",
           "aliases": "Neobligāti. Piesaista entītijas ID, IP adresei vai resursdatora nosaukumam panelī rādīto nosaukumu, piem., `device_tracker.abc: Viesistabas TV`.",
           "leases_sensor": "Neobligāti. Sensors, kas atribūtā `rows` uzskaita DHCP nomas (MAC, IP adrese, resursdatora nosaukums, ražotājs), piem., no Kea: IP adreses, ražotāji un resursdatoru nosaukumi cilnē Ierīces.",
           "reservations_sensor": "Neobligāti. Sensors, kas atribūtā `rows` uzskaita statiskās rezervācijas: emblēma Statiska cilnē Ierīces.",
@@ -38,6 +40,7 @@
         "data": {
           "sources": "Avoti",
           "switches": "Citi komutatori",
+          "box_device": "Internetkārbas ierīce",
           "aliases": "Nosaukumu aizstājvārdi",
           "leases_sensor": "DHCP nomu sensors",
           "reservations_sensor": "DHCP rezervāciju sensors",
@@ -46,6 +49,7 @@
         "data_description": {
           "sources": "Integrācijas, ko panelis lasa.",
           "switches": "Ierīces, kas parādītas kā komutatori papildus tām, kas atpazītas pēc modeļa (komutators, kura porti ir entītijas).",
+          "box_device": "Neobligāti. Ierīce, kas tiek parādīta kā internetkārba, piemēram, maršrutētājs vai ugunsgrēks. Atstājiet tukšu automātiskai noteikšanai.",
           "aliases": "Neobligāti. Piesaista entītijas ID, IP adresei vai resursdatora nosaukumam panelī rādīto nosaukumu, piem., `device_tracker.abc: Viesistabas TV`.",
           "leases_sensor": "Neobligāti. Sensors, kas atribūtā `rows` uzskaita DHCP nomas (MAC, IP adrese, resursdatora nosaukums, ražotājs), piem., no Kea: IP adreses, ražotāji un resursdatoru nosaukumi cilnē Ierīces.",
           "reservations_sensor": "Neobligāti. Sensors, kas atribūtā `rows` uzskaita statiskās rezervācijas: emblēma Statiska cilnē Ierīces.",

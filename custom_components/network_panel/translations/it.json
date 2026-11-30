@@ -7,6 +7,7 @@
         "data": {
           "sources": "Fonti",
           "switches": "Altri switch",
+          "box_device": "Dispositivo box Internet",
           "aliases": "Alias dei nomi",
           "leases_sensor": "Sensore dei lease DHCP",
           "reservations_sensor": "Sensore delle prenotazioni DHCP",
@@ -15,6 +16,7 @@
         "data_description": {
           "sources": "Integrazioni lette dal pannello.",
           "switches": "Dispositivi mostrati come switch oltre a quelli riconosciuti dal modello (uno switch le cui porte sono entità).",
+          "box_device": "Facoltativo. Il dispositivo da mostrare come box Internet, ad esempio router o firewall. Lasciare vuoto per il rilevamento automatico.",
           "aliases": "Facoltativo. Associa un ID entità, un indirizzo IP o un nome host al nome mostrato nel pannello, ad es. `device_tracker.abc: TV del soggiorno`.",
           "leases_sensor": "Facoltativo. Un sensore che elenca i lease DHCP in un attributo `rows` (MAC, indirizzo IP, nome host, produttore), ad es. da Kea: indirizzi IP, produttori e nomi host nella scheda Dispositivi.",
           "reservations_sensor": "Facoltativo. Un sensore che elenca le prenotazioni statiche in un attributo `rows`: un badge Statico nella scheda Dispositivi.",
@@ -38,6 +40,7 @@
         "data": {
           "sources": "Fonti",
           "switches": "Altri switch",
+          "box_device": "Dispositivo box Internet",
           "aliases": "Alias dei nomi",
           "leases_sensor": "Sensore dei lease DHCP",
           "reservations_sensor": "Sensore delle prenotazioni DHCP",
@@ -46,6 +49,7 @@
         "data_description": {
           "sources": "Integrazioni lette dal pannello.",
           "switches": "Dispositivi mostrati come switch oltre a quelli riconosciuti dal modello (uno switch le cui porte sono entità).",
+          "box_device": "Facoltativo. Il dispositivo da mostrare come box Internet, ad esempio router o firewall. Lasciare vuoto per il rilevamento automatico.",
           "aliases": "Facoltativo. Associa un ID entità, un indirizzo IP o un nome host al nome mostrato nel pannello, ad es. `device_tracker.abc: TV del soggiorno`.",
           "leases_sensor": "Facoltativo. Un sensore che elenca i lease DHCP in un attributo `rows` (MAC, indirizzo IP, nome host, produttore), ad es. da Kea: indirizzi IP, produttori e nomi host nella scheda Dispositivi.",
           "reservations_sensor": "Facoltativo. Un sensore che elenca le prenotazioni statiche in un attributo `rows`: un badge Statico nella scheda Dispositivi.",

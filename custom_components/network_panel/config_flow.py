@@ -12,6 +12,7 @@ from homeassistant.helpers import selector
 
 from .const import (
     CONF_ALIASES,
+    CONF_BOX_DEVICE,
     CONF_LEASES_SENSOR,
     CONF_RESERVATIONS_SENSOR,
     CONF_SOURCES,
@@ -49,6 +50,9 @@ def _schema(hass: HomeAssistant, current: dict[str, Any]) -> vol.Schema:
         )
     fields[vol.Optional(CONF_SWITCHES, default=list(current.get(CONF_SWITCHES, [])))] = selector.DeviceSelector(
         selector.DeviceSelectorConfig(multiple=True)
+    )
+    fields[vol.Optional(CONF_BOX_DEVICE, description=_suggested(current.get(CONF_BOX_DEVICE)))] = (
+        selector.DeviceSelector()
     )
     # Optional identity enrichment: empty by default, so an existing installation reads exactly as before
     sensor = selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor"))
@@ -105,6 +109,7 @@ def _clean(user_input: dict[str, Any] | None) -> tuple[dict[str, Any] | None, di
     return {
         CONF_SOURCES: list(user_input.get(CONF_SOURCES, [])),
         CONF_SWITCHES: list(user_input.get(CONF_SWITCHES, [])),
+        CONF_BOX_DEVICE: str(user_input.get(CONF_BOX_DEVICE) or ""),
         CONF_ALIASES: aliases or {},
         CONF_LEASES_SENSOR: str(user_input.get(CONF_LEASES_SENSOR) or ""),
         CONF_RESERVATIONS_SENSOR: str(user_input.get(CONF_RESERVATIONS_SENSOR) or ""),

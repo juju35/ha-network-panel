@@ -7,6 +7,7 @@
         "data": {
           "sources": "Källor",
           "switches": "Andra switchar",
+          "box_device": "Internetbox-enhet",
           "aliases": "Namnalias",
           "leases_sensor": "Sensor för DHCP-leasar",
           "reservations_sensor": "Sensor för DHCP-reservationer",
@@ -15,6 +16,7 @@
         "data_description": {
           "sources": "Integrationer som panelen läser.",
           "switches": "Enheter som visas som switchar utöver de som känns igen på modellen (en switch vars portar är entiteter).",
+          "box_device": "Valfritt. Enheten som visas som internetbox, till exempel router eller brandvägg. Lämna tomt för automatisk identifiering.",
           "aliases": "Valfritt. Kopplar ett entitets-ID, en IP-adress eller ett värdnamn till namnet i panelen, t.ex. `device_tracker.abc: Vardagsrums-tv`.",
           "leases_sensor": "Valfritt. En sensor som listar DHCP-leasarna i ett `rows`-attribut (MAC, IP-adress, värdnamn, tillverkare), t.ex. från Kea: IP-adresser, tillverkare och värdnamn på fliken Enheter.",
           "reservations_sensor": "Valfritt. En sensor som listar de statiska reservationerna i ett `rows`-attribut: en Statisk-bricka på fliken Enheter.",
@@ -38,6 +40,7 @@
         "data": {
           "sources": "Källor",
           "switches": "Andra switchar",
+          "box_device": "Internetbox-enhet",
           "aliases": "Namnalias",
           "leases_sensor": "Sensor för DHCP-leasar",
           "reservations_sensor": "Sensor för DHCP-reservationer",
@@ -46,6 +49,7 @@
         "data_description": {
           "sources": "Integrationer som panelen läser.",
           "switches": "Enheter som visas som switchar utöver de som känns igen på modellen (en switch vars portar är entiteter).",
+          "box_device": "Valfritt. Enheten som visas som internetbox, till exempel router eller brandvägg. Lämna tomt för automatisk identifiering.",
           "aliases": "Valfritt. Kopplar ett entitets-ID, en IP-adress eller ett värdnamn till namnet i panelen, t.ex. `device_tracker.abc: Vardagsrums-tv`.",
           "leases_sensor": "Valfritt. En sensor som listar DHCP-leasarna i ett `rows`-attribut (MAC, IP-adress, värdnamn, tillverkare), t.ex. från Kea: IP-adresser, tillverkare och värdnamn på fliken Enheter.",
           "reservations_sensor": "Valfritt. En sensor som listar de statiska reservationerna i ett `rows`-attribut: en Statisk-bricka på fliken Enheter.",

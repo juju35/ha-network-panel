@@ -7,6 +7,7 @@
         "data": {
           "sources": "Quellen",
           "switches": "Weitere Switches",
+          "box_device": "Internet-Box-Gerät",
           "aliases": "Namensaliase",
           "leases_sensor": "Sensor der DHCP-Leases",
           "reservations_sensor": "Sensor der DHCP-Reservierungen",
@@ -15,6 +16,7 @@
         "data_description": {
           "sources": "Integrationen, die das Panel liest.",
           "switches": "Geräte, die zusätzlich zu den am Modell erkannten als Switches angezeigt werden (ein Switch, dessen Ports Entitäten sind).",
+          "box_device": "Optional. Das Gerät, das als Internet-Box angezeigt werden soll, z. B. Router oder Firewall. Leer lassen für automatische Erkennung.",
           "aliases": "Optional. Ordnet eine Entitäts-ID, IP-Adresse oder einen Hostnamen dem im Panel angezeigten Namen zu, z. B. `device_tracker.abc: Wohnzimmer-TV`.",
           "leases_sensor": "Optional. Ein Sensor, der die DHCP-Leases in einem Attribut `rows` auflistet (MAC, IP-Adresse, Hostname, Hersteller), z. B. von Kea: IP-Adressen, Hersteller und Hostnamen im Tab Geräte.",
           "reservations_sensor": "Optional. Ein Sensor, der die statischen Reservierungen in einem Attribut `rows` auflistet: ein Badge Statisch im Tab Geräte.",
@@ -38,6 +40,7 @@
         "data": {
           "sources": "Quellen",
           "switches": "Weitere Switches",
+          "box_device": "Internet-Box-Gerät",
           "aliases": "Namensaliase",
           "leases_sensor": "Sensor der DHCP-Leases",
           "reservations_sensor": "Sensor der DHCP-Reservierungen",
@@ -46,6 +49,7 @@
         "data_description": {
           "sources": "Integrationen, die das Panel liest.",
           "switches": "Geräte, die zusätzlich zu den am Modell erkannten als Switches angezeigt werden (ein Switch, dessen Ports Entitäten sind).",
+          "box_device": "Optional. Das Gerät, das als Internet-Box angezeigt werden soll, z. B. Router oder Firewall. Leer lassen für automatische Erkennung.",
           "aliases": "Optional. Ordnet eine Entitäts-ID, IP-Adresse oder einen Hostnamen dem im Panel angezeigten Namen zu, z. B. `device_tracker.abc: Wohnzimmer-TV`.",
           "leases_sensor": "Optional. Ein Sensor, der die DHCP-Leases in einem Attribut `rows` auflistet (MAC, IP-Adresse, Hostname, Hersteller), z. B. von Kea: IP-Adressen, Hersteller und Hostnamen im Tab Geräte.",
           "reservations_sensor": "Optional. Ein Sensor, der die statischen Reservierungen in einem Attribut `rows` auflistet: ein Badge Statisch im Tab Geräte.",

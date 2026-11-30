@@ -7,6 +7,7 @@
         "data": {
           "sources": "Kilder",
           "switches": "Andre switche",
+          "box_device": "Internetboks-enhed",
           "aliases": "Navnealiasser",
           "leases_sensor": "Sensor med DHCP-leases",
           "reservations_sensor": "Sensor med DHCP-reservationer",
@@ -15,6 +16,7 @@
         "data_description": {
           "sources": "Integrationer, panelet læser.",
           "switches": "Enheder vist som switche ud over dem, der genkendes på modellen (en switch, hvis porte er entiteter).",
+          "box_device": "Valgfrit. Enheden, der vises som internetboks, for eksempel router eller firewall. Lad være tom for automatisk registrering.",
           "aliases": "Valgfrit. Knytter et entitets-ID, en IP-adresse eller et værtsnavn til navnet i panelet, f.eks. `device_tracker.abc: Stue-tv`.",
           "leases_sensor": "Valgfrit. En sensor, der viser DHCP-leases i en `rows`-attribut (MAC, IP-adresse, værtsnavn, producent), f.eks. fra Kea: IP-adresser, producenter og værtsnavne på fanen Enheder.",
           "reservations_sensor": "Valgfrit. En sensor, der viser de faste reservationer i en `rows`-attribut: et Fast-mærke på fanen Enheder.",
@@ -38,6 +40,7 @@
         "data": {
           "sources": "Kilder",
           "switches": "Andre switche",
+          "box_device": "Internetboks-enhed",
           "aliases": "Navnealiasser",
           "leases_sensor": "Sensor med DHCP-leases",
           "reservations_sensor": "Sensor med DHCP-reservationer",
@@ -46,6 +49,7 @@
         "data_description": {
           "sources": "Integrationer, panelet læser.",
           "switches": "Enheder vist som switche ud over dem, der genkendes på modellen (en switch, hvis porte er entiteter).",
+          "box_device": "Valgfrit. Enheden, der vises som internetboks, for eksempel router eller firewall. Lad være tom for automatisk registrering.",
           "aliases": "Valgfrit. Knytter et entitets-ID, en IP-adresse eller et værtsnavn til navnet i panelet, f.eks. `device_tracker.abc: Stue-tv`.",
           "leases_sensor": "Valgfrit. En sensor, der viser DHCP-leases i en `rows`-attribut (MAC, IP-adresse, værtsnavn, producent), f.eks. fra Kea: IP-adresser, producenter og værtsnavne på fanen Enheder.",
           "reservations_sensor": "Valgfrit. En sensor, der viser de faste reservationer i en `rows`-attribut: et Fast-mærke på fanen Enheder.",

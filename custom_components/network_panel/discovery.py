@@ -24,6 +24,7 @@ from homeassistant.helpers import entity_registry as er
 
 from .const import (
     BOX_PLATFORMS,
+    CONF_BOX_DEVICE,
     CONF_SOURCES,
     CONF_SWITCHES,
     DNS_PLATFORMS,
@@ -333,6 +334,7 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
     options = entries[0].options if entries else {}
     chosen = set(options.get(CONF_SOURCES) or SOURCE_PLATFORMS)
     switches = set(options.get(CONF_SWITCHES) or [])
+    box_device = options.get(CONF_BOX_DEVICE) or None
     devices = dr.async_get(hass)
     entities = er.async_get(hass)
     inv = Inventory()
@@ -401,16 +403,19 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
                 if not own and not SWITCH_RE.search(device.model or ""):
                     continue
                 item = _device(platform, device, own, switches)
+                forced_box = box_device is not None and device.id == box_device
+                if forced_box:
+                    item.kind = "box"
                 # A box integration also tracks the hosts of the network (a NAS, a phone…): only the box itself
                 # openwrt_ubus also makes a device per client it sees (rx/tx counters) and per virtual SSID of each
                 # node (its clients): keep the nodes themselves, routers or access points, told by their system
                 # figures.
                 if platform == "openwrt_ubus" and not any(k in item.entities for k in ("cpu", "ram", "uptime")):
                     continue
-                if item.kind == "box" and device.id != box_id:
+                if item.kind == "box" and device.id != box_id and not forced_box:
                     continue
                 seen.add(device.id)
-                if item.kind == "box" and inv.box is None:
+                if item.kind == "box" and (forced_box or inv.box is None):
                     inv.box = asdict(item)
                 elif item.kind == "switch":
                     inv.switches.append(asdict(item))

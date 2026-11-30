@@ -7,6 +7,7 @@
         "data": {
           "sources": "Izvori",
           "switches": "Ostali svičevi",
+          "box_device": "Uređaj internet kutije",
           "aliases": "Alijasi imena",
           "leases_sensor": "Senzor DHCP zakupa",
           "reservations_sensor": "Senzor DHCP rezervacija",
@@ -15,6 +16,7 @@
         "data_description": {
           "sources": "Integracije koje panel čita.",
           "switches": "Uređaji prikazani kao svičevi pored onih prepoznatih po modelu (svič čiji su portovi entiteti).",
+          "box_device": "Opciono. Uređaj koji se prikazuje kao internet kutija, npr. ruter ili zaštitni zid. Ostavite prazno za automatsko otkrivanje.",
           "aliases": "Opciono. Povezuje ID entiteta, IP adresu ili ime hosta sa imenom prikazanim u panelu, npr. `device_tracker.abc: TV u dnevnoj sobi`.",
           "leases_sensor": "Opciono. Senzor koji navodi DHCP zakupe u atributu `rows` (MAC, IP adresa, ime hosta, proizvođač), npr. iz Kea: IP adrese, proizvođači i imena hostova u kartici Uređaji.",
           "reservations_sensor": "Opciono. Senzor koji navodi statičke rezervacije u atributu `rows`: oznaka Statička u kartici Uređaji.",
@@ -38,6 +40,7 @@
         "data": {
           "sources": "Izvori",
           "switches": "Ostali svičevi",
+          "box_device": "Uređaj internet kutije",
           "aliases": "Alijasi imena",
           "leases_sensor": "Senzor DHCP zakupa",
           "reservations_sensor": "Senzor DHCP rezervacija",
@@ -46,6 +49,7 @@
         "data_description": {
           "sources": "Integracije koje panel čita.",
           "switches": "Uređaji prikazani kao svičevi pored onih prepoznatih po modelu (svič čiji su portovi entiteti).",
+          "box_device": "Opciono. Uređaj koji se prikazuje kao internet kutija, npr. ruter ili zaštitni zid. Ostavite prazno za automatsko otkrivanje.",
           "aliases": "Opciono. Povezuje ID entiteta, IP adresu ili ime hosta sa imenom prikazanim u panelu, npr. `device_tracker.abc: TV u dnevnoj sobi`.",
           "leases_sensor": "Opciono. Senzor koji navodi DHCP zakupe u atributu `rows` (MAC, IP adresa, ime hosta, proizvođač), npr. iz Kea: IP adrese, proizvođači i imena hostova u kartici Uređaji.",
           "reservations_sensor": "Opciono. Senzor koji navodi statičke rezervacije u atributu `rows`: oznaka Statička u kartici Uređaji.",
