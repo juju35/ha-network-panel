@@ -356,3 +356,38 @@ async def test_opt_in_box_device(hass: HomeAssistant):
     assert inv.box["name"] == "OPNsense"
     assert inv.box["entities"]["uptime"] == uptime
     assert inv.routers == []
+
+
+async def test_opt_in_box_device_keeps_the_box_found_as_a_router(hass: HomeAssistant):
+    """With a chosen box, the box found automatically stays in view as an upstream router, in either order."""
+    isp = _entry(hass, "freebox", "Freebox")
+    box = _device(hass, isp, "box", "Freebox Server", "Freebox v9 (r1)", "Freebox SAS")
+    _entity(hass, isp, box, "binary_sensor", "freebox_wan_status", device_class="connectivity")
+    fw_entry = _entry(hass, "opnsense", "OPNsense")
+    fw = _device(hass, fw_entry, "fw", "OPNsense", "OPNsense", "Deciso B.V.")
+    _entity(hass, fw_entry, fw, "sensor", "opnsense_uptime", key="uptime")
+    panel = _entry(hass, DOMAIN, "Network Panel")
+
+    hass.config_entries.async_update_entry(panel, options={CONF_SOURCES: ["freebox", "opnsense"]})
+    inv = async_inventory(hass)
+    assert inv.box["name"] == "Freebox Server"
+    assert [r["name"] for r in inv.routers] == ["OPNsense"]
+
+    hass.config_entries.async_update_entry(
+        panel, options={CONF_SOURCES: ["freebox", "opnsense"], CONF_BOX_DEVICE: fw.id}
+    )
+    inv = async_inventory(hass)
+    assert inv.box["name"] == "OPNsense"
+    assert [(r["name"], r["kind"]) for r in inv.routers] == [("Freebox Server", "router")]
+
+
+async def test_opt_in_box_device_not_found_falls_back(hass: HomeAssistant):
+    """A chosen box that no source brings (removed, or from another integration) leaves the box found in place."""
+    isp = _entry(hass, "freebox", "Freebox")
+    box = _device(hass, isp, "box", "Freebox Server", "Freebox v9 (r1)", "Freebox SAS")
+    _entity(hass, isp, box, "binary_sensor", "freebox_wan_status", device_class="connectivity")
+    panel = _entry(hass, DOMAIN, "Network Panel")
+    hass.config_entries.async_update_entry(panel, options={CONF_SOURCES: ["freebox"], CONF_BOX_DEVICE: "gone"})
+    inv = async_inventory(hass)
+    assert inv.box["name"] == "Freebox Server"
+    assert inv.routers == []

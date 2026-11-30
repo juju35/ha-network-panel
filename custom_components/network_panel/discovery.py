@@ -339,6 +339,7 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
     entities = er.async_get(hass)
     inv = Inventory()
     seen: set[str] = set()
+    auto_boxes: list[Device] = []
 
     def device_entities(device_id: str, entry_id: str | None = None) -> list[er.RegistryEntry]:
         """A device's enabled entities; with entry_id, only that entry's (a device can be shared by integrations)."""
@@ -415,8 +416,11 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
                 if item.kind == "box" and device.id != box_id and not forced_box:
                     continue
                 seen.add(device.id)
-                if item.kind == "box" and (forced_box or inv.box is None):
+                if forced_box:
                     inv.box = asdict(item)
+                elif item.kind == "box":
+                    # The box found automatically: kept aside, the box chosen in the options may still come
+                    auto_boxes.append(item)
                 elif item.kind == "switch":
                     inv.switches.append(asdict(item))
                 elif item.kind != "box" and platform in ROUTER_PLATFORMS:
@@ -424,6 +428,15 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
                 for wifi in item.wifi:
                     if wifi not in inv.wifi:
                         inv.wifi.append(wifi)
+
+    # Without a chosen box (or when it is not found), the first box found is the box; with one, the box found
+    # automatically stays in view as an upstream router (an ISP box in front of a firewall, say)
+    if inv.box is None and auto_boxes:
+        inv.box = asdict(auto_boxes.pop(0))
+    elif box_device is not None:
+        for item in auto_boxes:
+            item.kind = "router"
+            inv.routers.append(asdict(item))
 
     # Switches chosen in the options that no supported integration brought (a generic switch, its ports as entities)
     for device_id in switches - seen:

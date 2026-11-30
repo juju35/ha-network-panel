@@ -6,6 +6,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.network_panel.const import (
     CONF_ALIASES,
+    CONF_BOX_DEVICE,
     CONF_LEASES_SENSOR,
     CONF_SOURCES,
     CONF_SWITCHES,
@@ -40,7 +41,13 @@ async def test_config_flow_single_entry(hass: HomeAssistant):
     )
     assert result["type"] == "create_entry"
     assert result["title"] == "Network Panel"
-    assert result["options"] == {**DEFAULTS, **ENRICHMENT_DEFAULTS, CONF_SOURCES: ["freebox"], CONF_SWITCHES: []}
+    assert result["options"] == {
+        **DEFAULTS,
+        **ENRICHMENT_DEFAULTS,
+        CONF_SOURCES: ["freebox"],
+        CONF_SWITCHES: [],
+        CONF_BOX_DEVICE: "",
+    }
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
     assert result["type"] == "abort"
     assert result["reason"] == "single_instance_allowed"

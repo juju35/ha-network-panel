@@ -11,6 +11,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector
 
 from .const import (
+    BOX_PLATFORMS,
     CONF_ALIASES,
     CONF_BOX_DEVICE,
     CONF_LEASES_SENSOR,
@@ -21,6 +22,7 @@ from .const import (
     DEFAULTS,
     DOMAIN,
     ENRICHMENT_DEFAULTS,
+    ROUTER_PLATFORMS,
     SOURCE_NAMES,
     SOURCE_PLATFORMS,
 )
@@ -52,7 +54,11 @@ def _schema(hass: HomeAssistant, current: dict[str, Any]) -> vol.Schema:
         selector.DeviceSelectorConfig(multiple=True)
     )
     fields[vol.Optional(CONF_BOX_DEVICE, description=_suggested(current.get(CONF_BOX_DEVICE)))] = (
-        selector.DeviceSelector()
+        selector.DeviceSelector(
+            selector.DeviceSelectorConfig(
+                filter=[selector.DeviceFilterSelectorConfig(integration=p) for p in (*BOX_PLATFORMS, *ROUTER_PLATFORMS)]
+            )
+        )
     )
     # Optional identity enrichment: empty by default, so an existing installation reads exactly as before
     sensor = selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor"))
