@@ -7,6 +7,7 @@
         "data": {
           "sources": "Surse",
           "switches": "Alte switch-uri",
+          "box_device": "Dispozitiv box Internet",
           "aliases": "Aliasuri de nume",
           "leases_sensor": "Senzor de închirieri DHCP",
           "reservations_sensor": "Senzor de rezervări DHCP",
@@ -15,6 +16,7 @@
         "data_description": {
           "sources": "Integrările citite de panou.",
           "switches": "Dispozitive afișate ca switch-uri pe lângă cele recunoscute după model (un switch ale cărui porturi sunt entități).",
+          "box_device": "Opțional. Dispozitivul afișat ca box Internet, de exemplu routerul sau firewallul. Lăsați gol pentru detectare automată.",
           "aliases": "Opțional. Asociază un ID de entitate, o adresă IP sau un nume de gazdă cu numele afișat în panou, de ex. `device_tracker.abc: TV sufragerie`.",
           "leases_sensor": "Opțional. Un senzor care listează închirierile DHCP într-un atribut `rows` (MAC, adresă IP, nume de gazdă, producător), de ex. din Kea: adrese IP, producători și nume de gazdă în fila Dispozitive.",
           "reservations_sensor": "Opțional. Un senzor care listează rezervările statice într-un atribut `rows`: o insignă Static în fila Dispozitive.",
@@ -38,6 +40,7 @@
         "data": {
           "sources": "Surse",
           "switches": "Alte switch-uri",
+          "box_device": "Dispozitiv box Internet",
           "aliases": "Aliasuri de nume",
           "leases_sensor": "Senzor de închirieri DHCP",
           "reservations_sensor": "Senzor de rezervări DHCP",
@@ -46,6 +49,7 @@
         "data_description": {
           "sources": "Integrările citite de panou.",
           "switches": "Dispozitive afișate ca switch-uri pe lângă cele recunoscute după model (un switch ale cărui porturi sunt entități).",
+          "box_device": "Opțional. Dispozitivul afișat ca box Internet, de exemplu routerul sau firewallul. Lăsați gol pentru detectare automată.",
           "aliases": "Opțional. Asociază un ID de entitate, o adresă IP sau un nume de gazdă cu numele afișat în panou, de ex. `device_tracker.abc: TV sufragerie`.",
           "leases_sensor": "Opțional. Un senzor care listează închirierile DHCP într-un atribut `rows` (MAC, adresă IP, nume de gazdă, producător), de ex. din Kea: adrese IP, producători și nume de gazdă în fila Dispozitive.",
           "reservations_sensor": "Opțional. Un senzor care listează rezervările statice într-un atribut `rows`: o insignă Static în fila Dispozitive.",

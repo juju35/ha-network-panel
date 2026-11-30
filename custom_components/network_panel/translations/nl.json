@@ -7,6 +7,7 @@
         "data": {
           "sources": "Bronnen",
           "switches": "Andere switches",
+          "box_device": "Internetbox-apparaat",
           "aliases": "Naamaliassen",
           "leases_sensor": "Sensor met DHCP-leases",
           "reservations_sensor": "Sensor met DHCP-reserveringen",
@@ -15,6 +16,7 @@
         "data_description": {
           "sources": "Integraties die het paneel leest.",
           "switches": "Apparaten die als switch worden getoond naast de aan hun model herkende (een switch waarvan de poorten entiteiten zijn).",
+          "box_device": "Optioneel. Het apparaat dat als internetbox wordt weergegeven, bijvoorbeeld router of firewall. Laat leeg voor automatische detectie.",
           "aliases": "Optioneel. Koppelt een entiteit-ID, IP-adres of hostnaam aan de naam in het paneel, bijv. `device_tracker.abc: Tv woonkamer`.",
           "leases_sensor": "Optioneel. Een sensor die de DHCP-leases in een attribuut `rows` opsomt (MAC, IP-adres, hostnaam, fabrikant), bijv. van Kea: IP-adressen, fabrikanten en hostnamen in het tabblad Apparaten.",
           "reservations_sensor": "Optioneel. Een sensor die de vaste reserveringen in een attribuut `rows` opsomt: een badge Vast in het tabblad Apparaten.",
@@ -38,6 +40,7 @@
         "data": {
           "sources": "Bronnen",
           "switches": "Andere switches",
+          "box_device": "Internetbox-apparaat",
           "aliases": "Naamaliassen",
           "leases_sensor": "Sensor met DHCP-leases",
           "reservations_sensor": "Sensor met DHCP-reserveringen",
@@ -46,6 +49,7 @@
         "data_description": {
           "sources": "Integraties die het paneel leest.",
           "switches": "Apparaten die als switch worden getoond naast de aan hun model herkende (een switch waarvan de poorten entiteiten zijn).",
+          "box_device": "Optioneel. Het apparaat dat als internetbox wordt weergegeven, bijvoorbeeld router of firewall. Laat leeg voor automatische detectie.",
           "aliases": "Optioneel. Koppelt een entiteit-ID, IP-adres of hostnaam aan de naam in het paneel, bijv. `device_tracker.abc: Tv woonkamer`.",
           "leases_sensor": "Optioneel. Een sensor die de DHCP-leases in een attribuut `rows` opsomt (MAC, IP-adres, hostnaam, fabrikant), bijv. van Kea: IP-adressen, fabrikanten en hostnamen in het tabblad Apparaten.",
           "reservations_sensor": "Optioneel. Een sensor die de vaste reserveringen in een attribuut `rows` opsomt: een badge Vast in het tabblad Apparaten.",

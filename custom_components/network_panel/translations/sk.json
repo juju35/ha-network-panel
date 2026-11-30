@@ -7,6 +7,7 @@
         "data": {
           "sources": "Zdroje",
           "switches": "Ďalšie prepínače",
+          "box_device": "Zariadenie internetovej skrinky",
           "aliases": "Aliasy názvov",
           "leases_sensor": "Senzor prenájmov DHCP",
           "reservations_sensor": "Senzor rezervácií DHCP",
@@ -15,6 +16,7 @@
         "data_description": {
           "sources": "Integrácie, ktoré panel číta.",
           "switches": "Zariadenia zobrazené ako prepínače okrem tých rozpoznaných podľa modelu (prepínač, ktorého porty sú entity).",
+          "box_device": "Voliteľné. Zariadenie zobrazené ako internetová skrinka, napr. router alebo brána. Nechajte prázdne pre automatické rozpoznanie.",
           "aliases": "Voliteľné. Priradí ID entity, IP adrese alebo názvu hostiteľa názov zobrazený v paneli, napr. `device_tracker.abc: TV v obývačke`.",
           "leases_sensor": "Voliteľné. Senzor so zoznamom prenájmov DHCP v atribúte `rows` (MAC, IP adresa, názov hostiteľa, výrobca), napr. z Kea: IP adresy, výrobcovia a názvy hostiteľov na karte Zariadenia.",
           "reservations_sensor": "Voliteľné. Senzor so zoznamom statických rezervácií v atribúte `rows`: odznak Statická na karte Zariadenia.",
@@ -38,6 +40,7 @@
         "data": {
           "sources": "Zdroje",
           "switches": "Ďalšie prepínače",
+          "box_device": "Zariadenie internetovej skrinky",
           "aliases": "Aliasy názvov",
           "leases_sensor": "Senzor prenájmov DHCP",
           "reservations_sensor": "Senzor rezervácií DHCP",
@@ -46,6 +49,7 @@
         "data_description": {
           "sources": "Integrácie, ktoré panel číta.",
           "switches": "Zariadenia zobrazené ako prepínače okrem tých rozpoznaných podľa modelu (prepínač, ktorého porty sú entity).",
+          "box_device": "Voliteľné. Zariadenie zobrazené ako internetová skrinka, napr. router alebo brána. Nechajte prázdne pre automatické rozpoznanie.",
           "aliases": "Voliteľné. Priradí ID entity, IP adrese alebo názvu hostiteľa názov zobrazený v paneli, napr. `device_tracker.abc: TV v obývačke`.",
           "leases_sensor": "Voliteľné. Senzor so zoznamom prenájmov DHCP v atribúte `rows` (MAC, IP adresa, názov hostiteľa, výrobca), napr. z Kea: IP adresy, výrobcovia a názvy hostiteľov na karte Zariadenia.",
           "reservations_sensor": "Voliteľné. Senzor so zoznamom statických rezervácií v atribúte `rows`: odznak Statická na karte Zariadenia.",

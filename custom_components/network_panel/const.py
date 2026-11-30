@@ -1,7 +1,7 @@
 """Constants for the Network Panel integration."""
 
 DOMAIN = "network_panel"
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 
 # Files served by the integration, and the sidebar panel (its own path, not /network_panel, so the frontend's panel
 # route never shadows the files)
@@ -92,6 +92,8 @@ SOURCE_NAMES = {
 # devices shown as switches besides the ones recognised by their model (a generic switch, its ports as entities)
 CONF_SOURCES = "sources"
 CONF_SWITCHES = "switches"
+# Optional: the device to show as the internet box (empty = automatic detection).
+CONF_BOX_DEVICE = "box_device"
 
 # Optional identity enrichment, set in the options flow and empty by default: nothing is read without them.
 # `aliases` maps an IP address, host name or entity id to a label; the two sensors list DHCP leases and static
@@ -101,6 +103,7 @@ CONF_LEASES_SENSOR = "leases_sensor"
 CONF_RESERVATIONS_SENSOR = "reservations_sensor"
 CONF_VLAN_MAP = "vlan_map"
 ENRICHMENT_DEFAULTS = {
+    CONF_BOX_DEVICE: "",
     CONF_ALIASES: {},
     CONF_LEASES_SENSOR: "",
     CONF_RESERVATIONS_SENSOR: "",

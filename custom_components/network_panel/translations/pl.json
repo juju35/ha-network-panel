@@ -7,6 +7,7 @@
         "data": {
           "sources": "Źródła",
           "switches": "Inne przełączniki",
+          "box_device": "Urządzenie boxa internetowego",
           "aliases": "Aliasy nazw",
           "leases_sensor": "Sensor dzierżaw DHCP",
           "reservations_sensor": "Sensor rezerwacji DHCP",
@@ -15,6 +16,7 @@
         "data_description": {
           "sources": "Integracje odczytywane przez panel.",
           "switches": "Urządzenia pokazywane jako przełączniki oprócz rozpoznanych po modelu (przełącznik, którego porty są encjami).",
+          "box_device": "Opcjonalnie. Urządzenie wyświetlane jako box internetowy, np. router lub zapora. Pozostaw puste, aby wykrywać automatycznie.",
           "aliases": "Opcjonalne. Przypisuje identyfikatorowi encji, adresowi IP lub nazwie hosta nazwę pokazywaną w panelu, np. `device_tracker.abc: Telewizor w salonie`.",
           "leases_sensor": "Opcjonalne. Sensor z listą dzierżaw DHCP w atrybucie `rows` (MAC, adres IP, nazwa hosta, producent), np. z Kea: adresy IP, producenci i nazwy hostów w karcie Urządzenia.",
           "reservations_sensor": "Opcjonalne. Sensor z listą rezerwacji statycznych w atrybucie `rows`: znaczek Statyczny w karcie Urządzenia.",
@@ -38,6 +40,7 @@
         "data": {
           "sources": "Źródła",
           "switches": "Inne przełączniki",
+          "box_device": "Urządzenie boxa internetowego",
           "aliases": "Aliasy nazw",
           "leases_sensor": "Sensor dzierżaw DHCP",
           "reservations_sensor": "Sensor rezerwacji DHCP",
@@ -46,6 +49,7 @@
         "data_description": {
           "sources": "Integracje odczytywane przez panel.",
           "switches": "Urządzenia pokazywane jako przełączniki oprócz rozpoznanych po modelu (przełącznik, którego porty są encjami).",
+          "box_device": "Opcjonalnie. Urządzenie wyświetlane jako box internetowy, np. router lub zapora. Pozostaw puste, aby wykrywać automatycznie.",
           "aliases": "Opcjonalne. Przypisuje identyfikatorowi encji, adresowi IP lub nazwie hosta nazwę pokazywaną w panelu, np. `device_tracker.abc: Telewizor w salonie`.",
           "leases_sensor": "Opcjonalne. Sensor z listą dzierżaw DHCP w atrybucie `rows` (MAC, adres IP, nazwa hosta, producent), np. z Kea: adresy IP, producenci i nazwy hostów w karcie Urządzenia.",
           "reservations_sensor": "Opcjonalne. Sensor z listą rezerwacji statycznych w atrybucie `rows`: znaczek Statyczny w karcie Urządzenia.",

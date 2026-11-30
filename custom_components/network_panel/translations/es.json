@@ -7,6 +7,7 @@
         "data": {
           "sources": "Fuentes",
           "switches": "Otros switches",
+          "box_device": "Dispositivo de la caja de Internet",
           "aliases": "Alias de nombres",
           "leases_sensor": "Sensor de concesiones DHCP",
           "reservations_sensor": "Sensor de reservas DHCP",
@@ -15,6 +16,7 @@
         "data_description": {
           "sources": "Integraciones que lee el panel.",
           "switches": "Dispositivos mostrados como switches además de los reconocidos por su modelo (un switch cuyos puertos son entidades).",
+          "box_device": "Opcional. El dispositivo que se mostrará como caja de Internet, por ejemplo su router o firewall. Déjelo vacío para la detección automática.",
           "aliases": "Opcional. Asocia un ID de entidad, una dirección IP o un nombre de host al nombre mostrado en el panel, p. ej. `device_tracker.abc: TV del salón`.",
           "leases_sensor": "Opcional. Un sensor que lista las concesiones DHCP en un atributo `rows` (MAC, dirección IP, nombre de host, fabricante), p. ej. de Kea: direcciones IP, fabricantes y nombres de host en la pestaña Dispositivos.",
           "reservations_sensor": "Opcional. Un sensor que lista las reservas estáticas en un atributo `rows`: una insignia Estática en la pestaña Dispositivos.",
@@ -38,6 +40,7 @@
         "data": {
           "sources": "Fuentes",
           "switches": "Otros switches",
+          "box_device": "Dispositivo de la caja de Internet",
           "aliases": "Alias de nombres",
           "leases_sensor": "Sensor de concesiones DHCP",
           "reservations_sensor": "Sensor de reservas DHCP",
@@ -46,6 +49,7 @@
         "data_description": {
           "sources": "Integraciones que lee el panel.",
           "switches": "Dispositivos mostrados como switches además de los reconocidos por su modelo (un switch cuyos puertos son entidades).",
+          "box_device": "Opcional. El dispositivo que se mostrará como caja de Internet, por ejemplo su router o firewall. Déjelo vacío para la detección automática.",
           "aliases": "Opcional. Asocia un ID de entidad, una dirección IP o un nombre de host al nombre mostrado en el panel, p. ej. `device_tracker.abc: TV del salón`.",
           "leases_sensor": "Opcional. Un sensor que lista las concesiones DHCP en un atributo `rows` (MAC, dirección IP, nombre de host, fabricante), p. ej. de Kea: direcciones IP, fabricantes y nombres de host en la pestaña Dispositivos.",
           "reservations_sensor": "Opcional. Un sensor que lista las reservas estáticas en un atributo `rows`: una insignia Estática en la pestaña Dispositivos.",

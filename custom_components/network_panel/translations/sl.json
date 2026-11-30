@@ -7,6 +7,7 @@
         "data": {
           "sources": "Viri",
           "switches": "Druga stikala",
+          "box_device": "Naprava za internetno škatlo",
           "aliases": "Vzdevki imen",
           "leases_sensor": "Senzor zakupov DHCP",
           "reservations_sensor": "Senzor rezervacij DHCP",
@@ -15,6 +16,7 @@
         "data_description": {
           "sources": "Integracije, ki jih plošča bere.",
           "switches": "Naprave, prikazane kot stikala poleg tistih, prepoznanih po modelu (stikalo, katerega vrata so entitete).",
+          "box_device": "Izbirno. Naprava, prikazana kot internetna škatla, npr. usmerjevalnik ali požarna stena. Pustite prazno za samodejno zaznavanje.",
           "aliases": "Neobvezno. ID-ju entitete, naslovu IP ali imenu gostitelja dodeli ime, prikazano na plošči, npr. `device_tracker.abc: TV v dnevni sobi`.",
           "leases_sensor": "Neobvezno. Senzor, ki navaja zakupe DHCP v atributu `rows` (MAC, naslov IP, ime gostitelja, proizvajalec), npr. iz Kea: naslovi IP, proizvajalci in imena gostiteljev na zavihku Naprave.",
           "reservations_sensor": "Neobvezno. Senzor, ki navaja statične rezervacije v atributu `rows`: značka Statično na zavihku Naprave.",
@@ -38,6 +40,7 @@
         "data": {
           "sources": "Viri",
           "switches": "Druga stikala",
+          "box_device": "Naprava za internetno škatlo",
           "aliases": "Vzdevki imen",
           "leases_sensor": "Senzor zakupov DHCP",
           "reservations_sensor": "Senzor rezervacij DHCP",
@@ -46,6 +49,7 @@
         "data_description": {
           "sources": "Integracije, ki jih plošča bere.",
           "switches": "Naprave, prikazane kot stikala poleg tistih, prepoznanih po modelu (stikalo, katerega vrata so entitete).",
+          "box_device": "Izbirno. Naprava, prikazana kot internetna škatla, npr. usmerjevalnik ali požarna stena. Pustite prazno za samodejno zaznavanje.",
           "aliases": "Neobvezno. ID-ju entitete, naslovu IP ali imenu gostitelja dodeli ime, prikazano na plošči, npr. `device_tracker.abc: TV v dnevni sobi`.",
           "leases_sensor": "Neobvezno. Senzor, ki navaja zakupe DHCP v atributu `rows` (MAC, naslov IP, ime gostitelja, proizvajalec), npr. iz Kea: naslovi IP, proizvajalci in imena gostiteljev na zavihku Naprave.",
           "reservations_sensor": "Neobvezno. Senzor, ki navaja statične rezervacije v atributu `rows`: značka Statično na zavihku Naprave.",

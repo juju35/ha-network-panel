@@ -7,6 +7,7 @@
         "data": {
           "sources": "Források",
           "switches": "Egyéb switchek",
+          "box_device": "Internetdoboz-eszköz",
           "aliases": "Névaliasok",
           "leases_sensor": "DHCP-bérletek érzékelője",
           "reservations_sensor": "DHCP-foglalások érzékelője",
@@ -15,6 +16,7 @@
         "data_description": {
           "sources": "A panel által olvasott integrációk.",
           "switches": "Switchként megjelenített eszközök a modelljük alapján felismerteken túl (switch, amelynek portjai entitások).",
+          "box_device": "Opcionális. Az internetdobozként megjelenített eszköz, például router vagy tűzfál. Üresen hagyva az automatikus felismerés.",
           "aliases": "Nem kötelező. Egy entitásazonosítóhoz, IP-címhez vagy gépnévhez rendeli a panelen megjelenő nevet, pl. `device_tracker.abc: Nappali TV`.",
           "leases_sensor": "Nem kötelező. Egy érzékelő, amely a DHCP-bérleteket egy `rows` attribútumban sorolja fel (MAC, IP-cím, gépnév, gyártó), pl. a Kea-ból: IP-címek, gyártók és gépnevek az Eszközök lapon.",
           "reservations_sensor": "Nem kötelező. Egy érzékelő, amely a statikus foglalásokat egy `rows` attribútumban sorolja fel: Statikus jelvény az Eszközök lapon.",
@@ -38,6 +40,7 @@
         "data": {
           "sources": "Források",
           "switches": "Egyéb switchek",
+          "box_device": "Internetdoboz-eszköz",
           "aliases": "Névaliasok",
           "leases_sensor": "DHCP-bérletek érzékelője",
           "reservations_sensor": "DHCP-foglalások érzékelője",
@@ -46,6 +49,7 @@
         "data_description": {
           "sources": "A panel által olvasott integrációk.",
           "switches": "Switchként megjelenített eszközök a modelljük alapján felismerteken túl (switch, amelynek portjai entitások).",
+          "box_device": "Opcionális. Az internetdobozként megjelenített eszköz, például router vagy tűzfál. Üresen hagyva az automatikus felismerés.",
           "aliases": "Nem kötelező. Egy entitásazonosítóhoz, IP-címhez vagy gépnévhez rendeli a panelen megjelenő nevet, pl. `device_tracker.abc: Nappali TV`.",
           "leases_sensor": "Nem kötelező. Egy érzékelő, amely a DHCP-bérleteket egy `rows` attribútumban sorolja fel (MAC, IP-cím, gépnév, gyártó), pl. a Kea-ból: IP-címek, gyártók és gépnevek az Eszközök lapon.",
           "reservations_sensor": "Nem kötelező. Egy érzékelő, amely a statikus foglalásokat egy `rows` attribútumban sorolja fel: Statikus jelvény az Eszközök lapon.",

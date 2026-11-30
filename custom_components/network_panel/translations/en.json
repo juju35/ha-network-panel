@@ -7,6 +7,7 @@
         "data": {
           "sources": "Sources",
           "switches": "Other switches",
+          "box_device": "Internet box device",
           "aliases": "Name aliases",
           "leases_sensor": "DHCP leases sensor",
           "reservations_sensor": "DHCP reservations sensor",
@@ -15,6 +16,7 @@
         "data_description": {
           "sources": "Integrations the panel reads.",
           "switches": "Devices shown as switches besides the ones recognised by their model (a switch whose ports are entities).",
+          "box_device": "Optional. The device to show as the internet box, e.g. your router or firewall. Leave empty for automatic detection.",
           "aliases": "Optional. Maps an entity ID, IP address or host name to the name shown in the panel, e.g. `device_tracker.abc: Living room TV`.",
           "leases_sensor": "Optional. A sensor listing the DHCP leases in a `rows` attribute (MAC, IP address, host name, vendor), e.g. from Kea: IP addresses, vendors and host names in the Devices tab.",
           "reservations_sensor": "Optional. A sensor listing the static reservations in a `rows` attribute: a Static badge in the Devices tab.",
@@ -38,6 +40,7 @@
         "data": {
           "sources": "Sources",
           "switches": "Other switches",
+          "box_device": "Internet box device",
           "aliases": "Name aliases",
           "leases_sensor": "DHCP leases sensor",
           "reservations_sensor": "DHCP reservations sensor",
@@ -46,6 +49,7 @@
         "data_description": {
           "sources": "Integrations the panel reads.",
           "switches": "Devices shown as switches besides the ones recognised by their model (a switch whose ports are entities).",
+          "box_device": "Optional. The device to show as the internet box, e.g. your router or firewall. Leave empty for automatic detection.",
           "aliases": "Optional. Maps an entity ID, IP address or host name to the name shown in the panel, e.g. `device_tracker.abc: Living room TV`.",
           "leases_sensor": "Optional. A sensor listing the DHCP leases in a `rows` attribute (MAC, IP address, host name, vendor), e.g. from Kea: IP addresses, vendors and host names in the Devices tab.",
           "reservations_sensor": "Optional. A sensor listing the static reservations in a `rows` attribute: a Static badge in the Devices tab.",

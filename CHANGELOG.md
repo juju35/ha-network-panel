@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0 - 2026-11-30
+
+### Features
+- Optional **Internet box device** in the integration's options: the device shown as the internet box instead of the one found automatically, e.g. a router or firewall such as OPNsense; empty by default, so existing installations are unchanged.
+
 ## 1.3.0 - 2026-11-29
 
 ### Features

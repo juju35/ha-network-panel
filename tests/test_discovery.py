@@ -5,7 +5,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.network_panel.const import CONF_SOURCES, CONF_SWITCHES, DEFAULTS, DOMAIN
+from custom_components.network_panel.const import CONF_BOX_DEVICE, CONF_SOURCES, CONF_SWITCHES, DEFAULTS, DOMAIN
 from custom_components.network_panel.discovery import AP_RE, SWITCH_RE, async_inventory
 
 
@@ -337,3 +337,22 @@ async def test_slots_take_whole_words_and_skip_ports(hass: HomeAssistant):
     assert e["entities"]["ram"] == ram
     assert "power" not in e["entities"]
     assert e["fans"] == [fan]
+
+
+async def test_opt_in_box_device(hass: HomeAssistant):
+    """A device chosen in the options is the internet box; without it the same device stays a router."""
+    entry = _entry(hass, "opnsense", "OPNsense")
+    box = _device(hass, entry, "fw", "OPNsense", "OPNsense", "Deciso B.V.")
+    uptime = _entity(hass, entry, box, "sensor", "opnsense_uptime", key="uptime")
+    panel = _entry(hass, DOMAIN, "Network Panel")
+
+    hass.config_entries.async_update_entry(panel, options={CONF_SOURCES: ["opnsense"]})
+    inv = async_inventory(hass)
+    assert inv.box is None
+    assert [r["name"] for r in inv.routers] == ["OPNsense"]
+
+    hass.config_entries.async_update_entry(panel, options={CONF_SOURCES: ["opnsense"], CONF_BOX_DEVICE: box.id})
+    inv = async_inventory(hass)
+    assert inv.box["name"] == "OPNsense"
+    assert inv.box["entities"]["uptime"] == uptime
+    assert inv.routers == []
