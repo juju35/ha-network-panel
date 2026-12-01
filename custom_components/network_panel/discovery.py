@@ -360,6 +360,31 @@ def _wlan(platform: str, device: dr.DeviceEntry, entities: list[er.RegistryEntry
     return None
 
 
+def _add_wlan(
+    wifi: list[str],
+    wlans: dict[str, tuple[str, str, int, int]],
+    platform: str,
+    entry_id: str,
+    name: str,
+    rank: int,
+    entity_id: str,
+) -> None:
+    """Add a Wi-Fi network once per network. The same name read by UniFi Network and UniFi Insights is one network
+    (its switch kept), as is the same name listed twice by one UniFi entry without two switches (#18); two switches of
+    one entry, or two entries (UniFi sites) with the same network name, are distinct networks, all kept."""
+    prev = wlans.get(name)
+    if prev is not None:
+        p_platform, p_entry, p_rank, index = prev
+        if p_platform != platform or (p_entry == entry_id and (rank or p_rank)):
+            if rank < p_rank:
+                wlans[name] = (platform, entry_id, rank, index)
+                wifi[index] = entity_id
+            return
+    else:
+        wlans[name] = (platform, entry_id, rank, len(wifi))
+    wifi.append(entity_id)
+
+
 def _box_id(entry_devices: list[dr.DeviceEntry], device_entities: Any) -> str | None:
     """The box among a box integration's devices: not behind another of its devices (the hosts it tracks are, and
     their device can carry another integration's name), with more than presence trackers, the most entities first."""
@@ -390,8 +415,8 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
     inv = Inventory()
     seen: set[str] = set()
     auto_boxes: list[Device] = []
-    # Wi-Fi networks of UniFi / UniFi Insights by name: their rank and their place in inv.wifi
-    wlans: dict[str, tuple[int, int]] = {}
+    # Wi-Fi networks of UniFi / UniFi Insights by name: where they come from, their rank and their place in inv.wifi
+    wlans: dict[str, tuple[str, str, int, int]] = {}
 
     def device_entities(device_id: str, entry_id: str | None = None) -> list[er.RegistryEntry]:
         """A device's enabled entities; with entry_id, only that entry's (a device can be shared by integrations)."""
@@ -452,16 +477,12 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
             for device in entry_devices:
                 if device.id in seen:
                     continue
-                if platform in WLAN_MODELS and (wlan := _wlan(platform, device, device_entities(device.id))):
-                    # A Wi-Fi network of UniFi (a service device) or UniFi Insights: one per name, the same network
-                    # read twice (both integrations, a WLAN listed twice) keeps its switch
-                    name, rank, entity_id = wlan
-                    if name not in wlans:
-                        wlans[name] = (rank, len(inv.wifi))
-                        inv.wifi.append(entity_id)
-                    elif rank < wlans[name][0]:
-                        wlans[name] = (rank, wlans[name][1])
-                        inv.wifi[wlans[name][1]] = entity_id
+                if (
+                    platform in WLAN_MODELS
+                    and device.model == WLAN_MODELS[platform][0]
+                    and (wlan := _wlan(platform, device, device_entities(device.id)))
+                ):
+                    _add_wlan(inv.wifi, wlans, platform, entry.entry_id, *wlan)
                     continue
                 if device.entry_type is dr.DeviceEntryType.SERVICE or platform in WIFI_PLATFORMS:
                     continue

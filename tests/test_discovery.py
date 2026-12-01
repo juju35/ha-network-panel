@@ -500,3 +500,16 @@ async def test_a_box_chosen_in_the_options_stays_whatever_its_name(hass: HomeAss
     ).add_to_hass(hass)
     inv = async_inventory(hass)
     assert inv.box is not None and inv.box["name"] == "Box UPS"
+
+
+async def test_wlans_of_the_same_name_that_are_distinct_networks(hass: HomeAssistant):
+    """Two WLAN switches of the same name in one UniFi entry, or the same name on two UniFi sites, stay apart."""
+    site_a = _entry(hass, "unifi", "Site A")
+    one = _uid_entity(hass, site_a, _wlan_device(hass, site_a, "w1", "Home", "UniFi WLAN"), "switch", "wlan-w1", "a1")
+    two = _uid_entity(hass, site_a, _wlan_device(hass, site_a, "w2", "Home", "UniFi WLAN"), "switch", "wlan-w2", "a2")
+    site_b = _entry(hass, "unifi", "Site B")
+    b = _uid_entity(
+        hass, site_b, _wlan_device(hass, site_b, "w3", "Home", "UniFi WLAN"), "sensor", "wlan_clients-w3", "b"
+    )
+    MockConfigEntry(domain=DOMAIN, options={**DEFAULTS, CONF_SOURCES: ["unifi"]}).add_to_hass(hass)
+    assert async_inventory(hass).wifi == [one, two, b]
