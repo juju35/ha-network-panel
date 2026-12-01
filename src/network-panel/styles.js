@@ -82,7 +82,8 @@ tr:last-child td { border-bottom:0; }
 .chassis .hs-label { fill:var(--hs-text); font-family:Arial, Helvetica, sans-serif; }
 .chassis .hs-divider { fill:var(--hs-edge); }
 .chassis .hs-top { stop-color:var(--hs-top); } .chassis .hs-bottom { stop-color:var(--hs-bottom); }
-.swc .chassis { width:100%; height:auto; display:block; margin:4px 0 10px; }
+.swc .chassis { width:100%; height:auto; max-height:110px; display:block; margin:4px 0 10px; }
+.grid2.eq > .swc { align-self:stretch; }
 .chart { width:100%; height:180px; display:block; }
 .chart .grid { stroke:var(--nw-line); stroke-width:1; }
 .chart .dn { stroke:var(--nw-ok); fill:none; stroke-width:2.5; }

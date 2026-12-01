@@ -33,6 +33,7 @@ from .const import (
     ROUTER_PLATFORMS,
     SOURCE_PLATFORMS,
     SPEED_PLATFORMS,
+    WIFI_PLATFORMS,
 )
 
 # A device is a switch when its model or name says so (UniFi USW / US-8, Omada TL-SG / SG, Netgear GS / XS, MikroTik
@@ -55,6 +56,13 @@ UNIFI_CLIENT_UID = re.compile(r"^(block|rx|tx|uptime|wired_speed)-")
 UNIFI_OUTLET_UID = re.compile(r"^(outlet|outlet_power|ac_power_budget|ac_power_conumption)-")
 UNIFI_PORT_UID = re.compile(r"^(port|poe|poe_power|port_rx|port_tx|power_cycle)-")
 UNIFI_WLAN_MODEL = "UniFi WLAN"
+# A Wi-Fi network device of UniFi Network (WLAN switch, clients sensor) or UniFi Insights (WiFi switch, client count):
+# the switch when there is one, else the clients sensor (a read-only account gets no switch, only the client count).
+WLAN_MODELS = {
+    "unifi": (UNIFI_WLAN_MODEL, re.compile(r"^wlan-"), re.compile(r"^wlan_clients-")),
+    "unifi_insights": ("WiFi Network", re.compile(r"_wifi_switch$"), re.compile(r"_client_count$")),
+}
+WLAN_NAME_PREFIX = re.compile(r"^wi-?fi\s*:\s*", re.IGNORECASE)
 
 # Entity slots, by domain: a regular expression tried on the translation key, then on the entity id (object id).
 SLOTS: dict[str, tuple[str, str | None, re.Pattern[str]]] = {
@@ -339,6 +347,44 @@ def _proxy(entry: Any, entities: list[er.RegistryEntry]) -> dict[str, Any]:
     }
 
 
+def _wlan(platform: str, device: dr.DeviceEntry, entities: list[er.RegistryEntry]) -> tuple[str, int, str] | None:
+    """A Wi-Fi network device's name, rank (0 its switch, 1 its clients sensor) and entity, or None."""
+    model, switch_uid, clients_uid = WLAN_MODELS[platform]
+    if device.model != model:
+        return None
+    for rank, domain, uid in ((0, "switch", switch_uid), (1, "sensor", clients_uid)):
+        for e in entities:
+            if e.domain == domain and uid.search(e.unique_id or ""):
+                name = WLAN_NAME_PREFIX.sub("", device.name_by_user or device.name or "").strip()
+                return name.casefold() or e.entity_id, rank, e.entity_id
+    return None
+
+
+def _add_wlan(
+    wifi: list[str],
+    wlans: dict[str, tuple[str, str, int, int]],
+    platform: str,
+    entry_id: str,
+    name: str,
+    rank: int,
+    entity_id: str,
+) -> None:
+    """Add a Wi-Fi network once per network. The same name read by UniFi Network and UniFi Insights is one network
+    (its switch kept), as is the same name listed twice by one UniFi entry without two switches (#18); two switches of
+    one entry, or two entries (UniFi sites) with the same network name, are distinct networks, all kept."""
+    prev = wlans.get(name)
+    if prev is not None:
+        p_platform, p_entry, p_rank, index = prev
+        if p_platform != platform or (p_entry == entry_id and (rank or p_rank)):
+            if rank < p_rank:
+                wlans[name] = (platform, entry_id, rank, index)
+                wifi[index] = entity_id
+            return
+    else:
+        wlans[name] = (platform, entry_id, rank, len(wifi))
+    wifi.append(entity_id)
+
+
 def _box_id(entry_devices: list[dr.DeviceEntry], device_entities: Any) -> str | None:
     """The box among a box integration's devices: not behind another of its devices (the hosts it tracks are, and
     their device can carry another integration's name), with more than presence trackers, the most entities first."""
@@ -369,6 +415,8 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
     inv = Inventory()
     seen: set[str] = set()
     auto_boxes: list[Device] = []
+    # Wi-Fi networks of UniFi / UniFi Insights by name: where they come from, their rank and their place in inv.wifi
+    wlans: dict[str, tuple[str, str, int, int]] = {}
 
     def device_entities(device_id: str, entry_id: str | None = None) -> list[er.RegistryEntry]:
         """A device's enabled entities; with entry_id, only that entry's (a device can be shared by integrations)."""
@@ -429,16 +477,14 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
             for device in entry_devices:
                 if device.id in seen:
                     continue
-                if device.entry_type is dr.DeviceEntryType.SERVICE:
-                    # UniFi's Wi-Fi networks are service devices: their WLAN switch is a Wi-Fi network of the panel
-                    if platform == "unifi" and device.model == UNIFI_WLAN_MODEL:
-                        for e in device_entities(device.id, entry.entry_id):
-                            if (
-                                e.domain == "switch"
-                                and (e.unique_id or "").startswith("wlan-")
-                                and e.entity_id not in inv.wifi
-                            ):
-                                inv.wifi.append(e.entity_id)
+                if (
+                    platform in WLAN_MODELS
+                    and device.model == WLAN_MODELS[platform][0]
+                    and (wlan := _wlan(platform, device, device_entities(device.id)))
+                ):
+                    _add_wlan(inv.wifi, wlans, platform, entry.entry_id, *wlan)
+                    continue
+                if device.entry_type is dr.DeviceEntryType.SERVICE or platform in WIFI_PLATFORMS:
                     continue
                 own = device_entities(device.id, entry.entry_id)
                 if not own and not SWITCH_RE.search(device.model or ""):

@@ -12,7 +12,7 @@
  * English is built in; the other languages are loaded on demand from /network_panel/i18n/<lang>.json.
  */
 
-export const NETWORK_PANEL_VERSION = "1.4.2";
+export const NETWORK_PANEL_VERSION = "1.5.0";
 export const NETWORK_TABS = ["overview", "internet", "devices", "insights", "wifi", "dns", "speed", "proxy", "settings"];
 // Tabs shown only when their source is there (the inventory key that brings them)
 export const NETWORK_TAB_SOURCE = { internet: "box", dns: "dns", speed: "speed", proxy: "proxy" };
@@ -290,3 +290,9 @@ export const networkUptime = (st, now = Date.now()) => {
 
 /** Whether an entity is on (a switch, a connectivity binary sensor). */
 export const networkOn = (st) => !!st && st.state === "on";
+
+/**
+ * Whether a Wi-Fi network is on: its switch is on, or (a read-only UniFi account has no WLAN switch, only the clients
+ * sensor of the network) its clients sensor reads.
+ */
+export const networkWifiOn = (st) => (st?.entity_id?.startsWith("sensor.") ? st.state !== "unavailable" && st.state !== "unknown" : networkOn(st));

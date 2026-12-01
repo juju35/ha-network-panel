@@ -2,7 +2,7 @@
 // ha-speedtest-card and the Reverse Proxy card), added to the panel's class: the overview drawn as a plan with what
 // needs attention, the Internet tab (the box), the switches and access points, DNS, speed and proxy with their
 // controls. Every value read from a state goes through networkEsc; the curves are the last 24 hours (recorder).
-import { networkAgo, networkBits, networkDuration, networkEsc, networkNum, networkOn, networkRate, networkUptime, networkValue } from "./core.js";
+import { networkAgo, networkBits, networkDuration, networkEsc, networkNum, networkOn, networkRate, networkUptime, networkValue, networkWifiOn } from "./core.js";
 import { networkBoxModel, networkBoxPicture, networkRouterPicture } from "./models.js";
 import { NETWORK_DNS_ART } from "./dns-art.js";
 import { NetworkPanel, networkBytes, networkHttp, networkIcon, networkLeases, networkName, networkTrackers, networkVlanOf } from "./panel.js";
@@ -238,8 +238,8 @@ Object.assign(NetworkPanel.prototype, {
       rows.push([c.bad ? "bad" : "ok", `<b>${networkEsc(inv.proxy.title)}</b> · ${networkEsc(this._t("hosts_ok", { ok: c.ok, n: c.monitored }))}`, c.bad ? this._t("down_n", { n: c.bad }) : "", "proxy"]);
     }
     if (inv.wifi.length) {
-      const on = inv.wifi.filter((id) => networkOn(this._st(id)));
-      rows.push(["ok", `<b>${networkEsc(this._t("wifi"))}</b> · ${networkEsc(inv.wifi.map((id) => `${networkName(this._st(id), this)} ${this._t(networkOn(this._st(id)) ? "state_on" : "state_off")}`).join(", "))}`, `${on.length} / ${inv.wifi.length}`, "wifi"]);
+      const on = inv.wifi.filter((id) => networkWifiOn(this._st(id)));
+      rows.push(["ok", `<b>${networkEsc(this._t("wifi"))}</b> · ${networkEsc(inv.wifi.map((id) => `${networkName(this._st(id), this)} ${this._t(networkWifiOn(this._st(id)) ? "state_on" : "state_off")}`).join(", "))}`, `${on.length} / ${inv.wifi.length}`, "wifi"]);
     }
     if (inv.speed) {
       const last = this._speedLast();
@@ -308,14 +308,17 @@ Object.assign(NetworkPanel.prototype, {
     const up = networkUptime(this._st(e.uptime), this._now());
     // The ports the user named, with their number and state
     const named = ports.filter((p) => p.watched);
-    const names = named.length ? `<div class="chips pnames">${named.map((p) => this._chip(`${p.label} · ${p.title}`, p.state === "up" ? "ok" : p.state === "down" ? "bad" : "")).join("")}</div>` : "";
+    // Its uptime, then the ports the user named, in one row of chips (the header says model and firmware, as on an
+    // access point's card)
+    const chips = [up !== null ? this._chip(this._t("online_since", { time: networkDuration(lang, up) })) : "", ...named.map((p) => this._chip(`${p.label} · ${p.title}`, p.state === "up" ? "ok" : p.state === "down" ? "bad" : ""))].join("");
+    const names = chips ? `<div class="chips pnames">${chips}</div>` : "";
     const tiles = [
       `<div class="g ${watched ? "warn" : ""}"><span class="gl">${networkEsc(this._t("ports_up"))}</span><b>${ports.length ? `${active} / ${ports.length}` : "—"}</b>${watched ? `<span class="gl">${networkEsc(this._watchedLabel(ports, watched))}</span>` : ""}</div>`,
       this._traffic(e.rate_down, e.rx_total, `↓ ${this._t("received")}`),
       this._traffic(e.rate_up, e.tx_total, `↑ ${this._t("sent")}`),
     ].join("");
     const power = this._st(e.power) ? `<div class="r" style="margin-top:10px"><span class="s m">${networkEsc(this._t("power"))}</span>${this._toggleSw(e.power, sw.name)}</div>` : "";
-    return `<div class="c swc"><div class="h"><span>${networkEsc(sw.name)}</span><span class="s m">${networkEsc([sw.model, up !== null ? this._t("online_since", { time: networkDuration(lang, up) }) : ""].filter(Boolean).join(" · "))}</span></div>${networkChassisSvg(ports, `tab${i}`)}${names}<div class="gs">${tiles}</div>${power}</div>`;
+    return `<div class="c swc"><div class="h"><span>${networkEsc(sw.name)}</span><span class="s m">${networkEsc([sw.model, sw.sw_version ? `${this._t("firmware")} ${sw.sw_version}` : ""].filter(Boolean).join(" · "))}</span></div>${networkChassisSvg(ports, `tab${i}`)}${names}<div class="gs">${tiles}</div>${power}</div>`;
   },
 
   /** A switch's traffic: its rate, else its counter. Byte units are scaled; every other unit is preserved. */
@@ -369,17 +372,19 @@ Object.assign(NetworkPanel.prototype, {
       ? `<div class="c"><div class="h"><span>${networkEsc(this._t("wifi_networks"))}</span><span class="s m">${inv.wifi.length}</span></div><div class="list">${inv.wifi
           .map((id) => {
             const st = this._st(id);
-            const on = networkOn(st);
+            const on = networkWifiOn(st);
             const owners = [inv.box, ...inv.routers].filter((d) => d?.wifi?.includes(id)).map((d) => d.name);
-            const n = ssidClients(st);
-            return `<div class="arow"><span class="d ${on ? "ok" : ""}"></span><span class="grow"><b>${networkEsc(networkName(st, this) || id)}</b><span class="s m"> · ${networkEsc([owners.join(", "), on ? (n ? this._t("clients_n", { n }) : this._t("state_on")) : this._t("state_off")].filter(Boolean).join(" · "))}</span></span>${this._toggleSw(id)}</div>`;
+            // A clients sensor (UniFi without admin rights) is the count itself, and has no switch to toggle
+            const sensor = id.startsWith("sensor.");
+            const n = sensor ? (networkValue(st) ?? 0) : ssidClients(st);
+            return `<div class="arow"><span class="d ${on ? "ok" : ""}"></span><span class="grow"><b>${networkEsc(networkName(st, this) || id)}</b><span class="s m"> · ${networkEsc([owners.join(", "), on ? (n ? this._t("clients_n", { n: networkNum(this._lang, n) }) : this._t("state_on")) : this._t("state_off")].filter(Boolean).join(" · "))}</span></span>${sensor ? "" : this._toggleSw(id)}</div>`;
           })
           .join("")}</div></div>`
       : "";
     const aps = inv.routers.map((r) => this._apCard(r)).join("");
     const sws = inv.switches.map((sw, i) => this._switchCard(sw, i)).join("");
     if (!wifi && !aps && !sws) return this._empty("empty_wifi");
-    return `<div class="grid2">${sws}${aps}${wifi}</div>`;
+    return `<div class="grid2 eq">${sws}${aps}${wifi}</div>`;
   },
 
   // ----- DNS -----

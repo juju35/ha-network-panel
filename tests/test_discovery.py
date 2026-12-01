@@ -445,6 +445,52 @@ async def test_unifi_clients_power_devices_and_wlans(hass: HomeAssistant):
     assert inv.wifi == [home]
 
 
+def _wlan_device(hass, entry, ident, name, model):
+    return dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={(entry.domain, ident)},
+        name=name,
+        model=model,
+        entry_type=dr.DeviceEntryType.SERVICE if entry.domain == "unifi" else None,
+    )
+
+
+async def test_unifi_wlans_without_admin_rights(hass: HomeAssistant):
+    """#18: a read-only UniFi account has no WLAN switch: the clients sensor of each network stands for it, a network
+    listed twice is shown once."""
+    unifi = _entry(hass, "unifi", "Home network")
+    home = _wlan_device(hass, unifi, "wlan1", "Home", "UniFi WLAN")
+    home_clients = _uid_entity(hass, unifi, home, "sensor", "wlan_clients-wlan1", "home")
+    twin = _wlan_device(hass, unifi, "wlan1b", "Home", "UniFi WLAN")
+    _uid_entity(hass, unifi, twin, "sensor", "wlan_clients-wlan1b", "home_2")
+    iot = _wlan_device(hass, unifi, "wlan2", "IoT", "UniFi WLAN")
+    iot_clients = _uid_entity(hass, unifi, iot, "sensor", "wlan_clients-wlan2", "iot")
+    MockConfigEntry(domain=DOMAIN, options={**DEFAULTS, CONF_SOURCES: ["unifi"]}).add_to_hass(hass)
+    inv = async_inventory(hass)
+    assert inv.wifi == [home_clients, iot_clients]
+    assert inv.routers == []
+
+
+async def test_unifi_insights_wifi_networks(hass: HomeAssistant):
+    """#18: UniFi Insights brings its Wi-Fi networks with a switch: it replaces the clients sensor of the same network,
+    and its other devices are left to the UniFi Network integration."""
+    unifi = _entry(hass, "unifi", "Home network")
+    home = _wlan_device(hass, unifi, "wlan1", "Home", "UniFi WLAN")
+    _uid_entity(hass, unifi, home, "sensor", "wlan_clients-wlan1", "home")
+    insights = _entry(hass, "unifi_insights", "UniFi Insights")
+    wifi = _wlan_device(hass, insights, "wifi_1", "WiFi: Home", "WiFi Network")
+    home_switch = _uid_entity(hass, insights, wifi, "switch", "site_1_wifi_switch", "wifi_home")
+    _uid_entity(hass, insights, wifi, "sensor", "site_1_client_count", "wifi_home_clients")
+    guest = _wlan_device(hass, insights, "wifi_2", "WiFi: Guest", "WiFi Network")
+    guest_switch = _uid_entity(hass, insights, guest, "switch", "site_2_wifi_switch", "wifi_guest")
+    camera = _device(hass, insights, "cam", "Doorbell", "G4 Doorbell", "Ubiquiti")
+    _uid_entity(hass, insights, camera, "sensor", "cam_uptime", "doorbell_uptime")
+    MockConfigEntry(domain=DOMAIN, options={**DEFAULTS, CONF_SOURCES: []}).add_to_hass(hass)
+    inv = async_inventory(hass)
+    assert inv.wifi == [home_switch, guest_switch]
+    assert inv.routers == [] and inv.switches == []
+
+
 async def test_a_box_chosen_in_the_options_stays_whatever_its_name(hass: HomeAssistant):
     box_entry = _entry(hass, "freebox", "Freebox")
     box = _device(hass, box_entry, "box", "Box UPS", "Freebox v9")
@@ -454,3 +500,16 @@ async def test_a_box_chosen_in_the_options_stays_whatever_its_name(hass: HomeAss
     ).add_to_hass(hass)
     inv = async_inventory(hass)
     assert inv.box is not None and inv.box["name"] == "Box UPS"
+
+
+async def test_wlans_of_the_same_name_that_are_distinct_networks(hass: HomeAssistant):
+    """Two WLAN switches of the same name in one UniFi entry, or the same name on two UniFi sites, stay apart."""
+    site_a = _entry(hass, "unifi", "Site A")
+    one = _uid_entity(hass, site_a, _wlan_device(hass, site_a, "w1", "Home", "UniFi WLAN"), "switch", "wlan-w1", "a1")
+    two = _uid_entity(hass, site_a, _wlan_device(hass, site_a, "w2", "Home", "UniFi WLAN"), "switch", "wlan-w2", "a2")
+    site_b = _entry(hass, "unifi", "Site B")
+    b = _uid_entity(
+        hass, site_b, _wlan_device(hass, site_b, "w3", "Home", "UniFi WLAN"), "sensor", "wlan_clients-w3", "b"
+    )
+    MockConfigEntry(domain=DOMAIN, options={**DEFAULTS, CONF_SOURCES: ["unifi"]}).add_to_hass(hass)
+    assert async_inventory(hass).wifi == [one, two, b]

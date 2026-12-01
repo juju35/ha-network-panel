@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.0 - 2026-12-01
+
+### Features
+- **UniFi Insights** is a new source, read for its Wi-Fi networks and their switches (its other devices are the UniFi Network integration's).
+
+### Fixes
+- UniFi (#18): with a read-only UniFi account (no WLAN control switch), each Wi-Fi network is now shown from its clients sensor, with its client count; the same Wi-Fi network read by both integrations, or listed twice by UniFi without two switches, is shown once, with its switch when there is one (networks of the same name on two UniFi sites, or with two switches, stay apart).
+- Wi-Fi & switches tab: the switch cards of a row have the same height, a switch's front panel no longer grows with its card, and switches show their model and firmware in the header like access points (their uptime moves to a chip).
+
 ## 1.4.2 - 2026-11-30
 
 ### Fixes
