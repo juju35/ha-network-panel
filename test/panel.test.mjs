@@ -441,3 +441,14 @@ test("leases: IP, vendor and Static badge from the configured sensors only", () 
   html = p.shadowRoot.innerHTML;
   assert.doesNotMatch(html, /<th>Vendor<\/th>|class="ins-badge"/);
 });
+
+test("a UniFi Wi-Fi network read from its clients sensor shows its count, without a switch (#18)", () => {
+  assert.equal(lib.networkWifiOn({ entity_id: "sensor.home", state: "4" }), true);
+  assert.equal(lib.networkWifiOn({ entity_id: "sensor.home", state: "unavailable" }), false);
+  assert.equal(lib.networkWifiOn({ entity_id: "switch.home", state: "off" }), false);
+  const p = panel([], { states: { ...states, "sensor.unifi_home": { entity_id: "sensor.unifi_home", state: "7", attributes: { friendly_name: "Home" } } } });
+  p._inv.wifi = ["sensor.unifi_home"];
+  const html = p._tab_wifi();
+  assert.match(html, /<b>Home<\/b><span class="s m"> · 7 devices<\/span>/);
+  assert.doesNotMatch(html, /data-arg="sensor\.unifi_home"/);
+});

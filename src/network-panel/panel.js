@@ -17,6 +17,7 @@ import {
   networkT,
   networkUptime,
   networkValue,
+  networkWifiOn,
 } from "./core.js";
 import { NETWORK_DNS_ART } from "./dns-art.js";
 import { networkBoxModel, networkBoxPicture, networkRouterPicture } from "./models.js";
@@ -39,7 +40,7 @@ export const NETWORK_SOURCE_NAMES = {
   huawei_lte: "Huawei LTE", starlink: "Starlink", swisscom: "Swisscom Internet-Box", sagemcom_fast: "Sagemcom F@st", zte_hyperbox: "ZTE Hyperbox",
   unifi: "UniFi Network", tplink_omada: "TP-Link Omada", tplink_deco: "TP-Link Deco", opnsense: "OPNsense", pfsense: "pfSense",
   asuswrt: "ASUSWRT", netgear: "NETGEAR", mikrotik: "MikroTik", keenetic_ndms2: "Keenetic", firewalla: "Firewalla", openwrt: "OpenWrt",
-  luci: "OpenWrt (LuCI)", ubus: "OpenWrt (ubus)", openwrt_ubus: "OpenWrt (openwrt_ubus)", eero: "eero", glinet: "GL.iNet", adguard: "AdGuard Home", pi_hole: "Pi-hole",
+  luci: "OpenWrt (LuCI)", ubus: "OpenWrt (ubus)", openwrt_ubus: "OpenWrt (openwrt_ubus)", eero: "eero", glinet: "GL.iNet", unifi_insights: "UniFi Insights", adguard: "AdGuard Home", pi_hole: "Pi-hole",
   speedtestdotnet: "Speedtest.net", speedtestdotcom: "Speedtest.net", fastdotcom: "Fast.com", reverse_proxy: "Reverse Proxy", nginx_proxy_manager: "Nginx Proxy Manager", npm: "Nginx Proxy Manager",
 };
 
@@ -540,7 +541,7 @@ export class NetworkPanel extends HTMLElement {
       box: box ? networkBoxPicture(box) : "",
       switches: (inv?.switches || []).map((s) => this._switchPorts(s)),
       router: inv ? networkRouterPicture(inv.routers[0]) : "",
-      wifi: (inv?.wifi || []).some((id) => networkOn(this._st(id))),
+      wifi: (inv?.wifi || []).some((id) => networkWifiOn(this._st(id))),
       online: online !== false,
     });
     return `<header class="banner">${scene}<div class="head">${this._narrow ? `<button class="menu" data-act="menu" aria-label="Menu">${networkIcon("menu")}</button>` : ""}<div class="ico">${networkIcon("lan")}</div><div class="htext"><div class="ttl">${networkEsc(this._t("title"))}${pill}</div><div class="sub">${networkEsc(sub)}</div></div><button class="hbtn" data-act="refresh" aria-label="${networkEsc(this._t("refresh"))}" title="${networkEsc(this._t("refresh"))}">${networkIcon("refresh")}</button></div></header>`;

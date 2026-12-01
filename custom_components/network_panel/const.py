@@ -1,7 +1,7 @@
 """Constants for the Network Panel integration."""
 
 DOMAIN = "network_panel"
-VERSION = "1.4.2"
+VERSION = "1.5.0"
 
 # Files served by the integration, and the sidebar panel (its own path, not /network_panel, so the frontend's panel
 # route never shadows the files)
@@ -45,10 +45,20 @@ ROUTER_PLATFORMS = (
     "eero",
     "glinet",
 )
+# Integrations read for their Wi-Fi networks only (UniFi Insights: its "WiFi Network" devices; its network devices are
+# the UniFi Network integration's)
+WIFI_PLATFORMS = ("unifi_insights",)
 DNS_PLATFORMS = ("adguard", "pi_hole")
 SPEED_PLATFORMS = ("speedtestdotnet", "speedtestdotcom", "fastdotcom")
 PROXY_PLATFORMS = ("reverse_proxy", "nginx_proxy_manager", "npm")
-SOURCE_PLATFORMS = (*BOX_PLATFORMS, *ROUTER_PLATFORMS, *DNS_PLATFORMS, *SPEED_PLATFORMS, *PROXY_PLATFORMS)
+SOURCE_PLATFORMS = (
+    *BOX_PLATFORMS,
+    *ROUTER_PLATFORMS,
+    *WIFI_PLATFORMS,
+    *DNS_PLATFORMS,
+    *SPEED_PLATFORMS,
+    *PROXY_PLATFORMS,
+)
 # Their names in the config flow (brand names: the same in every language)
 SOURCE_NAMES = {
     "freebox": "Freebox",
@@ -78,6 +88,7 @@ SOURCE_NAMES = {
     "openwrt_ubus": "OpenWrt (openwrt_ubus)",
     "eero": "eero",
     "glinet": "GL.iNet",
+    "unifi_insights": "UniFi Insights",
     "adguard": "AdGuard Home",
     "pi_hole": "Pi-hole",
     "speedtestdotnet": "Speedtest.net",
