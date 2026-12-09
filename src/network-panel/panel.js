@@ -726,4 +726,14 @@ export class NetworkPanel extends HTMLElement {
   }
 }
 
+// Home Assistant paints the custom panel's wrapper (ha-panel-custom) with the page color, as an inline style:
+// make it transparent, so the page background a theme sets (ha-panel-background) shows behind the panel.
+{
+  const connected = NetworkPanel.prototype.connectedCallback;
+  NetworkPanel.prototype.connectedCallback = function (...args) {
+    const wrapper = this.parentElement;
+    if (wrapper?.localName === "ha-panel-custom") wrapper.style.backgroundColor = "transparent";
+    return connected?.apply(this, args);
+  };
+}
 if (!customElements.get("network-panel")) customElements.define("network-panel", NetworkPanel);
