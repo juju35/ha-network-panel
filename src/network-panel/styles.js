@@ -1,7 +1,7 @@
 // The panel's stylesheet: the ha-* card charter (illustrated banner, pill tabs, rounded tiles with a soft shadow, big
 // numbers, outlined buttons, status pills), on Home Assistant's theme variables so a dark theme stays readable.
 export const NETWORK_PANEL_STYLE = `
-:host { display:block; min-height:100vh; background:var(--primary-background-color); color:var(--primary-text-color);
+:host { display:block; min-height:100vh; background:transparent; color:var(--primary-text-color);
   font-family:var(--ha-font-family-body, Roboto, "Segoe UI", Helvetica, Arial, sans-serif);
   --nw-accent:#2f6fde; --nw-ok:#1e8e5a; --nw-warn:#c77700; --nw-bad:#d93838; --nw-idle:#8a929c;
   --nw-tile:var(--card-background-color, #fff); --nw-soft:color-mix(in srgb, var(--primary-text-color, #1f2328) 7%, var(--nw-tile));
