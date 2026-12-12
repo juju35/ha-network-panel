@@ -1,7 +1,7 @@
 """Constants for the Network Panel integration."""
 
 DOMAIN = "network_panel"
-VERSION = "1.5.4"
+VERSION = "1.6.0"
 
 # Files served by the integration, and the sidebar panel (its own path, not /network_panel, so the frontend's panel
 # route never shadows the files)
@@ -49,7 +49,9 @@ ROUTER_PLATFORMS = (
 # the UniFi Network integration's)
 WIFI_PLATFORMS = ("unifi_insights",)
 DNS_PLATFORMS = ("adguard", "pi_hole")
-SPEED_PLATFORMS = ("speedtestdotnet", "speedtestdotcom", "fastdotcom")
+# UniFi WAN (holdestmade/Unifi-WAN): the speed test run by the UniFi gateway itself, not limited by the link of the
+# Home Assistant host; preferred when it has a result
+SPEED_PLATFORMS = ("unifi_wan", "speedtestdotnet", "speedtestdotcom", "fastdotcom")
 PROXY_PLATFORMS = ("reverse_proxy", "nginx_proxy_manager", "npm")
 SOURCE_PLATFORMS = (
     *BOX_PLATFORMS,
@@ -91,6 +93,7 @@ SOURCE_NAMES = {
     "unifi_insights": "UniFi Insights",
     "adguard": "AdGuard Home",
     "pi_hole": "Pi-hole",
+    "unifi_wan": "UniFi WAN",
     "speedtestdotnet": "Speedtest.net",
     "speedtestdotcom": "Speedtest.net",
     "fastdotcom": "Fast.com",

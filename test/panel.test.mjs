@@ -452,3 +452,19 @@ test("a UniFi Wi-Fi network read from its clients sensor shows its count, withou
   assert.match(html, /<b>Home<\/b><span class="s m"> · 7 devices<\/span>/);
   assert.doesNotMatch(html, /data-arg="sensor\.unifi_home"/);
 });
+
+test("the internet link follows the box's connection state, not its Wi-Fi (#26)", () => {
+  const st = (state) => ({ state, attributes: {} });
+  const p = panel([], {
+    states: { ...states, "sensor.fbx_connection_state": st("up"), "binary_sensor.fbx_wan": st("off"), "switch.fbx_wifi": st("off") },
+  });
+  p._inv.box = { ...p._inv.box, entities: { ...p._inv.box.entities, link: "sensor.fbx_connection_state", wan: "binary_sensor.fbx_wan" }, wifi: ["switch.fbx_wifi"] };
+  assert.equal(p._online(), true, "up, even with the WAN sensor and the Wi-Fi off");
+  p._hass.states = { ...p._hass.states, "sensor.fbx_connection_state": st("down") };
+  assert.equal(p._online(), false);
+  // Going up, unknown or unavailable: the other sensors decide
+  p._hass.states = { ...p._hass.states, "sensor.fbx_connection_state": st("going_up"), "binary_sensor.fbx_wan": st("on") };
+  assert.equal(p._online(), true);
+  p._hass.states = { ...p._hass.states, "sensor.fbx_connection_state": st("unavailable"), "binary_sensor.fbx_wan": st("off") };
+  assert.equal(p._online(), false);
+});

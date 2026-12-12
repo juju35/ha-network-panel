@@ -18,6 +18,7 @@ import re
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -77,6 +78,13 @@ SLOTS: dict[str, tuple[str, str | None, re.Pattern[str]]] = {
         re.compile(r"(?<!down)up|_tx\b|rate_tx|sent|upload|kb_s_sent|stream_up|outbytes", re.IGNORECASE),
     ),
     "wan": ("binary_sensor", "connectivity", re.compile(r"wan|connect|link|internet|status", re.IGNORECASE)),
+    # The state of the internet connection as a word (Freebox connection_state: up, down, going_up…): read before the
+    # WAN binary sensor, so that nothing else (the box's Wi-Fi switched off) is taken for the link
+    "link": (
+        "sensor",
+        None,
+        re.compile(r"connection_state$|connection_status$|internet_state$|internet_status$", re.IGNORECASE),
+    ),
     "uptime": ("sensor", None, re.compile(r"uptime|boot|last_restart|sys_uptime", re.IGNORECASE)),
     "ip": ("sensor", None, re.compile(r"external_ip(v4)?$|wan_ip|public_ip|ip_address$", re.IGNORECASE)),
     "clients": ("sensor", None, re.compile(r"clients|connected_devices|devices_connected|^devices$", re.IGNORECASE)),
@@ -247,10 +255,12 @@ def _kind(platform: str, device: dr.DeviceEntry, switches: set[str]) -> str:
         return "switch"
     if POWER_RE.search(text):
         return "power"
-    if SWITCH_RE.search(text):
-        return "switch"
+    # A box integration makes a device per host it tracks: "Meross Smart Switch", "Nintendo Switch"… are hosts, not
+    # network switches. Only the box itself is kept (box_id); a real switch it tracks is picked in the options.
     if platform in BOX_PLATFORMS:
         return "box"
+    if SWITCH_RE.search(text):
+        return "switch"
     if AP_RE.search(text):
         return "ap"
     return "router"
@@ -281,6 +291,35 @@ def _device(platform: str, device: dr.DeviceEntry, entities: list[er.RegistryEnt
             and (FAN_RE.search(_key(e)) or FAN_RE.search(_object_id(e)))
         ],
     )
+
+
+# UniFi WAN's gateway-wide speed test, by unique id ("<entry id>_<key>"): never its live WAN traffic (download, upload)
+# nor the per-WAN results of a multi-WAN gateway ("<entry id>_wan2_speedtest_down")
+UNIFI_WAN_SPEED = {"download": "speedtest_down", "upload": "speedtest_up", "ping": "speedtest_ping"}
+UNIFI_WAN_BUTTON = "run_speedtest"
+
+
+def _unifi_wan_speed(
+    hass: HomeAssistant, entry: ConfigEntry, entities: list[er.RegistryEntry]
+) -> dict[str, Any] | None:
+    """The speed test source of UniFi WAN, with "result": whether its download sensor holds a measure."""
+    by_uid = {e.unique_id: e for e in entities}
+    found = {
+        slot: by_uid[uid].entity_id
+        for slot, key in UNIFI_WAN_SPEED.items()
+        if (uid := f"{entry.entry_id}_{key}") in by_uid and by_uid[uid].domain == "sensor"
+    }
+    if "download" not in found:
+        return None
+    button = by_uid.get(f"{entry.entry_id}_{UNIFI_WAN_BUTTON}")
+    state = hass.states.get(found["download"])
+    return {
+        "platform": "unifi_wan",
+        "title": entry.title,
+        "entities": found,
+        "button": button.entity_id if button and button.domain == "button" else None,
+        "result": state is not None and state.state not in ("unknown", "unavailable", ""),
+    }
 
 
 def _first(entities: list[er.RegistryEntry], domain: str, slots: dict[str, re.Pattern[str]]) -> dict[str, str]:
@@ -426,6 +465,7 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
             if not e.disabled_by and (entry_id is None or e.config_entry_id == entry_id)
         ]
 
+    unifi_wan_speed: dict[str, Any] | None = None
     for platform in SOURCE_PLATFORMS:
         if platform not in chosen:
             continue
@@ -457,6 +497,15 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
                 continue
             if platform in SPEED_PLATFORMS:
                 if inv.speed is None:
+                    speed = _unifi_wan_speed(hass, entry, entry_entities) if platform == "unifi_wan" else None
+                    if platform == "unifi_wan":
+                        # The gateway's test when it has a result, else the next speed test source (kept as a
+                        # fallback when there is none)
+                        if speed and not speed.pop("result"):
+                            unifi_wan_speed = unifi_wan_speed or speed
+                        elif speed:
+                            inv.speed = speed
+                        continue
                     inv.speed = {
                         "platform": platform,
                         "title": entry.title,
@@ -521,6 +570,10 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
                 for wifi in item.wifi:
                     if wifi not in inv.wifi:
                         inv.wifi.append(wifi)
+
+    # UniFi WAN without a result yet, and no other speed test: its gateway's test all the same
+    if inv.speed is None and unifi_wan_speed is not None:
+        inv.speed = unifi_wan_speed
 
     # Without a chosen box (or when it is not found), the first box found is the box; with one, the box found
     # automatically stays in view as an upstream router (an ISP box in front of a firewall, say)
