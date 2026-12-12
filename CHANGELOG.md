@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.3 - 2026-12-12
+
+### Fixes
+- **Outlined buttons and underlined tabs, as in the other ha-\* panels and cards**: the panel buttons (Run a test, filters, the Cancel / Confirm of the confirmation) are no longer filled — an outline on a see-through face, tinted lightly on hover; the main action is outlined in the accent color, a risky one in red. The tabs are plain text with the active one underlined (no filled pill), the confirmation opens at the top of the panel instead of its middle, and the tiles take the 10 px radius of the other tiles.
+
 ## 1.5.2 - 2026-12-09
 
 ### Fixes
