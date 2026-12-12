@@ -7,6 +7,8 @@ import "./switch.js";
 import "./scene.js";
 import "./dns-art.js";
 import "./styles.js";
+import "./fold-css.js";
+import "./fold.js";
 import "./panel.js";
 import "./rich.js";
 // The assembled module's own exports (the other `export`s only join the modules)
