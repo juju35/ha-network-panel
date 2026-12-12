@@ -23,6 +23,7 @@ import { NETWORK_DNS_ART } from "./dns-art.js";
 import { networkBoxModel, networkBoxPicture, networkRouterPicture } from "./models.js";
 import { networkSceneSvg } from "./scene.js";
 import { NETWORK_PANEL_STYLE } from "./styles.js";
+import { networkPanelFold } from "./fold.js";
 import { networkChassisSvg, networkPortState, networkPortsByName } from "./switch.js";
 
 // Material Design icon paths (mdi:lan, refresh, menu, web, chevron)
@@ -462,12 +463,56 @@ export class NetworkPanel extends HTMLElement {
     this._sig = sig;
     const focused = this.shadowRoot.activeElement?.dataset?.act === "search";
     const caret = focused ? this.shadowRoot.activeElement.selectionStart : null;
+    const folded = Boolean(this.hasAttribute?.("pf-folded"));
     this.shadowRoot.innerHTML = `<style>${NETWORK_PANEL_STYLE}</style>${this._html()}`;
+    this._attachFold(folded);
     if (focused) {
       const input = this.shadowRoot.querySelector('[data-act="search"]');
       input?.focus();
       if (caret !== null) input?.setSelectionRange?.(caret, caret);
     }
+  }
+
+  connectedCallback() {
+    if (!this._fold && this.shadowRoot?.querySelector?.(".banner")) this._attachFold();
+  }
+
+  disconnectedCallback() {
+    this._fold?.detach();
+    this._fold = null;
+  }
+
+  /**
+   * The top bar folds on scroll into one sticky bar with the tabs as icon pills, as on the other ha-* panels (see
+   * networkPanelFold). Attached again after every render (the page is rewritten), folded straight away if it was.
+   */
+  _attachFold(folded = false) {
+    this._fold?.detach();
+    this._fold = networkPanelFold(this, {
+      top: ".banner",
+      tabs: ".tabs",
+      tab: ".tab",
+      key: (b) => b.dataset.arg,
+      icons: {
+        overview: "mdi:view-dashboard-outline",
+        internet: "mdi:web",
+        devices: "mdi:devices",
+        insights: "mdi:chart-timeline-variant",
+        wifi: "mdi:wifi",
+        dns: "mdi:dns",
+        speed: "mdi:speedometer",
+        proxy: "mdi:server-network",
+        settings: "mdi:cog",
+      },
+      name: ".banner .ttl .tn",
+      sub: ".banner .sub",
+      icon: ".banner .ico",
+      status: ".banner .ttl .pill",
+      acts: ".banner .hbtn",
+      accent: "var(--nw-accent)",
+      folded,
+      menu: () => ({ hass: this._hass, narrow: this._narrow, show: true }),
+    });
   }
 
   _tabs() {
@@ -485,8 +530,8 @@ export class NetworkPanel extends HTMLElement {
     if (!this._inv) return `${head}<div class="body"><div class="c empty">${networkEsc(this._t("loading"))}</div></div>`;
     const tabs = this._tabs();
     if (!tabs.includes(this._tab)) this._tab = "overview";
-    const bar = `<nav class="tabs">${tabs
-      .map((tab) => `<button class="tab${tab === this._tab ? " on" : ""}" data-act="tab" data-arg="${tab}">${networkEsc(this._t(`tab_${tab}`))}</button>`)
+    const bar = `<nav class="tabs" role="tablist">${tabs
+      .map((tab) => `<button class="tab${tab === this._tab ? " on" : ""}" data-act="tab" data-arg="${tab}" role="tab" aria-selected="${tab === this._tab}">${networkEsc(this._t(`tab_${tab}`))}</button>`)
       .join("")}</nav>`;
     const body = this[`_tab_${this._tab}`]();
     return `${head}${bar}<div class="body">${body}</div>${this._askHtml()}`;
@@ -544,7 +589,7 @@ export class NetworkPanel extends HTMLElement {
       wifi: (inv?.wifi || []).some((id) => networkWifiOn(this._st(id))),
       online: online !== false,
     });
-    return `<header class="banner">${scene}<div class="head">${this._narrow ? `<button class="menu" data-act="menu" aria-label="Menu">${networkIcon("menu")}</button>` : ""}<div class="ico">${networkIcon("lan")}</div><div class="htext"><div class="ttl">${networkEsc(this._t("title"))}${pill}</div><div class="sub">${networkEsc(sub)}</div></div><button class="hbtn" data-act="refresh" aria-label="${networkEsc(this._t("refresh"))}" title="${networkEsc(this._t("refresh"))}">${networkIcon("refresh")}</button></div></header>`;
+    return `<header class="banner">${scene}<div class="head">${this._narrow ? `<button class="menu" data-act="menu" aria-label="Menu">${networkIcon("menu")}</button>` : ""}<div class="ico">${networkIcon("lan")}</div><div class="htext"><div class="ttl"><span class="tn">${networkEsc(this._t("title"))}</span>${pill}</div><div class="sub">${networkEsc(sub)}</div></div><button class="hbtn" data-act="refresh" aria-label="${networkEsc(this._t("refresh"))}" title="${networkEsc(this._t("refresh"))}">${networkIcon("refresh")}</button></div></header>`;
   }
 
   _empty(key) {
