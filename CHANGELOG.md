@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.0 - 2026-12-12
+
+### Features
+- **Speed: UniFi WAN** ([holdestmade/Unifi-WAN](https://github.com/holdestmade/Unifi-WAN)) is a new speed test source: the test run by the UniFi gateway itself (download, upload, ping), not limited by the link of the Home Assistant host. Its gateway-wide results are read by unique id, never its live WAN traffic nor the per-WAN results of a multi-WAN gateway; **Run a test** presses its *Run UniFi Speedtest* button. It is preferred when it has a result, then Speedtest.net and Fast.com as before; a source list already chosen in the options is left as it is (add UniFi WAN to it) (#25).
+
+### Fixes
+- **Network chain: hosts named "switch"**: a device the internet box tracks (Freebox, Livebox, FRITZ!Box…) is no longer shown as a network switch because its name says *switch* (a Meross Smart Switch, a Nintendo Switch); only the box itself is kept from a box integration, and a real switch it tracks can still be picked in the options (#27).
+- **Internet state**: the box's connection state sensor (the Freebox's `connection_state`: up, down) now decides whether internet is up, before any other sensor: a Freebox with its Wi-Fi switched off is no longer shown *Internet down* while its connection is up (#26).
+
 ## 1.5.4 - 2026-12-12
 
 ### Fixes

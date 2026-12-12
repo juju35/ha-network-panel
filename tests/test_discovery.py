@@ -128,6 +128,44 @@ async def test_box_not_taken_from_a_tracked_host(hass: HomeAssistant):
     assert not inv.routers and not inv.switches
 
 
+async def test_box_hosts_named_switch_are_not_switches(hass: HomeAssistant):
+    """The Freebox tracks a Wi-Fi light switch, a games console: hosts, not network switches (#27). A real switch the
+    box tracks is still shown when picked in the options."""
+    box_entry = _entry(hass, "freebox", "Freebox")
+    box = _device(hass, box_entry, "box", "Freebox Delta", "Freebox v7 (r1)", "Freebox SAS")
+    _entity(hass, box_entry, box, "sensor", "freebox_download_speed", key="download_rate", device_class="data_rate")
+    hosts = []
+    for ident, name, model in (
+        ("meross", "Meross Smart Switch", "mss710 4.0.0"),
+        ("console", "Nintendo Switch", ""),
+        ("gs308", "Office switch", "GS308E"),
+    ):
+        host = _device(hass, box_entry, ident, name, model)
+        dr.async_get(hass).async_update_device(host.id, via_device_id=box.id)
+        _entity(hass, box_entry, host, "device_tracker", f"{ident}_tracker")
+        hosts.append(host)
+
+    inv = async_inventory(hass)
+    assert inv.box["name"] == "Freebox Delta"
+    assert inv.switches == []
+
+    MockConfigEntry(domain=DOMAIN, options={**DEFAULTS, CONF_SWITCHES: [hosts[2].id]}).add_to_hass(hass)
+    assert [s["name"] for s in async_inventory(hass).switches] == ["Office switch"]
+
+
+async def test_box_connection_state(hass: HomeAssistant):
+    """The Freebox's connection_state sensor (up / down) is the internet link, whatever its Wi-Fi does (#26)."""
+    box_entry = _entry(hass, "freebox", "Freebox")
+    box = _device(hass, box_entry, "box", "Freebox Delta", "Freebox v7 (r1)", "Freebox SAS")
+    link = _entity(hass, box_entry, box, "sensor", "freebox_connection_state")
+    conn = _entity(hass, box_entry, box, "sensor", "freebox_connection_type")
+    _entity(hass, box_entry, box, "switch", "freebox_wifi", key="wifi_state")
+
+    inv = async_inventory(hass)
+    assert inv.box["entities"]["link"] == link
+    assert inv.box["entities"]["connection"] == conn
+
+
 async def test_dns_speed_and_proxy(hass: HomeAssistant):
     adguard = _entry(hass, "adguard", "AdGuard Home")
     dev = _device(hass, adguard, "adg", "AdGuard Home")
@@ -513,3 +551,51 @@ async def test_wlans_of_the_same_name_that_are_distinct_networks(hass: HomeAssis
     )
     MockConfigEntry(domain=DOMAIN, options={**DEFAULTS, CONF_SOURCES: ["unifi"]}).add_to_hass(hass)
     assert async_inventory(hass).wifi == [one, two, b]
+
+
+def _wan_entity(hass, entry, domain, key, object_id, device_class=None):
+    return (
+        er.async_get(hass)
+        .async_get_or_create(
+            domain,
+            entry.domain,
+            f"{entry.entry_id}_{key}",
+            config_entry=entry,
+            suggested_object_id=object_id,
+            original_device_class=device_class,
+        )
+        .entity_id
+    )
+
+
+async def test_unifi_wan_speed_test(hass: HomeAssistant):
+    """UniFi WAN: the gateway's own speed test (by unique id, never its live traffic nor a per-WAN result), preferred
+    over Speedtest.net when it has a result (#25)."""
+    gw = _entry(hass, "unifi_wan", "UDM Pro")
+    _wan_entity(hass, gw, "sensor", "wan_download", "unifi_wan_download", "data_rate")
+    down = _wan_entity(hass, gw, "sensor", "speedtest_down", "unifi_speedtest_download", "data_rate")
+    up = _wan_entity(hass, gw, "sensor", "speedtest_up", "unifi_speedtest_upload", "data_rate")
+    ping = _wan_entity(hass, gw, "sensor", "speedtest_ping", "unifi_speedtest_ping", "duration")
+    _wan_entity(hass, gw, "sensor", "wan2_speedtest_down", "unifi_wan2_speedtest_download", "data_rate")
+    _wan_entity(hass, gw, "button", "run_speedtest_wan2", "run_unifi_speedtest_wan2")
+    run = _wan_entity(hass, gw, "button", "run_speedtest", "run_unifi_speedtest")
+    st = _entry(hass, "speedtestdotnet", "SpeedTest")
+    _wan_entity(hass, st, "sensor", "download", "speedtest_download", "data_rate")
+
+    # No result yet: the other speed test
+    hass.states.async_set(down, "unknown")
+    assert async_inventory(hass).speed["platform"] == "speedtestdotnet"
+
+    hass.states.async_set(down, "2310.5")
+    speed = async_inventory(hass).speed
+    assert speed == {
+        "platform": "unifi_wan",
+        "title": "UDM Pro",
+        "entities": {"download": down, "upload": up, "ping": ping},
+        "button": run,
+    }
+
+    # Alone without a result: still shown
+    MockConfigEntry(domain=DOMAIN, options={**DEFAULTS, CONF_SOURCES: ["unifi_wan"]}).add_to_hass(hass)
+    hass.states.async_set(down, "unknown")
+    assert async_inventory(hass).speed["platform"] == "unifi_wan"

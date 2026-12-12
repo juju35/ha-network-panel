@@ -546,6 +546,10 @@ export class NetworkPanel extends HTMLElement {
   _online() {
     const box = this._inv?.box;
     if (!box) return null;
+    // The connection's own state (Freebox connection_state) first: up or down, else (going up, unknown) the others
+    const link = this._st(box.entities.link);
+    if (link && NETWORK_HOST_OK.test(link.state)) return true;
+    if (link && NETWORK_HOST_BAD.test(link.state) && link.state !== "unavailable") return false;
     const wan = this._st(box.entities.wan);
     if (wan) return networkOn(wan);
     const down = this._st(box.entities.rate_down);
