@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.1 - 2026-12-15
+
+### Fixes
+- Overview and banner: with UniFi, the switches and access points now follow their real uplinks read from the optional UniFi Insights topology (gateway → switch → access point branches), and the banner draws the gateway before the switch rack. Without Insights, or for other brands, nothing changes (#34).
+
 ## 1.8.0 - 2026-12-13
 
 ### Features
