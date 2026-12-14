@@ -453,6 +453,54 @@ test("a UniFi Wi-Fi network read from its clients sensor shows its count, withou
   assert.doesNotMatch(html, /data-arg="sensor\.unifi_home"/);
 });
 
+test("Wi-Fi matches UniFi peers and WLAN counts without changing controls or guessing ports", async () => {
+  const mac = (n) => ({ connections: [["mac", `02:00:00:00:00:0${n}`]] });
+  const gear = (id, kind) => ({ id, kind, name: id, platform: "unifi", ports: [], entities: {}, wifi: [] });
+  const entities = {}, readings = {};
+  const add = (entity_id, device_id, state, platform, unit_of_measurement) => {
+    entities[entity_id] = { device_id, platform };
+    readings[entity_id] = { entity_id, state, attributes: { friendly_name: "Guest Enabled", unit_of_measurement } };
+  };
+  add("switch.guest", "wlan", "on", "unifi");
+  add("sensor.guest_clients", "wlan", "0", "unifi");
+  add("sensor.ap_wireless_clients", "peer", "12", "unifi_insights");
+  add("sensor.rack_total_poe_power", "rack", "13.2", "unifi_insights", "W");
+  const ports = [{ idx: 2, state: "DOWN" }, { idx: 1, state: "UP" }];
+  const snapshot = {
+    nodes: [
+      { id: "s", ha_device_id: "rack", kind: "switch", port_inventory: { status: "ok", ports } },
+      { id: "a", ha_device_id: "peer", kind: "access_point" },
+    ],
+    edges: [{ source: "a", target: "s" }],
+  };
+  const p = panel([], {
+    states: readings, entities, config: { components: ["unifi_insights"] },
+    devices: { wlan: { model: "UniFi WLAN", name: "Guest" }, radio: mac(1), peer: mac(1), rack: mac(2), core: mac(2) },
+    callWS: async ({ type }) => type.endsWith("/sources") ? [{ entry_id: "entry", sites: [{ id: "site" }] }] : snapshot,
+  });
+  p._inv = { routers: [gear("radio", "ap"), gear("gateway", "router")], switches: [gear("core", "switch")], wifi: ["switch.guest"] };
+  await p._wifiSites(p._inv);
+  const html = p._tab_wifi();
+  assert.match(html, />gateway<.*>core<.*>radio</s);
+  assert.match(html, /13\.2 W/);
+  assert.match(html, /12 devices/);
+  assert.match(html, /<b>Guest<\/b>.*0 devices.*data-arg="switch.guest"/s);
+  assert.equal(html.match(/class="hs-slot"/g).length, 2);
+  assert.match(html, /1 \/ 2/);
+  snapshot.nodes[0].port_inventory.status = "stale";
+  assert.doesNotMatch(p._tab_wifi(), /class="hs-slot"|1 \/ 2/);
+});
+
+test("non-UniFi Wi-Fi cards do not request topology, even with Insights installed", () => {
+  const requests = [];
+  const p = panel([], { config: { components: ["unifi_insights"] }, callWS: async ({ type }) => requests.push(type) });
+  p._inv.routers = p._inv.routers.map(d => ({ ...d, platform: "omada" }));
+  p._inv.switches = p._inv.switches.map(d => ({ ...d, platform: "snmp" }));
+  const html = p._tab_wifi();
+  assert.ok(html.includes(p._switchCard(p._inv.switches[0], 0)));
+  assert.ok(!requests.some(type => type.startsWith("unifi_insights/")));
+});
+
 test("the internet link follows the box's connection state, not its Wi-Fi (#26)", () => {
   const st = (state) => ({ state, attributes: {} });
   const p = panel([], {

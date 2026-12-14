@@ -7,6 +7,7 @@ import { networkBoxModel, networkBoxPicture, networkRouterPicture } from "./mode
 import { NETWORK_DNS_ART } from "./dns-art.js";
 import { NetworkPanel, networkBytes, networkHttp, networkIcon, networkLeases, networkName, networkTrackers, networkVlanOf } from "./panel.js";
 import { networkChassisSvg } from "./switch.js";
+import { wifiCards, wifiDetails } from "./wifi.js";
 
 /** A sparkline of the last 24 hours behind a tile, scaled on `max` (else the series' own maximum). */
 export const networkSpark = (points, max = null, end = Date.now()) => {
@@ -312,10 +313,15 @@ Object.assign(NetworkPanel.prototype, {
 
   // ----- Wi-Fi & switches -----
 
-  _switchCard(sw, i) {
+  _switchCard(sw, i, extra) {
     const lang = this._lang;
     const e = sw.entities;
-    const ports = this._switchPorts(sw);
+    const fallback = this._switchPorts(sw);
+    const namedPorts = new Map(fallback.filter(p => p.watched).map(p => [p.label, p]));
+    const ports = extra?.ports?.length ? extra.ports.map(p => {
+      const saved = namedPorts.get(p.label);
+      return saved ? { ...p, watched: true, title: saved.title } : p;
+    }) : fallback;
     const active = ports.filter((p) => p.state === "up").length;
     const watched = ports.filter((p) => p.state === "down" && p.watched).length;
     const up = networkUptime(this._st(e.uptime), this._now());
@@ -325,13 +331,25 @@ Object.assign(NetworkPanel.prototype, {
     // access point's card)
     const chips = [up !== null ? this._chip(this._t("online_since", { time: networkDuration(lang, up) })) : "", ...named.map((p) => this._chip(`${p.label} · ${p.title}`, p.state === "up" ? "ok" : p.state === "down" ? "bad" : ""))].join("");
     const names = chips ? `<div class="chips pnames">${chips}</div>` : "";
+    const complete = ports.length && !(extra?.ports?.length && ports.some(p => p.state === "unknown"));
+    const metrics = [];
+    if (extra) {
+      for (const [id, label, unit] of [[e.cpu, this._t("cpu"), "%"], [e.ram, this._t("ram"), "%"], [e.temperature || sw.temps?.[0], this._t("temperature"), "°C"], [extra.poe, "PoE", "W"]]) {
+        const st = this._st(id);
+        const value = networkValue(st);
+        const actual = st?.attributes?.unit_of_measurement;
+        if (value !== null && (actual === unit || (unit === "°C" && actual === "°F"))) metrics.push(this._gauge(id, label, `${networkNum(lang, value, 1)} ${actual}`));
+      }
+    }
     const tiles = [
-      `<div class="g ${watched ? "warn" : ""}"><span class="gl">${networkEsc(this._t("ports_up"))}</span><b>${ports.length ? `${active} / ${ports.length}` : "—"}</b>${watched ? `<span class="gl">${networkEsc(this._watchedLabel(ports, watched))}</span>` : ""}</div>`,
+      `<div class="g ${watched ? "warn" : ""}"><span class="gl">${networkEsc(this._t("ports_up"))}</span><b>${complete ? `${active} / ${ports.length}` : "—"}</b>${watched ? `<span class="gl">${networkEsc(this._watchedLabel(ports, watched))}</span>` : ""}</div>`,
+      ...metrics,
       this._traffic(e.rate_down, e.rx_total, `↓ ${this._t("received")}`),
       this._traffic(e.rate_up, e.tx_total, `↑ ${this._t("sent")}`),
     ].join("");
     const power = this._st(e.power) ? `<div class="r" style="margin-top:10px"><span class="s m">${networkEsc(this._t("power"))}</span>${this._toggleSw(e.power, sw.name)}</div>` : "";
-    return `<div class="c swc"><div class="h"><span>${networkEsc(sw.name)}</span><span class="s m">${networkEsc([sw.model, sw.sw_version ? `${this._t("firmware")} ${sw.sw_version}` : ""].filter(Boolean).join(" · "))}</span></div>${networkChassisSvg(ports, `tab${i}`)}${names}<div class="gs">${tiles}</div>${power}</div>`;
+    const chassis = extra && !ports.length ? "" : networkChassisSvg(ports, `tab${i}`);
+    return `<div class="c swc"><div class="h"><span>${networkEsc(sw.name)}</span><span class="s m">${networkEsc([sw.model, sw.sw_version ? `${this._t("firmware")} ${sw.sw_version}` : ""].filter(Boolean).join(" · "))}</span></div>${chassis}${names}<div class="gs">${tiles}</div>${power}</div>`;
   },
 
   /** A switch's traffic: its rate, else its counter. Byte units are scaled; every other unit is preserved. */
@@ -343,7 +361,7 @@ Object.assign(NetworkPanel.prototype, {
     return v === null ? "" : this._gauge(total, label, networkBytes(this._lang, v, st.attributes?.unit_of_measurement));
   },
 
-  _apCard(r) {
+  _apCard(r, extra) {
     const lang = this._lang;
     const e = r.entities;
     // Offline when none of its entities reads
@@ -351,7 +369,7 @@ Object.assign(NetworkPanel.prototype, {
       const st = this._st(id);
       return st && st.state !== "unavailable";
     });
-    const clients = networkValue(this._st(e.clients));
+    const clients = networkValue(this._st(extra?.count || e.clients));
     const u = this._st(e.update);
     const up = networkUptime(this._st(e.uptime), this._now());
     const cpu = networkValue(this._st(e.cpu));
@@ -360,7 +378,7 @@ Object.assign(NetworkPanel.prototype, {
     const chips = [
       this._chip(this._t(online ? "online" : "offline"), online ? "ok" : "bad"),
       u?.state === "on" ? this._chip(this._t("firmware_update", { v: u.attributes?.latest_version || "" }), "warn") : "",
-      clients !== null && clients > 0 ? this._chip(this._t("clients_n", { n: networkNum(lang, clients) })) : "",
+      clients !== null && (clients > 0 || extra?.count) ? this._chip(this._t("clients_n", { n: networkNum(lang, clients) })) : "",
       up !== null ? this._chip(this._t("online_since", { time: networkDuration(lang, up) })) : "",
     ].join("");
     const tiles = [
@@ -373,9 +391,34 @@ Object.assign(NetworkPanel.prototype, {
     return `<div class="c"><div class="h"><span>${networkEsc(r.name)}</span><span class="s m">${networkEsc([r.model, r.sw_version ? `${this._t("firmware")} ${r.sw_version}` : ""].filter(Boolean).join(" · "))}</span></div><div class="dhead sm"><div class="dpic sm"><img src="${networkEsc(networkRouterPicture(r))}" alt=""></div><div class="grow chips">${chips}</div><div class="chips">${btns}</div></div>${tiles ? `<div class="gs">${tiles}</div>` : ""}</div>`;
   },
 
+  // Read only infrastructure, at most once a minute while the Wi-Fi tab is rendered.
+  // A refresh replaces the inventory, invalidating pending responses and cached ports.
+  async _wifiSites(inv) {
+    if (!this._hass.config?.components?.includes("unifi_insights")) return;
+    const previous = this._wifiRequest;
+    if (previous?.inv === inv && Date.now() - previous.at < 60000) return;
+    const request = { inv, at: Date.now(), sites: previous?.inv === inv ? previous.sites : [] };
+    this._wifiRequest = request;
+    try {
+      const sources = await this._hass.callWS({ type: "unifi_insights/topology/sources" });
+      if (this._inv !== inv || this._wifiRequest !== request) return;
+      const responses = await Promise.allSettled(sources.flatMap(({ entry_id, sites }) =>
+        sites.map(site => this._hass.callWS({ type: "unifi_insights/topology/get", entry_id, site_id: site.id, max_clients: 0 }))));
+      request.sites = responses.filter(r => r.status === "fulfilled").map(r => r.value);
+    } catch {
+      request.sites = [];
+    }
+    if (this._wifiRequest === request && this._inv === inv && this._tab === "wifi" && this.isConnected) this._render(true);
+  },
+
   _tab_wifi() {
     const inv = this._inv;
     this._fetch24();
+    const details = wifiDetails(inv, this._hass);
+    this._wifiDetails = details;
+    if (details.equipment.size) this._wifiSites(inv);
+    const sites = this._wifiRequest?.inv === inv && this._hass.config?.components?.includes("unifi_insights") ? this._wifiRequest.sites : [];
+    const cards = wifiCards(inv, details, sites, this._hass.states);
     const trackers = networkTrackers(this._hass.states).filter((s) => s.state === "home");
     const ssidClients = (st) => {
       const n = networkName(st, this).toLowerCase();
@@ -389,15 +432,23 @@ Object.assign(NetworkPanel.prototype, {
             const owners = [inv.box, ...inv.routers].filter((d) => d?.wifi?.includes(id)).map((d) => d.name);
             // A clients sensor (UniFi without admin rights) is the count itself, and has no switch to toggle
             const sensor = id.startsWith("sensor.");
-            const n = sensor ? (networkValue(st) ?? 0) : ssidClients(st);
-            return `<div class="arow"><span class="d ${on ? "ok" : ""}"></span><span class="grow"><b>${networkEsc(networkName(st, this) || id)}</b><span class="s m"> · ${networkEsc([owners.join(", "), on ? (n ? this._t("clients_n", { n: networkNum(this._lang, n) }) : this._t("state_on")) : this._t("state_off")].filter(Boolean).join(" · "))}</span></span>${sensor ? "" : this._toggleSw(id)}</div>`;
+            const wlan = details.wlans.get(id);
+            const label = networkName(st, this);
+            const name = label === st?.attributes?.friendly_name ? wlan?.name || label : label;
+            const count = sensor ? networkValue(st) : networkValue(this._st(wlan?.count));
+            const n = count ?? (wlan ? trackers.filter(t => (t.attributes.essid || t.attributes.ssid) === name).length : ssidClients(st));
+            const status = n || (wlan && count !== null) ? this._t("clients_n", { n: networkNum(this._lang, n) }) : this._t("state_on");
+            return `<div class="arow"><span class="d ${on ? "ok" : ""}"></span><span class="grow"><b>${networkEsc(name || id)}</b><span class="s m"> · ${networkEsc([owners.join(", "), on ? status : this._t("state_off")].filter(Boolean).join(" · "))}</span></span>${sensor ? "" : this._toggleSw(id)}</div>`;
           })
           .join("")}</div></div>`
       : "";
-    const aps = inv.routers.map((r) => this._apCard(r)).join("");
-    const sws = inv.switches.map((sw, i) => this._switchCard(sw, i)).join("");
-    if (!wifi && !aps && !sws) return this._empty("empty_wifi");
-    return `<div class="grid2 eq">${sws}${aps}${wifi}</div>`;
+    const equipment = cards.map(d => {
+      const i = inv.switches.indexOf(d);
+      const extra = details.equipment.get(d);
+      return i < 0 ? this._apCard(d, extra) : this._switchCard(d, i, extra);
+    }).join("");
+    if (!wifi && !equipment) return this._empty("empty_wifi");
+    return `<div class="grid2 eq">${equipment}${wifi}</div>`;
   },
 
   // ----- DNS -----

@@ -481,6 +481,7 @@ export class NetworkPanel extends HTMLElement {
       for (const p of this._portsOf(s)) ids.push(p.entity);
     }
     ids.push(...inv.wifi);
+    if (this._tab === "wifi" && this._wifiDetails) ids.push(...this._wifiDetails.ids);
     add(inv.dns?.entities);
     ids.push(...(inv.dns?.switches || []), ...(inv.dns?.details || []), ...(inv.dns?.updates || []));
     for (const d of [inv.box, ...inv.routers, ...inv.switches].filter(Boolean)) ids.push(...(d.temps || []), ...(d.fans || []));
@@ -491,6 +492,7 @@ export class NetworkPanel extends HTMLElement {
     // The optional lease and reservation sensors
     for (const key of ["leases_sensor", "reservations_sensor"]) if (inv.settings?.[key]) ids.push(inv.settings[key]);
     const parts = ids.map((id) => this._st(id)?.last_updated || "-");
+    if (this._tab === "wifi" && this._wifiRequest) parts.push(Math.floor(Date.now() / 60000));
     // The Insights tab reads the trackers' SSID and access point too
     for (const s of networkTrackers(this._hass.states)) {
       const a = s.attributes || {};
