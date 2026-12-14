@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.2 - 2026-12-15
+
+### Fixes
+- Wi-Fi tab: with the optional UniFi Insights, switches show their reported ports (connector, speed, PoE) instead of eight placeholders, the gateway comes before its switches and access points, and switches and access points show CPU, RAM, temperature, total PoE and client counts when available; SSIDs use the WLAN's own name and client counter (zero included). Other brands keep their cards as before (#35).
+
 ## 1.8.1 - 2026-12-15
 
 ### Fixes
