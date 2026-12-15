@@ -592,3 +592,32 @@ test("the internet link follows the box's connection state, not its Wi-Fi (#26)"
   p._hass.states = { ...p._hass.states, "sensor.fbx_connection_state": st("unavailable"), "binary_sensor.fbx_wan": st("off") };
   assert.equal(p._online(), false);
 });
+
+test("unknown UniFi status keeps the tracker state and never counts as confirmed away", async (t) => {
+  const tracker = { entity_id: "device_tracker.desktop", state: "home", attributes: { source_type: "router", friendly_name: "Desktop" } };
+  const p = panel([], {
+    config: { components: ["unifi_insights"] }, states: { [tracker.entity_id]: tracker },
+    callWS: async msg => {
+      if (msg.type.endsWith("/sources")) return [{ entry_id: "entry", sites: [{ id: "site" }] }];
+      if (msg.type.endsWith("/get")) return { nodes: [
+        { id: "a", kind: "client", state: "unknown" },
+        { id: "b", kind: "client", name: "Unresolved" },
+        { id: "c", kind: "client", name: "Disconnected", state: "offline" },
+      ] };
+      return { kind: "client", entity_id: msg.node_id === "a" ? tracker.entity_id : undefined };
+    },
+  });
+  p.isConnected = true;
+  p._tab = "devices";
+  p._inv.sources = [{ platform: "unifi_insights", state: "loaded" }];
+  t.after(() => p._stopClients());
+  await p._loadClients();
+  assert.match(p._tab_devices(), /Desktop/);
+  p._filter = "away";
+  assert.doesNotMatch(p._tab_devices(), /Desktop|Unresolved/);
+  assert.match(p._tab_devices(), /Disconnected/);
+  p._filter = "all";
+  assert.match(p._tab_devices(), /Unresolved.*Unknown<\/td>/s);
+  tracker.state = "not_home";
+  assert.equal(p._deviceRows().find(s => s.nodeId === "a").state, "not_home");
+});

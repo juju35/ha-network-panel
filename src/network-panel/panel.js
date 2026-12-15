@@ -831,7 +831,7 @@ export class NetworkPanel extends HTMLElement {
           const edge = edges.get(node.id);
           const parent = nodes.get(edge?.target);
           rows.push({
-            site: sites[i], nodeId: node.id, state: node.state === "online" ? "home" : "not_home",
+            site: sites[i], nodeId: node.id, state: node.state === "online" ? "home" : node.state === "offline" ? "not_home" : "unknown",
             attributes: {
               friendly_name: node.name, medium: node.connection || edge?.medium,
               network: node.network_name, vlan: node.vlan_id, uplink: parent?.name, port: edge?.parent_port,
@@ -888,10 +888,14 @@ export class NetworkPanel extends HTMLElement {
       if (!t || merged.has(t)) return client;
       merged.add(t);
       const a = client.attributes;
-      return { ...t, ...client, entity_id: t.entity_id, attributes: {
-        ...t.attributes, ...a, mac: a.mac || t.attributes.mac, ip: a.ip || t.attributes.ip,
-        friendly_name: t.attributes.friendly_name || a.friendly_name,
-      } };
+      return {
+        ...t, ...client, entity_id: t.entity_id,
+        state: client.state === "unknown" ? t.state : client.state,
+        attributes: {
+          ...t.attributes, ...a, mac: a.mac || t.attributes.mac, ip: a.ip || t.attributes.ip,
+          friendly_name: t.attributes.friendly_name || a.friendly_name,
+        },
+      };
     });
     return rows.concat(tracked.filter(t => !merged.has(t))).sort((a, b) =>
       Number(b.state === "home") - Number(a.state === "home") || networkName(a, this).localeCompare(networkName(b, this)));
@@ -908,14 +912,14 @@ export class NetworkPanel extends HTMLElement {
     const set = this._inv.settings || {};
     const showAway = set.show_away !== false;
     const home = all.filter((s) => s.state === "home");
-    const pool = showAway ? all : home;
+    const unknown = (s) => ["unknown", "unavailable"].includes(s.state);
+    const away = all.filter((s) => s.state !== "home" && !unknown(s));
     const filter = showAway ? this._filter : "home";
     const q = this._search.trim().toLowerCase();
-    const rows = pool
-      .filter((s) => filter === "all" || (filter === "home" ? s.state === "home" : s.state !== "home"))
+    const rows = (filter === "all" ? all : filter === "home" ? home : away)
       .filter((s) => !q || [networkName(s, this), networkHostIp(s, this), s.attributes.mac, s.attributes.host_name, s.attributes.network, s.attributes.uplink, s.attributes.ssid, s.attributes.essid, s.attributes.vlan, s.attributes.port].some((v) => String(v ?? "").toLowerCase().includes(q)));
     const chip = (arg, label, n) => `<button class="b${filter === arg ? " on" : ""}" data-act="filter" data-arg="${arg}">${networkEsc(label)} · ${n}</button>`;
-    const chips = showAway ? [chip("all", this._t("all"), all.length), chip("home", this._t("connected"), home.length), chip("away", this._t("away"), all.length - home.length)].join("") : "";
+    const chips = showAway ? [chip("all", this._t("all"), all.length), chip("home", this._t("connected"), home.length), chip("away", this._t("away"), away.length)].join("") : "";
     const conn = (s) => {
       const a = s.attributes;
       const medium = a.medium === "wired" || a.is_wired === true ? this._t("wired") : a.medium === "wireless" || a.is_wired === false ? this._t("wifi") : "";
@@ -935,7 +939,7 @@ export class NetworkPanel extends HTMLElement {
       ? `<div class="scroll"><table><thead><tr>${head}</tr></thead><tbody>${rows
           .map(
             (s) =>
-              `<tr><td><b>${networkEsc(networkName(s, this))}</b>${showReserved && networkLease(this, s.attributes.mac)?.reserved ? ` <span class="ins-badge">${networkEsc(this._t("reserved"))}</span>` : ""}</td><td>${networkEsc(networkHostIp(s, this))}</td><td class="m">${networkEsc(s.attributes.mac || "-")}</td>${showVendor ? `<td class="m">${networkEsc(networkLease(this, s.attributes.mac)?.vendor || "-")}</td>` : ""}<td>${networkEsc(conn(s))}</td>${hasLinks ? `<td>${networkEsc(uplink(s))}</td>` : ""}<td class="${s.state === "home" ? "ok" : "m"}">${networkEsc(s.state === "home" ? this._t("online") : s.last_changed ? networkAgo(lang, s.last_changed) : this._t("offline"))}</td></tr>`,
+              `<tr><td><b>${networkEsc(networkName(s, this))}</b>${showReserved && networkLease(this, s.attributes.mac)?.reserved ? ` <span class="ins-badge">${networkEsc(this._t("reserved"))}</span>` : ""}</td><td>${networkEsc(networkHostIp(s, this))}</td><td class="m">${networkEsc(s.attributes.mac || "-")}</td>${showVendor ? `<td class="m">${networkEsc(networkLease(this, s.attributes.mac)?.vendor || "-")}</td>` : ""}<td>${networkEsc(conn(s))}</td>${hasLinks ? `<td>${networkEsc(uplink(s))}</td>` : ""}<td class="${s.state === "home" ? "ok" : "m"}">${networkEsc(s.state === "home" ? this._t("online") : unknown(s) ? this._t("unknown") : s.last_changed ? networkAgo(lang, s.last_changed) : this._t("offline"))}</td></tr>`,
           )
           .join("")}</tbody></table></div>`
       : `<div class="empty">${networkEsc(this._t("no_match"))}</div>`;
