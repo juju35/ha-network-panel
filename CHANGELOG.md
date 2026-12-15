@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.9.0 - 2026-12-15
+
+### Features
+- List connected UniFi Insights clients alongside Home Assistant trackers, including their network and uplink when available. Resolve addresses only in Devices.
+- Separate infrastructure, tracked devices and Wi-Fi connections. Show partial WLAN totals and distinguish unknown UniFi equipment status from confirmed outages.
+- On narrow screens, show a compact health summary above a collapsible vertical network tree and stack the overview cards.
+
+### Fixes
+- Share reported switch ports across Wi-Fi and Insights, fit the topology to the panel, simplify mobile summaries and label speed history dates.
+
 ## 1.8.2 - 2026-12-15
 
 ### Fixes

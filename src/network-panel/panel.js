@@ -274,7 +274,7 @@ export class NetworkPanel extends HTMLElement {
     this._strings = null;
     this._lang = "en";
     this._tab = "overview";
-    this._filter = "all";
+    this._filter = "home";
     this._search = "";
     this._ask = null;
     this._history = null;
@@ -410,6 +410,10 @@ export class NetworkPanel extends HTMLElement {
     if (!el) return;
     const { act, arg, on } = el.dataset;
     if (act === "tab") this._go(arg);
+    else if (act === "topology") {
+      this._planOpen = !this._planOpen;
+      el.setAttribute("aria-expanded", String(this._planOpen));
+    }
     else if (act === "refresh" || act === "retry") this._load();
     else if (act === "menu") this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }));
     else if (act === "filter") {
@@ -481,7 +485,7 @@ export class NetworkPanel extends HTMLElement {
       for (const p of this._portsOf(s)) ids.push(p.entity);
     }
     ids.push(...inv.wifi);
-    if (this._tab === "wifi" && this._wifiDetails) ids.push(...this._wifiDetails.ids);
+    ids.push(...this._details().ids);
     add(inv.dns?.entities);
     ids.push(...(inv.dns?.switches || []), ...(inv.dns?.details || []), ...(inv.dns?.updates || []));
     for (const d of [inv.box, ...inv.routers, ...inv.switches].filter(Boolean)) ids.push(...(d.temps || []), ...(d.fans || []));
@@ -492,17 +496,18 @@ export class NetworkPanel extends HTMLElement {
     // The optional lease and reservation sensors
     for (const key of ["leases_sensor", "reservations_sensor"]) if (inv.settings?.[key]) ids.push(inv.settings[key]);
     const parts = ids.map((id) => this._st(id)?.last_updated || "-");
-    if (this._tab === "wifi" && this._wifiRequest) parts.push(Math.floor(Date.now() / 60000));
+    if (["wifi", "insights"].includes(this._tab) && this._wifiRequest) parts.push(Math.floor(Date.now() / 60000));
     // The Insights tab reads the trackers' SSID and access point too
     for (const s of networkTrackers(this._hass.states)) {
       const a = s.attributes || {};
-      parts.push(`${s.entity_id}:${s.state}:${s.last_changed}:${a.essid || a.ssid || ""}:${a.ap_device || a.router || ""}:${a.connection_type || ""}`);
+      parts.push(`${s.entity_id}:${s.state}:${s.last_changed}:${a.essid || a.ssid || ""}:${a.ap_device || a.router || ""}:${a.connection_type || ""}:${this._hass.entities?.[s.entity_id]?.device_id || ""}:${a.mac || ""}`);
     }
     return parts.join("|");
   }
 
   _render(force = false) {
     if (!this._hass || !this.shadowRoot) return;
+    if (this._clientRequest && (this._tab !== "devices" || this._inv !== this._clientRequest.inv || this._err)) this._stopClients();
     const sig = `${this._tab}#${this._signature()}`;
     if (!force && sig === this._sig) return;
     this._sig = sig;
@@ -563,10 +568,12 @@ export class NetworkPanel extends HTMLElement {
 
   connectedCallback() {
     if (this._inv && !this._watch) this._watchTopology();
+    if (this._inv && this._tab === "devices") this._render(true);
     if (!this._fold && this.shadowRoot?.querySelector?.(".banner")) this._attachFold();
   }
 
   disconnectedCallback() {
+    this._stopClients();
     this._stopTopology();
     this._fold?.detach();
     this._fold = null;
@@ -641,9 +648,10 @@ export class NetworkPanel extends HTMLElement {
     if (link && NETWORK_HOST_OK.test(link.state)) return true;
     if (link && NETWORK_HOST_BAD.test(link.state) && link.state !== "unavailable") return false;
     const wan = this._st(box.entities.wan);
-    if (wan) return networkOn(wan);
+    if (wan && !["unknown", "unavailable"].includes(wan.state)) return networkOn(wan);
+    if (link || wan) return null;
     const down = this._st(box.entities.rate_down);
-    if (down) return down.state !== "unavailable";
+    if (networkValue(down) !== null) return true;
     // A box without WAN or rate sensor: a live uptime means it is up.
     const uptime = this._st(box.entities.uptime);
     if (uptime && !["unavailable", "unknown"].includes(uptime.state)) return true;
@@ -661,20 +669,44 @@ export class NetworkPanel extends HTMLElement {
     });
   }
 
+  _clients() {
+    const gear = [...(this._inv?.routers || []), ...(this._inv?.switches || [])];
+    const equipment = new Set(gear.map(d => d.id).filter(Boolean));
+    const equipmentMacs = new Set(gear.flatMap(d => (this._hass.devices?.[d.id]?.connections || [])
+      .filter(([type]) => type === "mac").map(([, value]) => networkMacKey(value))));
+    const seen = new Set();
+    return networkTrackers(this._hass.states).filter(s => {
+      const id = this._hass.entities?.[s.entity_id]?.device_id;
+      const mac = networkMacKey(s.attributes.mac);
+      const key = /^[a-f0-9]{12}$/i.test(mac) ? mac : id;
+      if (equipment.has(id) || (mac && equipmentMacs.has(mac)) || (key && seen.has(key))) return false;
+      if (key) seen.add(key);
+      return true;
+    });
+  }
+
+  _health(d) {
+    const state = d ? this._st(d.entities.device_state)?.state : this._online();
+    if (state === "connected" || state === true) return { cls: "ok", text: this._t("online") };
+    if (state === "disconnected" || state === false) return { cls: "bad", text: this._t("offline") };
+    return { cls: "idle", text: this._t("unknown") };
+  }
+
   _banner() {
     const inv = this._inv;
     const online = this._online();
-    const trackers = networkTrackers(this._hass.states);
+    const trackers = this._clients();
     const home = trackers.filter((s) => s.state === "home").length;
     const box = inv?.box;
     const pill = !inv
       ? ""
       : online === null
-        ? `<span class="pill idle"><span class="dot"></span>${networkEsc(this._t("pill_nobox"))}</span>`
+        ? `<span class="pill idle"><span class="dot"></span>${networkEsc(this._t(box ? "unknown" : "pill_nobox"))}</span>`
         : online
           ? `<span class="pill ok"><span class="dot"></span>${networkEsc(this._t("pill_online"))}</span>`
           : `<span class="pill bad"><span class="dot"></span>${networkEsc(this._t("pill_offline"))}</span>`;
-    const sub = [box ? networkBoxModel(box)?.name || box.name : "", inv ? this._t("sub_devices", { n: home }) : ""].filter(Boolean).join(" · ");
+    const model = box ? networkBoxModel(box)?.name || box.name : "";
+    const sub = [model, trackers.length ? `${this._t("tracked")} · ${home} ${this._t("online")}` : ""].filter(Boolean).join(" · ");
     const scene = networkSceneSvg({
       night: !!this._hass.themes?.darkMode,
       box: box ? networkBoxPicture(box) : "",
@@ -684,7 +716,7 @@ export class NetworkPanel extends HTMLElement {
       wifi: (inv?.wifi || []).some((id) => networkWifiOn(this._st(id))),
       online: online !== false,
     });
-    return `<header class="banner">${scene}<div class="head">${this._narrow ? `<button class="menu" data-act="menu" aria-label="Menu">${networkIcon("menu")}</button>` : ""}<div class="ico">${networkIcon("lan")}</div><div class="htext"><div class="ttl"><span class="tn">${networkEsc(this._t("title"))}</span>${pill}</div><div class="sub">${networkEsc(sub)}</div></div><button class="hbtn" data-act="refresh" aria-label="${networkEsc(this._t("refresh"))}" title="${networkEsc(this._t("refresh"))}">${networkIcon("refresh")}</button></div></header>`;
+    return `<header class="banner">${scene}<div class="head">${this._narrow ? `<button class="menu" data-act="menu" aria-label="Menu">${networkIcon("menu")}</button>` : ""}<div class="ico">${networkIcon("lan")}</div><div class="htext"><div class="ttl"><span class="tn">${networkEsc(this._t("title"))}</span>${pill}</div><div class="sub"><span class="wide-sub">${networkEsc(sub)}</span><span class="short-sub">${networkEsc(model || (trackers.length ? this._t("clients_n", { n: home }) : ""))}</span></div></div><button class="hbtn" data-act="refresh" aria-label="${networkEsc(this._t("refresh"))}" title="${networkEsc(this._t("refresh"))}">${networkIcon("refresh")}</button></div></header>`;
   }
 
   _empty(key) {
@@ -759,10 +791,120 @@ export class NetworkPanel extends HTMLElement {
 
   // ----- Devices -----
 
+  _hasClientSource() {
+    return this._inv?.sources?.some(s => s.platform === "unifi_insights" && s.state === "loaded")
+      && this._hass.config?.components?.includes("unifi_insights");
+  }
+
+  _stopClients() {
+    clearTimeout(this._clientRequest?.timer);
+    this._clientRequest = null;
+  }
+
+  // Only the admin-only Devices tab needs addresses. Never persist them or look up a client by name.
+  async _loadClients() {
+    if (!this.isConnected || this._tab !== "devices" || !this._hasClientSource() || this._clientRequest?.busy) return;
+    const previous = this._clientRequest;
+    clearTimeout(previous?.timer);
+    const request = this._clientRequest = { inv: this._inv, rows: previous?.rows || [], busy: true };
+    const current = () => this._clientRequest === request && this._inv === request.inv && this._tab === "devices" && this.isConnected;
+    try {
+      const sources = await this._hass.callWS({ type: "unifi_insights/topology/sources" });
+      if (!current()) return;
+      const sites = sources.flatMap(({ entry_id, sites }) => sites.map(site => ({ entry_id, site_id: site.id })));
+      const results = await Promise.allSettled(sites.map(site =>
+        this._hass.callWS({ type: "unifi_insights/topology/get", ...site, max_clients: 500 })));
+      if (!current()) return;
+      const rows = [];
+      request.partial = !results.length;
+      for (const [i, result] of results.entries()) {
+        const snapshot = result.value;
+        if (!Array.isArray(snapshot?.nodes) || snapshot.status === "unavailable") {
+          request.partial = true;
+          continue;
+        }
+        if (snapshot.truncation || snapshot.issues?.some(issue => issue.code === "clients_truncated")) request.partial = true;
+        const nodes = new Map(snapshot.nodes.map(n => [n.id, n]));
+        const edges = new Map((snapshot.edges || []).map(e => [e.source, e]));
+        for (const node of nodes.values()) {
+          if (node.kind !== "client" || !node.id) continue;
+          const edge = edges.get(node.id);
+          const parent = nodes.get(edge?.target);
+          rows.push({
+            site: sites[i], nodeId: node.id, state: node.state === "online" ? "home" : "not_home",
+            attributes: {
+              friendly_name: node.name, medium: node.connection || edge?.medium,
+              network: node.network_name, vlan: node.vlan_id, uplink: parent?.name, port: edge?.parent_port,
+            },
+          });
+        }
+      }
+      request.rows = rows;
+      this._render(true);
+      let next = 0, completed = 0;
+      const worker = async () => {
+        while (current() && next < rows.length) {
+          const row = rows[next++];
+          try {
+            const info = await this._hass.callWS({ type: "unifi_insights/topology/node_details", ...row.site, node_id: row.nodeId });
+            if (!current()) return;
+            if (info?.kind === "client") {
+              row.attributes.ip = info.ip_address;
+              row.attributes.mac = info.mac_address;
+              row.entity_id = info.entity_id;
+            }
+          } catch {
+            if (!current()) return;
+            request.partial = true;
+          }
+          if (++completed % 12 === 0) this._render(true);
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(4, rows.length) }, worker));
+    } catch {
+      request.rows = [];
+      request.partial = true;
+    }
+    if (!current()) return;
+    request.busy = false;
+    request.timer = setTimeout(() => { if (current()) this._loadClients(); }, 60000);
+    this._render(true);
+  }
+
+  _deviceRows() {
+    const tracked = this._clients();
+    const clients = this._clientRequest?.rows || [];
+    if (!clients.length) return tracked;
+    const byId = new Map(tracked.map(t => [t.entity_id, t]));
+    const byMac = new Map();
+    const macOf = s => {
+      const value = networkMacKey(s.attributes.mac);
+      return value.length === 12 ? value : null;
+    };
+    for (const t of tracked) if (macOf(t)) byMac.set(macOf(t), t);
+    const merged = new Set();
+    const rows = clients.map(client => {
+      const t = byId.get(client.entity_id) || byMac.get(macOf(client));
+      if (!t || merged.has(t)) return client;
+      merged.add(t);
+      const a = client.attributes;
+      return { ...t, ...client, entity_id: t.entity_id, attributes: {
+        ...t.attributes, ...a, mac: a.mac || t.attributes.mac, ip: a.ip || t.attributes.ip,
+        friendly_name: t.attributes.friendly_name || a.friendly_name,
+      } };
+    });
+    return rows.concat(tracked.filter(t => !merged.has(t))).sort((a, b) =>
+      Number(b.state === "home") - Number(a.state === "home") || networkName(a, this).localeCompare(networkName(b, this)));
+  }
+
   _tab_devices() {
     const lang = this._lang;
-    const all = networkTrackers(this._hass.states);
-    if (!all.length) return this._empty("no_devices");
+    if (!this._clientRequest) this._loadClients();
+    const all = this._deviceRows();
+    const equipment = this._equipmentCard(true);
+    const request = this._clientRequest;
+    const status = request?.busy ? this._t("loading") : request?.partial ? this._t("partial") : "";
+    if (!all.length) return equipment + this._empty(request?.busy ? "loading" : request?.partial ? "partial" : "no_devices");
     const set = this._inv.settings || {};
     const showAway = set.show_away !== false;
     const home = all.filter((s) => s.state === "home");
@@ -771,33 +913,33 @@ export class NetworkPanel extends HTMLElement {
     const q = this._search.trim().toLowerCase();
     const rows = pool
       .filter((s) => filter === "all" || (filter === "home" ? s.state === "home" : s.state !== "home"))
-      .filter((s) => !q || [networkName(s, this), networkHostIp(s, this), s.attributes.mac, s.attributes.host_name].some((v) => String(v || "").toLowerCase().includes(q)));
+      .filter((s) => !q || [networkName(s, this), networkHostIp(s, this), s.attributes.mac, s.attributes.host_name, s.attributes.network, s.attributes.uplink, s.attributes.ssid, s.attributes.essid, s.attributes.vlan, s.attributes.port].some((v) => String(v ?? "").toLowerCase().includes(q)));
     const chip = (arg, label, n) => `<button class="b${filter === arg ? " on" : ""}" data-act="filter" data-arg="${arg}">${networkEsc(label)} · ${n}</button>`;
     const chips = showAway ? [chip("all", this._t("all"), all.length), chip("home", this._t("connected"), home.length), chip("away", this._t("away"), all.length - home.length)].join("") : "";
     const conn = (s) => {
       const a = s.attributes;
-      if (a.essid || a.ssid) return a.essid || a.ssid;
-      if (a.is_wired === true) return this._t("wired");
-      return "-";
+      const medium = a.medium === "wired" || a.is_wired === true ? this._t("wired") : a.medium === "wireless" || a.is_wired === false ? this._t("wifi") : "";
+      return [...new Set([medium, a.essid || a.ssid, a.network, a.vlan != null ? `VLAN ${a.vlan}` : ""].filter(Boolean))].join(" · ") || "—";
     };
-    const shown = rows.slice(0, 200);
+    const uplink = s => [s.attributes.uplink, s.attributes.port != null ? this._t("port_n", { n: s.attributes.port }) : ""].filter(Boolean).join(" · ") || "—";
+    const hasLinks = all.some(s => s.attributes.uplink || s.attributes.port != null);
     // The vendor column and the Static badge only with the matching optional sensor
     const leases = networkLeases(this);
     const showVendor = leases.leases;
     const showReserved = leases.reservations;
-    const head = ["col_name", "col_ip", "col_mac", showVendor ? "col_vendor" : "", "col_conn", "col_seen"]
+    const head = ["col_name", "col_ip", "col_mac", showVendor ? "col_vendor" : "", "col_conn", hasLinks ? "infrastructure" : "", "col_seen"]
       .filter(Boolean)
       .map((key) => `<th>${networkEsc(this._t(key))}</th>`)
       .join("");
     const table = rows.length
-      ? `<div class="scroll"><table><thead><tr>${head}</tr></thead><tbody>${shown
+      ? `<div class="scroll"><table><thead><tr>${head}</tr></thead><tbody>${rows
           .map(
             (s) =>
-              `<tr><td><b>${networkEsc(networkName(s, this))}</b>${showReserved && networkLease(this, s.attributes.mac)?.reserved ? ` <span class="ins-badge">${networkEsc(this._t("reserved"))}</span>` : ""}</td><td>${networkEsc(networkHostIp(s, this))}</td><td class="m">${networkEsc(s.attributes.mac || "-")}</td>${showVendor ? `<td class="m">${networkEsc(networkLease(this, s.attributes.mac)?.vendor || "-")}</td>` : ""}<td>${networkEsc(conn(s))}</td><td class="${s.state === "home" ? "ok" : "m"}">${networkEsc(s.state === "home" ? this._t("online") : networkAgo(lang, s.last_changed))}</td></tr>`,
+              `<tr><td><b>${networkEsc(networkName(s, this))}</b>${showReserved && networkLease(this, s.attributes.mac)?.reserved ? ` <span class="ins-badge">${networkEsc(this._t("reserved"))}</span>` : ""}</td><td>${networkEsc(networkHostIp(s, this))}</td><td class="m">${networkEsc(s.attributes.mac || "-")}</td>${showVendor ? `<td class="m">${networkEsc(networkLease(this, s.attributes.mac)?.vendor || "-")}</td>` : ""}<td>${networkEsc(conn(s))}</td>${hasLinks ? `<td>${networkEsc(uplink(s))}</td>` : ""}<td class="${s.state === "home" ? "ok" : "m"}">${networkEsc(s.state === "home" ? this._t("online") : s.last_changed ? networkAgo(lang, s.last_changed) : this._t("offline"))}</td></tr>`,
           )
-          .join("")}</tbody></table></div>${rows.length > shown.length ? `<div class="s m" style="margin-top:10px">${networkEsc(this._t("more", { n: rows.length - shown.length }))}</div>` : ""}`
+          .join("")}</tbody></table></div>`
       : `<div class="empty">${networkEsc(this._t("no_match"))}</div>`;
-    return `<div class="r"><div class="chips">${chips}</div><input class="search" type="search" data-act="search" placeholder="${networkEsc(this._t("search"))}" aria-label="${networkEsc(this._t("search"))}" value="${networkEsc(this._search)}"></div><div class="c">${table}</div>`;
+    return `${equipment}<div class="r client-tools"><div class="chips">${chips}</div><input class="search" type="search" data-act="search" placeholder="${networkEsc(this._t("search"))}" aria-label="${networkEsc(this._t("search"))}" value="${networkEsc(this._search)}"></div><div class="c"><div class="h"><span>${networkEsc(this._t(request?.rows.length ? "devices" : "tracked"))} · ${rows.length}</span><span class="s m">${networkEsc(status)}</span></div>${table}</div>`;
   }
 
   // ----- Speed -----
@@ -814,7 +956,9 @@ export class NetworkPanel extends HTMLElement {
     const y = (v) => (H - 10 - (v / max) * (H - 20)).toFixed(1);
     const grid = [0.25, 0.5, 0.75].map((f) => `<path class="grid" d="M0 ${(H - 10 - f * (H - 20)).toFixed(1)}H${W}"/>`).join("");
     const lines = series.map((s) => (s.points.length ? `<path class="${s.cls}" d="M${s.points.map((p) => `${x(p.t)} ${y(p.v)}`).join("L")}"/>` : "")).join("");
-    return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${grid}${lines}</svg>`;
+    const dates = new Intl.DateTimeFormat(this._lang, { day: "numeric", month: "short", timeZone: this._hass.config?.time_zone });
+    const ticks = [0, 10, 20, 30].map(day => `<span>${networkEsc(dates.format(t0 + day * 86400000))}</span>`).join("");
+    return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${grid}${lines}</svg><div class="r s m">${ticks}</div>`;
   }
 
   // ----- Proxy -----
@@ -861,7 +1005,8 @@ export class NetworkPanel extends HTMLElement {
       : `<div class="empty">${networkEsc(this._t("nothing"))}</div>`;
     const box = (key, label, def = true) => `<label class="set"><input type="checkbox" data-act="setting" data-arg="${key}"${(set[key] ?? def) ? " checked" : ""}> ${networkEsc(this._t(label))}</label>`;
     const loaded = inv.sources.filter((s) => s.state === "loaded").length;
-    const count = `<div class="s m" style="margin-top:10px">${networkEsc(this._t("sources_connected", { n: loaded, total: inv.sources.length }))}</div>`;
+    const clientSources = ["Home Assistant", this._hasClientSource() ? "UniFi Insights" : ""].filter(Boolean).join(" + ");
+    const count = `<div class="s m" style="margin-top:10px">${networkEsc(this._t("sources_connected", { n: loaded, total: inv.sources.length }))}</div><div class="s m">${networkEsc(this._t("tab_devices"))} · ${networkEsc(clientSources)}</div>`;
     return `<div class="grid2"><div class="c"><div class="h"><span>${networkEsc(this._t("sources"))}</span></div><div class="list">${sources}</div>${count}<div class="s m" style="margin:14px 0 10px">${networkEsc(this._t("sources_hint"))}</div><button class="b" data-act="options">${networkEsc(this._t("options"))}</button></div><div class="c"><div class="h"><span>${networkEsc(this._t("display"))}</span></div>${box("show_away", "set_show_away")}${box("confirm_actions", "set_confirm")}${box("show_insights", "set_show_insights", false)}<div class="s m" style="margin-top:12px">v${networkEsc(NETWORK_PANEL_VERSION)}</div></div></div>`;
   }
 }

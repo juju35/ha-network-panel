@@ -148,6 +148,59 @@ test("tabs without a source are hidden", () => {
   assert.match(p.shadowRoot.innerHTML, /class="tab on" data-act="tab" data-arg="overview"/);
 });
 
+test("the compact plan retains the user's choice on refresh and keeps topology branches", () => {
+  const p = panel();
+  const gateway = p._inv.routers[0], child = p._inv.switches[0];
+  p._topology = { gateway, children: new Map([[gateway, [child]]]), parents: new Map([[child, gateway]]) };
+  assert.match(p._plan(), /aria-expanded="false"/);
+  const el = { dataset: { act: "topology" }, setAttribute(key, value) { this[key] = value; } };
+  p._onClick({ composedPath: () => [el] });
+  assert.equal(el["aria-expanded"], "true");
+  p._render(true);
+  assert.match(p.shadowRoot.innerHTML, /aria-expanded="true".*?class="pnodes tree".*?class="children"/s);
+  p._onClick({ composedPath: () => [el] });
+  assert.match(p._plan(), /aria-expanded="false"/);
+});
+
+test("Devices combines UniFi clients with trackers by MAC, handles partial detail and exposes all rows", async (t) => {
+  const tracker = { entity_id: "device_tracker.desktop", state: "home", attributes: { source_type: "router", mac: "02:00:00:00:00:01", friendly_name: "Desktop" } };
+  const nodes = Array.from({ length: 205 }, (_, i) => ({ id: `c${i}`, kind: "client", name: `Client <${i}>`, state: i === 4 ? "offline" : "online", connection: i ? "wireless" : "wired", network_name: "Office", vlan_id: 7 }));
+  let pending = 0, peak = 0;
+  const p = panel([], {
+    config: { components: ["unifi_insights"] }, states: { [tracker.entity_id]: tracker },
+    callWS: async msg => {
+      if (msg.type.endsWith("/sources")) return [{ entry_id: "entry", sites: [{ id: "site" }] }];
+      if (msg.type.endsWith("/get") && msg.max_clients === 500) return {
+        nodes: [...nodes, { id: "switch", kind: "switch", name: "Core" }],
+        edges: [{ source: "c0", target: "switch", parent_port: 9 }],
+      };
+      if (msg.type !== "unifi_insights/topology/node_details") throw new Error("unexpected command");
+      peak = Math.max(peak, ++pending);
+      await Promise.resolve();
+      pending--;
+      if (msg.node_id === "c1") throw new Error("missing detail");
+      return msg.node_id === "c0" ? { kind: "client", ip_address: "192.0.2.7", mac_address: "02-00-00-00-00-01" } : { kind: "client" };
+    },
+  });
+  p.isConnected = true;
+  p._tab = "devices";
+  p._inv.sources = [{ platform: "unifi_insights", state: "loaded" }];
+  t.after(() => p._stopClients());
+  await p._loadClients();
+  assert.equal(peak, 4);
+  assert.equal(p._deviceRows().length, 205);
+  const html = p._tab_devices();
+  assert.equal(html.match(/<tr><td>/g).length, 204);
+  assert.match(html, /Client &lt;1&gt;/);
+  assert.doesNotMatch(html, /Client &lt;4&gt;/);
+  assert.match(html, /Partial/);
+  p._search = "192.0.2.7";
+  assert.match(p._tab_devices(), /Desktop.*Office · VLAN 7.*Core · Port 9/s);
+  p._tab = "overview";
+  p._render(true);
+  assert.equal(p._clientRequest, null);
+});
+
 test("the devices tab filters and searches the trackers", () => {
   const p = panel();
   p._tab = "devices";
@@ -330,12 +383,33 @@ test("turning a proxy rule off asks first", () => {
   assert.deepEqual(calls, [["reverse_proxy", "toggle_proxy_rule", { domain: "home.example.org", enable: false }]]);
 });
 
-test("an access point whose entities are all unavailable reads offline", () => {
-  const off = Object.fromEntries(Object.entries(states).map(([id, s]) => [id, id.includes("upstairs_ap") ? { ...s, state: "unavailable" } : s]));
-  const p = panel([], { states: off });
-  const html = p._apCard(p._inv.routers[1]);
-  assert.match(html, /chip bad">offline/);
-  assert.match(p._apCard(p._inv.routers[0]), /chip ok">online/);
+test("equipment presence and updates never override connection state", () => {
+  const p = panel([], { states: { ...states }, entities: { "device_tracker.laptop": { device_id: "ap" } } });
+  const ap = p._inv.routers[1];
+  ap.id = "ap";
+  ap.entities.device_state = "sensor.ap";
+  assert.ok(!p._clients().some(s => s.entity_id === "device_tracker.laptop"));
+  assert.match(p._tab_devices(), /Upstairs AP/);
+  for (const [state, cls] of [["connected", "ok"], ["disconnected", "bad"], ["unavailable", "idle"], ["provisioning", "idle"]]) {
+    p._hass.states["sensor.ap"] = { entity_id: "sensor.ap", state };
+    assert.match(p._apCard(ap), new RegExp(`chip ${cls}">`));
+    assert.equal(p._attention().some(([level, text]) => level === "bad" && text.includes(ap.name)), cls === "bad");
+  }
+});
+
+test("Wi-Fi totals preserve zero, deduplicate sensors and flag missing networks", () => {
+  const p = panel([], { states: {} });
+  p._inv.wifi = ["sensor.one", "sensor.two", "sensor.three", "sensor.one"];
+  for (const [entity_id, state] of [["sensor.one", "19"], ["sensor.two", "15"], ["sensor.three", "1"]]) {
+    p._hass.states[entity_id] = { entity_id, state, attributes: {} };
+  }
+  assert.match(p._wifiSummary(), />35</);
+  p._hass.states["sensor.three"].state = "unavailable";
+  assert.match(p._insightSsids(), /Partial · 2\/3 · 34/);
+  p._hass.states["sensor.three"].state = "0";
+  assert.doesNotMatch(p._wifiSummary(), /Partial/);
+  p._hass.states = {};
+  assert.equal(p._wifiSummary(), "");
 });
 
 test("a switch's own entities are part of what re-renders", () => {
@@ -487,8 +561,10 @@ test("Wi-Fi matches UniFi peers and WLAN counts without changing controls or gue
   assert.match(html, /<b>Guest<\/b>.*0 devices.*data-arg="switch.guest"/s);
   assert.equal(html.match(/class="hs-slot"/g).length, 2);
   assert.match(html, /1 \/ 2/);
+  assert.match(p._insightHealth(), /1 \/ 2/);
   snapshot.nodes[0].port_inventory.status = "stale";
   assert.doesNotMatch(p._tab_wifi(), /class="hs-slot"|1 \/ 2/);
+  assert.doesNotMatch(p._insightHealth(), /0 \/ 0|1 \/ 2/);
 });
 
 test("non-UniFi Wi-Fi cards do not request topology, even with Insights installed", () => {

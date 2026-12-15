@@ -12,7 +12,7 @@
  * English is built in; the other languages are loaded on demand from /network_panel/i18n/<lang>.json.
  */
 
-export const NETWORK_PANEL_VERSION = "1.8.2";
+export const NETWORK_PANEL_VERSION = "1.9.0";
 export const NETWORK_TABS = ["overview", "internet", "devices", "insights", "wifi", "dns", "speed", "proxy", "settings"];
 // Tabs shown only when their source is there (the inventory key that brings them)
 export const NETWORK_TAB_SOURCE = { internet: "box", dns: "dns", speed: "speed", proxy: "proxy" };
@@ -72,6 +72,11 @@ export const NETWORK_PANEL_EN = {
   confirm: "Confirm",
   cancel: "Cancel",
   devices: "Devices",
+  infrastructure: "Network equipment",
+  topology: "Network topology",
+  tracked: "Tracked devices",
+  wifi_connections: "Wi-Fi connections",
+  partial: "Partial",
   connected: "Connected",
   away: "Away",
   all: "All",

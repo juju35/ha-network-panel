@@ -181,6 +181,7 @@ class Inventory:
     routers: list[dict[str, Any]] = field(default_factory=list)
     switches: list[dict[str, Any]] = field(default_factory=list)
     wifi: list[str] = field(default_factory=list)
+    wlan_counts: dict[str, str] = field(default_factory=dict)
     dns: dict[str, Any] | None = None
     speed: dict[str, Any] | None = None
     proxy: dict[str, Any] | None = None
@@ -295,6 +296,12 @@ def _kind(platform: str, device: dr.DeviceEntry, switches: set[str]) -> str:
 
 def _device(platform: str, device: dr.DeviceEntry, entities: list[er.RegistryEntry], switches: set[str]) -> Device:
     kind = _kind(platform, device, switches)
+    slots = _slots(entities, platform)
+    # Entity IDs can be localized or renamed. A device state is not a client presence tracker.
+    for entity in entities:
+        if entity.platform == "unifi" and entity.domain == "sensor" and entity.unique_id.startswith("device_state-"):
+            slots["device_state"] = entity.entity_id
+            break
     return Device(
         id=device.id,
         name=device.name_by_user or device.name or device.model or platform,
@@ -304,7 +311,7 @@ def _device(platform: str, device: dr.DeviceEntry, entities: list[er.RegistryEnt
         manufacturer=device.manufacturer or "",
         sw_version=device.sw_version or "",
         url=device.configuration_url or "",
-        entities=_slots(entities, platform),
+        entities=slots,
         wifi=[
             e.entity_id for e in entities if e.domain == "switch" and _match(e, WIFI_RE) and not PORT_RE.search(_key(e))
         ],
@@ -574,9 +581,13 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
                 if (
                     platform in WLAN_MODELS
                     and device.model == WLAN_MODELS[platform][0]
-                    and (wlan := _wlan(platform, device, device_entities(device.id)))
+                    and (wlan := _wlan(platform, device, (members := device_entities(device.id))))
                 ):
                     _add_wlan(inv.wifi, wlans, platform, entry.entry_id, *wlan)
+                    for member in members:
+                        if member.domain == "sensor" and WLAN_MODELS[platform][2].search(member.unique_id):
+                            inv.wlan_counts[wlan[2]] = member.entity_id
+                            break
                     continue
                 if device.entry_type is dr.DeviceEntryType.SERVICE or platform in WIFI_PLATFORMS:
                     continue
@@ -641,4 +652,5 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
         entry = hass.config_entries.async_get_entry(entry_id) if entry_id else None
         item = _device(entry.domain if entry else "", device, device_entities(device_id), switches)
         inv.switches.append(asdict(item))
+    inv.wlan_counts = {key: value for key, value in inv.wlan_counts.items() if key in inv.wifi}
     return inv

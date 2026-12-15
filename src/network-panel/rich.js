@@ -124,31 +124,103 @@ Object.assign(NetworkPanel.prototype, {
       .join("")}<span class="chip ${cls}">${networkEsc(chip)}</span></button>`;
   },
 
-  _plan() {
+  _details() {
+    const { entities, devices } = this._hass;
+    const cached = this._wifiDetails;
+    if (!cached || cached.inv !== this._inv || cached.entities !== entities || cached.devices !== devices) {
+      this._wifiDetails = { ...wifiDetails(this._inv, this._hass), inv: this._inv, entities, devices };
+    }
+    return this._wifiDetails;
+  },
+
+  _gear() {
+    return [...this._inv.routers, ...this._inv.switches];
+  },
+
+  _equipmentStatus() {
+    const rows = this._gear().map(d => ({ name: d.name, ...this._health(d) }));
+    const online = rows.filter(r => r.cls === "ok").length;
+    const unknown = rows.filter(r => r.cls === "idle").length;
+    const cls = rows.some(r => r.cls === "bad") ? "bad" : unknown ? "idle" : "ok";
+    const parts = [];
+    if (unknown < rows.length) parts.push(`${online}/${rows.length} ${this._t("online")}`);
+    if (unknown) parts.push(`${unknown} · ${this._t("unknown")}`);
+    return { rows, cls, text: parts.join(" · ") };
+  },
+
+  _equipmentCard(list = false) {
+    const { rows, text } = this._equipmentStatus();
+    if (!rows.length) return "";
+    const body = list ? rows.map(r => `<div class="arow"><span class="d ${r.cls}"></span><span class="grow">${networkEsc(r.name)}</span>${networkEsc(r.text)}</div>`).join("") : "";
+    return `<div class="c ${list ? "gear-list" : "gear-summary"}"><div class="h"><span>${networkEsc(this._t("infrastructure"))}</span><span class="s m">${networkEsc(text)}</span></div>${body}</div>`;
+  },
+
+  _wifiCounts() {
+    const rows = new Map();
+    const details = this._details();
+    for (const id of this._inv.wifi) {
+      const wlan = details.wlans.get(id);
+      const counter = id.startsWith("sensor.") ? id : wlan?.count;
+      if (!counter && !wlan) continue;
+      const key = wlan?.device || counter;
+      if (rows.has(key)) continue;
+      const n = networkValue(this._st(counter));
+      const name = wlan?.name || (this._st(id) ? networkName(this._st(id), this) : id);
+      rows.set(key, { name, count: Number.isSafeInteger(n) && n >= 0 ? n : null });
+    }
+    return [...rows.values()];
+  },
+
+  _wifiSummary() {
+    const rows = this._wifiCounts();
+    const known = rows.filter(r => r.count !== null);
+    if (!known.length) return "";
+    const sum = known.reduce((n, r) => n + r.count, 0);
+    const partial = known.length < rows.length ? `${this._t("partial")} · ${known.length}/${rows.length} · ` : "";
+    const body = rows.map(r => {
+      const bar = sum && r.count !== null ? `<div class="ins-bar" aria-hidden="true"><i style="width:${100 * r.count / sum}%"></i></div>` : "";
+      return `<div class="arow"><div class="grow">${networkEsc(r.name)}${bar}</div><b>${networkEsc(r.count ?? this._t("unknown"))}</b></div>`;
+    }).join("");
+    return `<div class="c"><div class="h"><span>${networkEsc(this._t("wifi_connections"))}</span><span>${networkEsc(partial)}${sum}</span></div>${body}</div>`;
+  },
+
+  _planCard(content, tree, issues, columns) {
+    const gear = this._equipmentStatus();
+    const wan = this._health();
+    const row = (label, text, cls) => `<span class="plan-row"><span class="d ${cls}"></span><span class="grow">${networkEsc(this._t(label))}</span>${networkEsc(text)}</span>`;
+    const internet = this._inv.box ? row("internet", wan.text, wan.cls) : "";
+    const equipment = gear.rows.length ? row("infrastructure", gear.text, gear.cls) : "";
+    const alerts = issues.length ? row("needs_attention", issues.length, issues[0][0]) : "";
+    return `<div class="c plan" style="--columns:${Math.max(1, columns)}"><button type="button" class="plan-toggle" data-act="topology" aria-expanded="${!!this._planOpen}" aria-controls="network-tree">${internet}${equipment}${alerts}<span class="plan-label">${networkEsc(this._t("topology"))}</span></button><div id="network-tree" class="pnodes${tree ? " tree" : ""}">${content}</div></div>`;
+  },
+
+  _plan(issues = this._attention()) {
     const inv = this._inv;
     const lang = this._lang;
     const nodes = [];
     const box = inv.box;
     if (box) {
-      const online = this._online();
+      const wan = this._health();
       const up = networkUptime(this._st(box.entities.uptime), this._now());
       const ip = this._text(box.entities.ip);
       const conn = this._text(box.entities.connection);
-      nodes.push(this._pnode(`<span class="globe${online === false ? " down" : ""}">${networkIcon("web")}</span>`, this._t("internet"), [[conn.toUpperCase(), ip].filter(Boolean).join(" · "), up !== null ? this._t("online_since", { time: networkDuration(lang, up) }) : ""], online === false ? "bad" : "ok", this._t(online === false ? "offline" : "online"), "internet"));
+      nodes.push(this._pnode(`<span class="globe${wan.cls === "bad" ? " down" : ""}">${networkIcon("web")}</span>`, this._t("internet"), [[conn.toUpperCase(), ip].filter(Boolean).join(" · "), up !== null ? this._t("online_since", { time: networkDuration(lang, up) }) : ""], wan.cls, wan.text, "internet"));
       const temp = networkValue(this._st(box.entities.temperature ?? box.temps?.[0]));
       const wifiOn = box.wifi.some((id) => networkOn(this._st(id)));
-      nodes.push(this._pnode(`<img src="${networkEsc(networkBoxPicture(box))}" alt="">`, networkBoxModel(box)?.name || box.name, [this._t("down_up", { down: networkRate(lang, this._rate(box.entities.rate_down)), up: networkRate(lang, this._rate(box.entities.rate_up)) }), [temp !== null ? `${networkNum(lang, temp, 0)} °C` : "", box.wifi.length ? `${this._t("wifi")} ${this._t(wifiOn ? "state_on" : "state_off")}` : ""].filter(Boolean).join(" · ")], online === false ? "bad" : "ok", this._t(online === false ? "offline" : "healthy"), "internet"));
+      nodes.push(this._pnode(`<img src="${networkEsc(networkBoxPicture(box))}" alt="">`, networkBoxModel(box)?.name || box.name, [this._t("down_up", { down: networkRate(lang, this._rate(box.entities.rate_down)), up: networkRate(lang, this._rate(box.entities.rate_up)) }), [temp !== null ? `${networkNum(lang, temp, 0)} °C` : "", box.wifi.length ? `${this._t("wifi")} ${this._t(wifiOn ? "state_on" : "state_off")}` : ""].filter(Boolean).join(" · ")], wan.cls, wan.text, "internet"));
     }
     inv.switches.forEach((sw, i) => {
       const ports = this._switchPorts(sw);
       const active = ports.filter((p) => p.state === "up").length;
       const watched = ports.filter((p) => p.state === "down" && p.watched).length;
-      nodes.push(this._pnode(`<span class="psw">${networkChassisSvg(ports, `plan${i}`)}</span>`, sw.name, [ports.length ? this._t("ports_active", { n: ports.length, active }) : sw.model, this._rate(sw.entities.rate_down) !== null ? `↓ ${networkRate(lang, this._rate(sw.entities.rate_down))}` : ""], watched ? "warn" : "ok", this._watchedLabel(ports, watched), "wifi"));
+      const health = this._health(sw);
+      nodes.push(this._pnode(`<span class="psw">${networkChassisSvg(ports, `plan${i}`)}</span>`, sw.name, [ports.length ? this._t("ports_active", { n: ports.length, active }) : sw.model, watched ? this._watchedLabel(ports, watched) : "", this._rate(sw.entities.rate_down) !== null ? `↓ ${networkRate(lang, this._rate(sw.entities.rate_down))}` : ""], health.cls, health.text, "wifi"));
     });
     for (const r of inv.routers) {
       const clients = networkValue(this._st(r.entities.clients));
       const upd = this._st(r.entities.update)?.state === "on";
-      nodes.push(this._pnode(`<img src="${networkEsc(networkRouterPicture(r))}" alt="">`, r.name, [clients !== null && clients > 0 ? this._t("clients_n", { n: networkNum(lang, clients) }) : r.model, r.sw_version ? `${this._t("firmware")} ${r.sw_version}` : ""], upd ? "warn" : "ok", upd ? this._t("update_available") : this._t("healthy"), "wifi"));
+      const health = this._health(r);
+      nodes.push(this._pnode(`<img src="${networkEsc(networkRouterPicture(r))}" alt="">`, r.name, [clients !== null && clients > 0 ? this._t("clients_n", { n: networkNum(lang, clients) }) : r.model, r.sw_version ? `${this._t("firmware")} ${r.sw_version}` : "", upd ? this._t("update_available") : ""], health.cls, health.text, "wifi"));
     }
     if (this._topology) {
       const { gateway, children, parents } = this._topology;
@@ -161,9 +233,11 @@ Object.assign(NetworkPanel.prototype, {
       };
       const roots = gear.filter(d => !parents.has(d) && d !== gateway);
       const head = box ? nodes.slice(0, 2).join(link) : "";
-      return `<div class="c plan"><div class="pnodes tree">${head}${gateway ? branch(gateway, !box) : ""}${roots.map(d => branch(d, true)).join("")}</div></div>`;
+      const depth = d => 1 + Math.max(0, ...(children.get(d) || []).map(depth));
+      const columns = (box ? 2 : 0) + (gateway ? depth(gateway) : 0) + roots.reduce((n, d) => n + depth(d), 0);
+      return this._planCard(`${head}${gateway ? branch(gateway, !box) : ""}${roots.map(d => branch(d, true)).join("")}`, true, issues, columns);
     }
-    return nodes.length ? `<div class="c plan"><div class="pnodes">${nodes.join('<span class="plink" aria-hidden="true"></span>')}</div></div>` : "";
+    return nodes.length ? this._planCard(nodes.join('<span class="plink" aria-hidden="true"></span>'), false, issues, nodes.length) : "";
   },
 
   /** What needs attention, the worst first, each with its action. */
@@ -171,7 +245,16 @@ Object.assign(NetworkPanel.prototype, {
     const inv = this._inv;
     const out = [];
     const online = this._online();
-    if (online === false) out.push(["bad", `<b>${networkEsc(this._t("internet"))}</b> · ${networkEsc(this._t("offline"))}`, ""]);
+    if (inv.box && online !== true) {
+      const wan = this._health();
+      out.push([wan.cls, `<b>${networkEsc(this._t("internet"))}</b> · ${networkEsc(wan.text)}`, ""]);
+    }
+    for (const d of this._gear()) {
+      const health = this._health(d);
+      if (health.cls === "bad" || (health.cls === "idle" && (d.entities.device_state || d.platform === "unifi"))) {
+        out.push([health.cls, `<b>${networkEsc(d.name)}</b> · ${networkEsc(health.text)}`, ""]);
+      }
+    }
     for (const sw of inv.switches)
       for (const p of this._switchPorts(sw).filter((x) => x.state === "down" && x.watched))
         out.push(["bad", `<b>${networkEsc(sw.name)}</b> · ${networkEsc(this._t("port_down", { port: p.title }))}`, ""]);
@@ -190,13 +273,14 @@ Object.assign(NetworkPanel.prototype, {
     const missed = inv.box ? networkValue(this._st(inv.box.entities.missed_calls)) : null;
     if (missed) out.push(["warn", `<b>${networkEsc(this._t("missed_n", { n: missed }))}</b>`, this._actBtn("press", inv.box.entities.mark_calls, this._t("mark_read"), "on")]);
     if (this._dnsProtected() === false) out.push(["warn", `<b>${networkEsc(inv.dns.title)}</b> · ${networkEsc(this._t("protection_off"))}`, this._actBtn("toggle", inv.dns.switches[0], this._t("turn_on"), "on", ' data-on="1"')]);
-    return out.sort((a, b) => (a[0] === b[0] ? 0 : a[0] === "bad" ? -1 : 1));
+    const priority = { bad: 0, warn: 1, idle: 2 };
+    return out.sort((a, b) => priority[a[0]] - priority[b[0]]);
   },
 
   _tab_overview() {
     const inv = this._inv;
     const lang = this._lang;
-    const nothing = !inv.box && !inv.routers.length && !inv.switches.length && !inv.dns && !inv.speed && !inv.proxy && !networkTrackers(this._hass.states).length;
+    const nothing = !inv.box && !inv.routers.length && !inv.switches.length && !inv.wifi.length && !inv.dns && !inv.speed && !inv.proxy && !networkTrackers(this._hass.states).length;
     if (nothing) return `<div class="c empty">${networkEsc(this._t("nothing"))}<br><br><button class="b" data-act="integrations">${networkEsc(this._t("open_integrations"))}</button></div>`;
     this._fetch24();
     const att = this._attention();
@@ -218,12 +302,12 @@ Object.assign(NetworkPanel.prototype, {
     const last = this._speedLast();
     if (last && last.down !== null) tiles.push(this._gauge(inv.speed.entities.download, this._t("last_test"), networkRate(lang, last.down), "", null, last.ping !== null ? `${this._t("ping")} ${networkNum(lang, last.ping, 0)} ms` : ""));
     const traffic = tiles.length ? `<div class="c"><div class="h"><span>${networkEsc(this._t("traffic"))}</span><span class="s m">${networkEsc(this._t("last_24h"))}</span></div><div class="gs">${tiles.join("")}</div></div>` : "";
-    return `${this._plan()}<div class="ovgrid"><div class="col">${attention}${traffic}</div><div class="col">${this._devicesCard()}${this._servicesCard()}</div></div>`;
+    return `${this._plan(att)}<div class="ovgrid"><div class="col">${attention}${traffic}${this._servicesCard()}</div><div class="col">${this._equipmentCard()}${this._devicesCard()}${this._wifiSummary()}</div></div>`;
   },
 
   /** Devices: connected and away, the wired / Wi-Fi / guest split and the latest arrivals. */
   _devicesCard() {
-    const trackers = networkTrackers(this._hass.states);
+    const trackers = this._clients();
     if (!trackers.length) return "";
     const lang = this._lang;
     const home = trackers.filter((s) => s.state === "home");
@@ -231,7 +315,7 @@ Object.assign(NetworkPanel.prototype, {
     for (const s of home) split[networkLinkOf(s)]++;
     const latest = [...home].sort((a, b) => Date.parse(b.last_changed) - Date.parse(a.last_changed)).slice(0, 3);
     const t = (label, n) => `<div class="t"><div class="s m">${networkEsc(this._t(label))}</div><b>${n}</b></div>`;
-    return `<div class="c"><div class="h"><span>${networkEsc(this._t("devices"))}</span><span class="s m">${networkEsc(this._t("connected_away", { home: home.length, away: trackers.length - home.length }))}</span></div><div class="kpis k3">${t("wired", split.wired)}${t("wifi", split.wifi)}${t("guest", split.guest)}</div><div class="s m sect">${networkEsc(this._t("latest"))}</div><div class="list">${latest
+    return `<div class="c"><div class="h"><span>${networkEsc(this._t("tracked"))}</span><span class="s m">${networkEsc(this._t("connected_away", { home: home.length, away: trackers.length - home.length }))}</span></div><div class="kpis k3">${t("wired", split.wired)}${t("wifi", split.wifi)}${t("guest", split.guest)}</div><div class="s m sect">${networkEsc(this._t("latest"))}</div><div class="list">${latest
       .map((s) => `<div class="arow"><span class="d ok"></span><span class="grow">${networkEsc(networkName(s, this))}<span class="s m"> · ${networkEsc(s.attributes.essid || s.attributes.ssid || this._t(networkLinkOf(s)))}</span></span><span class="s m">${networkEsc(networkAgo(lang, s.last_changed))}</span></div>`)
       .join("")}</div></div>`;
   },
@@ -272,14 +356,14 @@ Object.assign(NetworkPanel.prototype, {
     const lang = this._lang;
     const e = box.entities;
     this._fetch24();
-    const online = this._online();
+    const wan = this._health();
     const up = networkUptime(this._st(e.uptime), this._now());
     const conn = this._text(e.connection);
     const ip = this._text(e.ip);
     const missed = networkValue(this._st(e.missed_calls));
     const model = networkBoxModel(box);
     const facts = [
-      `<span class="pill ${online === false ? "bad" : "ok"}"><span class="dot"></span>${networkEsc(this._t(online === false ? "offline" : "online"))}</span>`,
+      `<span class="pill ${wan.cls}"><span class="dot"></span>${networkEsc(wan.text)}</span>`,
       conn ? this._chip(conn.toUpperCase()) : "",
       ip ? this._chip(ip) : "",
       up !== null ? this._chip(this._t("online_since", { time: networkDuration(lang, up) })) : "",
@@ -290,7 +374,10 @@ Object.assign(NetworkPanel.prototype, {
     const head = `<div class="dhead"><div class="dpic">${networkHttp(box.url) ? `<a href="${networkEsc(box.url)}" target="_blank" rel="noopener noreferrer">${pic}</a>` : pic}</div><div class="grow"><div class="dname">${networkEsc(model?.name || box.name)}<span class="s m">${networkEsc([box.manufacturer, box.sw_version ? `${this._t("firmware")} ${box.sw_version}` : ""].filter(Boolean).join(" · "))}</span></div><div class="chips">${facts}</div></div>${this._actBtn("press", e.reboot, this._t("restart"), "on", ' data-ask="1"')}</div>`;
     const tiles = [this._gauge(e.rate_down, `↓ ${this._t("download")}`, networkRate(lang, this._rate(e.rate_down))), this._gauge(e.rate_up, `↑ ${this._t("upload")}`, networkRate(lang, this._rate(e.rate_up)))];
     const last = this._speedLast();
-    if (last && last.down !== null) tiles.push(this._gauge(this._inv.speed.entities.download, this._t("last_test"), `${networkRate(lang, last.down)}${last.up !== null ? ` / ${networkRate(lang, last.up)}` : ""}`, "", null, last.ping !== null ? `${this._t("ping")} ${networkNum(lang, last.ping, 0)} ms` : ""));
+    if (last && last.down !== null) {
+      tiles.push(this._gauge(this._inv.speed.entities.download, `↓ ${this._t("last_test")}`, networkRate(lang, last.down), "", null, last.ping !== null ? `${this._t("ping")} ${networkNum(lang, last.ping, 0)} ms` : ""));
+      if (last.up !== null) tiles.push(this._gauge(this._inv.speed.entities.upload, `↑ ${this._t("last_test")}`, networkRate(lang, last.up)));
+    }
     for (const id of box.temps || []) {
       const v = networkValue(this._st(id));
       if (v !== null) tiles.push(this._gauge(id, networkName(this._st(id), this).replace(box.name, "").trim() || this._t("temperature"), `${networkNum(lang, v, 0)} °C`, NETWORK_LEVEL(v, 65, 80), 100));
@@ -302,8 +389,9 @@ Object.assign(NetworkPanel.prototype, {
     const services = [];
     if (box.wifi.length) services.push(`<div class="arow"><span class="grow"><b>${networkEsc(this._t("wifi"))}</b> · ${networkEsc(box.wifi.map((id) => networkName(this._st(id), this)).join(", "))}</span>${box.wifi.map((id) => this._toggleSw(id)).join("")}</div>`);
     if (e.missed_calls) services.push(`<div class="arow ${missed ? "warn" : ""}"><span class="grow"><b>${networkEsc(this._t("missed_calls"))}</b> · ${networkEsc(networkNum(lang, missed ?? 0))}</span>${missed ? this._actBtn("press", e.mark_calls, this._t("mark_read"), "on") : ""}</div>`);
-    const clients = networkValue(this._st(e.clients)) ?? networkTrackers(this._hass.states).filter((s) => s.state === "home").length;
-    services.push(`<div class="arow"><span class="grow"><b>${networkEsc(this._t("connected_devices"))}</b></span><b>${networkEsc(networkNum(lang, clients))}</b></div>`);
+    const native = networkValue(this._st(e.clients));
+    const clients = this._clients();
+    if (native !== null || clients.length) services.push(`<div class="arow"><span class="grow"><b>${networkEsc(native !== null ? this._t("connected_devices") : `${this._t("tracked")} · ${this._t("online")}`)}</b></span><b>${networkEsc(networkNum(lang, native ?? clients.filter(s => s.state === "home").length))}</b></div>`);
     const disk = this._st(e.disk);
     const storage = disk
       ? `<div><div class="s m sect">${networkEsc(this._t("storage"))}</div><div class="list"><button class="arow" data-act="more" data-arg="${networkEsc(e.disk)}" style="display:block;text-align:left"><div class="r"><b>${networkEsc(networkName(disk, this).replace(box.name, "").trim() || this._t("storage"))}</b><span class="s m">${networkEsc(`${disk.state} ${disk.attributes?.unit_of_measurement || ""}`)}</span></div>${disk.attributes?.unit_of_measurement === "%" ? `<div class="bar"><i style="width:${Math.min(100, Number(disk.state) || 0)}%"></i></div>` : ""}</button></div></div>`
@@ -313,15 +401,19 @@ Object.assign(NetworkPanel.prototype, {
 
   // ----- Wi-Fi & switches -----
 
-  _switchCard(sw, i, extra) {
-    const lang = this._lang;
-    const e = sw.entities;
+  _reportedPorts(sw, extra) {
     const fallback = this._switchPorts(sw);
     const namedPorts = new Map(fallback.filter(p => p.watched).map(p => [p.label, p]));
-    const ports = extra?.ports?.length ? extra.ports.map(p => {
+    return extra?.ports?.length ? extra.ports.map(p => {
       const saved = namedPorts.get(p.label);
       return saved ? { ...p, watched: true, title: saved.title } : p;
     }) : fallback;
+  },
+
+  _switchCard(sw, i, extra) {
+    const lang = this._lang;
+    const e = sw.entities;
+    const ports = this._reportedPorts(sw, extra);
     const active = ports.filter((p) => p.state === "up").length;
     const watched = ports.filter((p) => p.state === "down" && p.watched).length;
     const up = networkUptime(this._st(e.uptime), this._now());
@@ -329,7 +421,8 @@ Object.assign(NetworkPanel.prototype, {
     const named = ports.filter((p) => p.watched);
     // Its uptime, then the ports the user named, in one row of chips (the header says model and firmware, as on an
     // access point's card)
-    const chips = [up !== null ? this._chip(this._t("online_since", { time: networkDuration(lang, up) })) : "", ...named.map((p) => this._chip(`${p.label} · ${p.title}`, p.state === "up" ? "ok" : p.state === "down" ? "bad" : ""))].join("");
+    const health = this._health(sw);
+    const chips = [this._chip(health.text, health.cls), up !== null ? this._chip(this._t("online_since", { time: networkDuration(lang, up) })) : "", ...named.map((p) => this._chip(`${p.label} · ${p.title}`, p.state === "up" ? "ok" : p.state === "down" ? "bad" : ""))].join("");
     const names = chips ? `<div class="chips pnames">${chips}</div>` : "";
     const complete = ports.length && !(extra?.ports?.length && ports.some(p => p.state === "unknown"));
     const metrics = [];
@@ -364,11 +457,7 @@ Object.assign(NetworkPanel.prototype, {
   _apCard(r, extra) {
     const lang = this._lang;
     const e = r.entities;
-    // Offline when none of its entities reads
-    const online = Object.values(e).some((id) => {
-      const st = this._st(id);
-      return st && st.state !== "unavailable";
-    });
+    const health = this._health(r);
     const clients = networkValue(this._st(extra?.count || e.clients));
     const u = this._st(e.update);
     const up = networkUptime(this._st(e.uptime), this._now());
@@ -376,7 +465,7 @@ Object.assign(NetworkPanel.prototype, {
     const ram = networkValue(this._st(e.ram));
     const temp = networkValue(this._st(e.temperature));
     const chips = [
-      this._chip(this._t(online ? "online" : "offline"), online ? "ok" : "bad"),
+      this._chip(health.text, health.cls),
       u?.state === "on" ? this._chip(this._t("firmware_update", { v: u.attributes?.latest_version || "" }), "warn") : "",
       clients !== null && (clients > 0 || extra?.count) ? this._chip(this._t("clients_n", { n: networkNum(lang, clients) })) : "",
       up !== null ? this._chip(this._t("online_since", { time: networkDuration(lang, up) })) : "",
@@ -408,22 +497,24 @@ Object.assign(NetworkPanel.prototype, {
     } catch {
       request.sites = [];
     }
-    if (this._wifiRequest === request && this._inv === inv && this._tab === "wifi" && this.isConnected) this._render(true);
+    if (this._wifiRequest === request && this._inv === inv && ["wifi", "insights"].includes(this._tab) && this.isConnected) this._render(true);
+  },
+
+  _wifiInventory() {
+    const inv = this._inv;
+    const details = this._details();
+    if (details.equipment.size) this._wifiSites(inv);
+    const sites = this._wifiRequest?.inv === inv && this._hass.config?.components?.includes("unifi_insights") ? this._wifiRequest.sites : [];
+    const cards = wifiCards(inv, details, sites, this._hass.states);
+    return { cards, details };
   },
 
   _tab_wifi() {
     const inv = this._inv;
     this._fetch24();
-    const details = wifiDetails(inv, this._hass);
-    this._wifiDetails = details;
-    if (details.equipment.size) this._wifiSites(inv);
-    const sites = this._wifiRequest?.inv === inv && this._hass.config?.components?.includes("unifi_insights") ? this._wifiRequest.sites : [];
-    const cards = wifiCards(inv, details, sites, this._hass.states);
-    const trackers = networkTrackers(this._hass.states).filter((s) => s.state === "home");
-    const ssidClients = (st) => {
-      const n = networkName(st, this).toLowerCase();
-      return trackers.filter((t) => String(t.attributes.essid || t.attributes.ssid || "").toLowerCase() && n.includes(String(t.attributes.essid || t.attributes.ssid).toLowerCase())).length;
-    };
+    const { cards, details } = this._wifiInventory();
+    const trackers = this._clients().filter((s) => s.state === "home");
+    const hasCounts = this._wifiCounts().some(row => row.count !== null);
     const wifi = inv.wifi.length
       ? `<div class="c"><div class="h"><span>${networkEsc(this._t("wifi_networks"))}</span><span class="s m">${inv.wifi.length}</span></div><div class="list">${inv.wifi
           .map((id) => {
@@ -436,9 +527,13 @@ Object.assign(NetworkPanel.prototype, {
             const label = networkName(st, this);
             const name = label === st?.attributes?.friendly_name ? wlan?.name || label : label;
             const count = sensor ? networkValue(st) : networkValue(this._st(wlan?.count));
-            const n = count ?? (wlan ? trackers.filter(t => (t.attributes.essid || t.attributes.ssid) === name).length : ssidClients(st));
-            const status = n || (wlan && count !== null) ? this._t("clients_n", { n: networkNum(this._lang, n) }) : this._t("state_on");
-            return `<div class="arow"><span class="d ${on ? "ok" : ""}"></span><span class="grow"><b>${networkEsc(name || id)}</b><span class="s m"> · ${networkEsc([owners.join(", "), on ? status : this._t("state_off")].filter(Boolean).join(" · "))}</span></span>${sensor ? "" : this._toggleSw(id)}</div>`;
+            const tracked = trackers.filter(t => (t.attributes.essid || t.attributes.ssid) === name).length;
+            const fallback = !hasCounts && tracked ? `${this._t("tracked")} · ${tracked}` : this._t(wlan || sensor ? "unknown" : "state_on");
+            const status = count !== null ? this._t("clients_n", { n: networkNum(this._lang, count) }) : fallback;
+            const unavailable = !st || ["unknown", "unavailable"].includes(st.state);
+            const text = unavailable && !sensor ? this._t("unknown") : on || sensor ? status : this._t("state_off");
+            const owner = owners.filter(value => value && !name?.toLowerCase().includes(value.toLowerCase())).join(", ");
+            return `<div class="arow"><span class="d ${on ? "ok" : ""}"></span><span class="grow"><b>${networkEsc(name || id)}</b><span class="s m"> · ${networkEsc([owner, text].filter(Boolean).join(" · "))}</span></span>${sensor ? "" : this._toggleSw(id)}</div>`;
           })
           .join("")}</div></div>`
       : "";
@@ -448,7 +543,7 @@ Object.assign(NetworkPanel.prototype, {
       return i < 0 ? this._apCard(d, extra) : this._switchCard(d, i, extra);
     }).join("");
     if (!wifi && !equipment) return this._empty("empty_wifi");
-    return `<div class="grid2 eq">${equipment}${wifi}</div>`;
+    return `<div class="balanced">${equipment}${wifi}</div>`;
   },
 
   // ----- DNS -----
@@ -600,7 +695,7 @@ Object.assign(NetworkPanel.prototype, {
   /** A card of the connected trackers grouped by `keyOf` (no key: left out), the largest groups first. */
   _trackerGroups(title, keyOf, extra = () => "") {
     const groups = new Map();
-    for (const s of networkTrackers(this._hass.states)) {
+    for (const s of this._clients()) {
       const key = s.state === "home" ? keyOf(s) : null;
       if (!key) continue;
       if (!groups.has(key)) groups.set(key, []);
@@ -620,7 +715,7 @@ Object.assign(NetworkPanel.prototype, {
 
   /** Connected Wi-Fi devices grouped by the SSID their tracker reports (wired devices have none). */
   _insightSsids() {
-    return this._trackerGroups("insights_ssids", (s) => (networkLinkOf(s) === "wired" ? null : String(s.attributes.essid || s.attributes.ssid || "").trim() || this._t("unknown")));
+    return this._wifiSummary() || this._trackerGroups("insights_ssids", (s) => (networkLinkOf(s) === "wired" ? null : String(s.attributes.essid || s.attributes.ssid || "").trim() || this._t("unknown")));
   },
 
   /** The leased and reserved devices grouped by the configured networks (CIDR map), reserved share as a bar. */
@@ -657,17 +752,21 @@ Object.assign(NetworkPanel.prototype, {
   /** Switch ports and nodes: real port states and CPU / memory / uptime, nothing synthetic. */
   _insightHealth() {
     const inv = this._inv;
+    const { details } = this._wifiInventory();
     const rows = [];
     for (const sw of inv.switches) {
-      const ports = this._switchPorts(sw);
+      const ports = this._reportedPorts(sw, details.equipment.get(sw));
       const up = ports.filter((p) => p.state === "up").length;
       const down = ports.filter((p) => p.state === "down" && p.watched);
-      const sub = [`${this._t("ports_up")}: ${up} / ${ports.length}`, down.length ? this._watchedLabel(ports, down.length) : ""].filter(Boolean).join(" · ");
-      rows.push(`<div class="arow ${down.length ? "warn" : ""}"><span class="d ${down.length ? "warn" : "ok"}"></span><span class="grow"><b>${networkEsc(sw.name)}</b><div class="s m">${networkEsc(sub)}</div></span></div>`);
+      const total = ports.length && ports.every(p => p.state !== "unknown") ? `${up} / ${ports.length}` : "—";
+      const sub = [`${this._t("ports_up")}: ${total}`, down.length ? this._watchedLabel(ports, down.length) : ""].filter(Boolean).join(" · ");
+      const health = this._health(sw);
+      rows.push(`<div class="arow ${down.length ? "warn" : ""}"><span class="d ${health.cls}"></span><span class="grow"><b>${networkEsc(sw.name)}</b><div class="s m">${networkEsc(health.text)} · ${networkEsc(sub)}</div></span></div>`);
     }
     for (const r of inv.routers) {
       const stats = this._nodeStats(r);
-      if (stats) rows.push(`<div class="arow"><span class="d ok"></span><span class="grow"><b>${networkEsc(r.name)}</b><div class="s m">${networkEsc(stats)}</div></span></div>`);
+      const health = this._health(r);
+      rows.push(`<div class="arow"><span class="d ${health.cls}"></span><span class="grow"><b>${networkEsc(r.name)}</b><div class="s m">${networkEsc([health.text, stats].filter(Boolean).join(" · "))}</div></span></div>`);
     }
     return rows.length ? `<div class="c"><div class="h"><span>${networkEsc(this._t("insights_health"))}</span></div><div class="list">${rows.join("")}</div></div>` : "";
   },
@@ -676,6 +775,6 @@ Object.assign(NetworkPanel.prototype, {
   _tab_insights() {
     this._fetch24();
     const parts = [this._insightWan(), this._insightHealth(), this._insightSsids(), this._insightBackhaul(), this._insightVlans()].filter(Boolean);
-    return parts.length ? `<div class="grid2">${parts.join("")}</div>` : this._empty("no_insight_data");
+    return parts.length ? `<div class="balanced">${parts.join("")}</div>` : this._empty("no_insight_data");
   },
 });

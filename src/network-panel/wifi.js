@@ -19,11 +19,16 @@ export function wifiDetails(inv, hass) {
   const devices = hass.devices || {};
   const wlans = new Map(), equipment = new Map(), ids = new Set();
   for (const id of inv.wifi) {
+    const count = inv.wlan_counts?.[id];
+    if (count) {
+      wlans.set(id, { count, device: entities[id]?.device_id });
+      ids.add(count);
+    }
     if (!["unifi", "unifi_insights"].includes(entities[id]?.platform)) continue;
     const device = devices[entities[id].device_id];
     if (!device || !["UniFi WLAN", "WiFi Network"].includes(device.model)) continue;
     const name = device.name_by_user || device.name?.replace(/^WiFi:\s*/i, "");
-    wlans.set(id, { name, device: entities[id].device_id });
+    wlans.set(id, { name, device: entities[id].device_id, count });
   }
   if (!gear.length && !wlans.size) return { wlans, equipment, ids };
   const byDevice = new Map(), byMac = new Map();
@@ -38,8 +43,9 @@ export function wifiDetails(inv, hass) {
     byMac.get(mac).add(entry.device_id);
   }
   for (const wlan of wlans.values()) {
+    if (wlan.count) continue;
     const sensors = byDevice.get(wlan.device) || [];
-    wlan.count = wifiUnique(sensors.filter(id => /_clients(?:_\d+)?$/.test(id))) || wifiUnique(sensors);
+    wlan.count = wifiUnique(sensors.filter(id => /_clients(?:_\d+)?$/.test(id)));
     if (wlan.count) ids.add(wlan.count);
   }
   for (const d of gear) {
@@ -72,6 +78,10 @@ export function wifiCards(inv, details, sites, states) {
   const cards = [...inv.switches, ...inv.routers];
   const gear = [...details.equipment.keys()];
   if (!gear.length) return cards;
+  for (const extra of details.equipment.values()) {
+    delete extra.ports;
+    delete extra.count;
+  }
   const parent = new Map(), roles = new Map();
   for (const site of sites) {
     if (!Array.isArray(site?.nodes) || site.status === "unavailable") continue;

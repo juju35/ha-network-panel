@@ -509,7 +509,7 @@ async def test_unifi_clients_power_devices_and_wlans(hass: HomeAssistant):
     _uid_entity(hass, unifi, gw, "sensor", "device_state-aa", "gateway_state")
     _uid_entity(hass, unifi, gw, "sensor", "port_rx-aa_1", "gateway_port_1_rx")
     sw = _device(hass, unifi, "sw", "Flex", "USF5P", "Ubiquiti Networks")
-    _uid_entity(hass, unifi, sw, "sensor", "device_state-bb", "flex_state")
+    state = _uid_entity(hass, unifi, sw, "sensor", "device_state-bb", "renamed_sensor")
     _uid_entity(hass, unifi, sw, "switch", "poe-bb_2", "flex_port_2_poe")
     ap = _device(hass, unifi, "ap", "Office AP", "U7PRO", "Ubiquiti Networks")
     _uid_entity(hass, unifi, ap, "sensor", "device_state-cc", "office_ap_state")
@@ -529,12 +529,14 @@ async def test_unifi_clients_power_devices_and_wlans(hass: HomeAssistant):
         entry_type=dr.DeviceEntryType.SERVICE,
     )
     home = _uid_entity(hass, unifi, wlan, "switch", "wlan-wlan1", "home")
-    _uid_entity(hass, unifi, wlan, "sensor", "wlan_clients-wlan1", "home_clients")
+    clients = _uid_entity(hass, unifi, wlan, "sensor", "wlan_clients-wlan1", "home_clients")
     MockConfigEntry(domain=DOMAIN, options={**DEFAULTS, CONF_SOURCES: ["unifi"]}).add_to_hass(hass)
     inv = async_inventory(hass)
     assert {(r["name"], r["kind"]) for r in inv.routers} == {("Gateway", "router"), ("Office AP", "ap")}
     assert [s["name"] for s in inv.switches] == ["Flex"]
+    assert inv.switches[0]["entities"]["device_state"] == state
     assert inv.wifi == [home]
+    assert inv.wlan_counts == {home: clients}
 
 
 def _wlan_device(hass, entry, ident, name, model):
