@@ -12,12 +12,44 @@
  * English is built in; the other languages are loaded on demand from /network_panel/i18n/<lang>.json.
  */
 
-export const NETWORK_PANEL_VERSION = "1.9.0";
+export const NETWORK_PANEL_VERSION = "2.0.0";
 export const NETWORK_TABS = ["overview", "internet", "devices", "insights", "wifi", "dns", "speed", "proxy", "settings"];
 // Tabs shown only when their source is there (the inventory key that brings them)
 export const NETWORK_TAB_SOURCE = { internet: "box", dns: "dns", speed: "speed", proxy: "proxy" };
 
 export const NETWORK_PANEL_EN = {
+  tab_routers: "Routers",
+  tab_switches: "Switches",
+  tab_monitor: "Monitoring",
+  coverage: "Data coverage",
+  legend: "Mon–Sun · Grey = incomplete data · Red ≥ 1 h",
+  preferences: "Browser preferences",
+  save: "Save",
+  share: "Share Wi-Fi · temporary session",
+  invalid: "Check the SSID and WPA key.",
+  v_availability: "Availability",
+  v_outages: "Outages",
+  v_longest: "Longest",
+  v_outage_entity: "Connection entity for the outages (optional)",
+  v_kind_router: "Router",
+  v_kind_firewall: "Firewall",
+  v_kind_ap: "Access point",
+  v_kind_mesh: "Mesh Wi-Fi",
+  v_uses: "Good for",
+  v_use_streaming: "Streaming",
+  v_use_gaming: "Gaming",
+  v_use_work: "Remote work",
+  v_q_great: "Great",
+  v_q_good: "Good",
+  v_q_too_slow: "Too slow",
+  v_plan_download: "Plan download (Mbit/s)",
+  v_show_password: "Show password",
+  v_hide_password: "Hide password",
+  v_copy_password: "Copy password",
+  v_image: "Custom image (overrides model)",
+  v_watched_ports: "Watched ports (red when down)",
+  v_pause: "Pause blocking",
+  v_ssl_warning_days: "Certificate warning (days left)",
   title: "Network",
   tab_overview: "Overview",
   tab_internet: "Internet",

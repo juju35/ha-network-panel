@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0 - 2026-12-20
+
+### Features
+
+- Dedicated router, switch and monitoring views, monthly connectivity history, configurable plan and thresholds, multiple DNS filters, local Wi-Fi sharing and custom switch images. All 22 panel languages include the new controls.
+
 ## 1.9.0 - 2026-12-15
 
 ### Features

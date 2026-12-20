@@ -43,6 +43,13 @@ Home Assistant integration that adds a **Network** panel to the sidebar, on top 
 
 ## Features
 
+- **Routers and switches** have dedicated tabs. Set watched port numbers, local switch images and overlay positions in Settings.
+- **Monitoring** groups available Uptime Kuma, Ping, Healthchecks.io, Certificate Expiry, Whois and DNS IP entities. The 24-hour history distinguishes missing samples from downtime.
+- **Internet availability** shows this month’s outages and coverage. Set a WAN connectivity entity and your download plan in Settings to compare speed tests against your plan.
+- **Wi-Fi sharing** generates a temporary QR code locally from the SSID and WPA key you enter. Copying the key leaves it on the system clipboard.
+- **DNS filters** can be displayed together, including Technitium DNS. Overview uses the first filter. Pi-hole supports timed pauses.
+- **Browser preferences** are stored locally for the current Home Assistant user. Network equipment and controls depend on the entities exposed by each integration.
+
 - **Illustrated top bar**: the internet box, the switches in their rack and the router under a day sky with a light theme, a night sky with a dark one; the box's Wi-Fi waves while a Wi-Fi network is on; a status pill (Online, Internet down, No internet box), the box model and how many devices are connected, and a round **Refresh** button
 - **Overview**: the network drawn as a plan (internet → box → switches → access points), each with its figures and a status chip; **Needs attention** with its action — a named port down, a proxy upstream offline, a certificate to renew, a firmware update to **Install**, missed calls to **Mark as read**, the DNS protection off; the last 24 hours of traffic; the devices split wired / Wi-Fi / guest with the latest arrivals; and a line per service
 - **Internet**: the box — model, firmware, connection type, external IP, how long it has been online —, download and upload over 24 hours, the last speed test, its temperatures and fans, its Wi-Fi switch, missed calls, disk and a **Restart** button (asked first)

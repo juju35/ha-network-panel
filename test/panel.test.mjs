@@ -140,7 +140,7 @@ test("tabs without a source are hidden", () => {
   const p = panel();
   p._inv.dns = null;
   p._inv.proxy = null;
-  assert.deepEqual(p._tabs(), ["overview", "internet", "devices", "insights", "wifi", "speed", "settings"]);
+  assert.deepEqual(p._tabs(), ["overview", "internet", "routers", "switches", "devices", "insights", "wifi", "speed", "settings"]);
   p._inv.box = null;
   assert.equal(p._tabs().includes("internet"), false);
   p._tab = "dns";
@@ -620,4 +620,29 @@ test("unknown UniFi status keeps the tracker state and never counts as confirmed
   assert.match(p._tab_devices(), /Unresolved.*Unknown<\/td>/s);
   tracker.state = "not_home";
   assert.equal(p._deviceRows().find(s => s.nodeId === "a").state, "not_home");
+});
+
+test("v2 separates unobserved time from outages and keeps minutes",()=>{
+ const p=panel();p._now=()=>new Date(2026,3,1,12).getTime();
+ const lu=p._now()/1000;
+ p._vHistory=()=>({[p._inv.box.entities.wan]:[{lu:lu-21600,s:"on"},{lu:lu-10800,s:"unavailable"},{lu:lu-4320,s:"off"}]});
+ const html=p._month();
+ assert.match(html,/1 h 12 min/);
+ assert.match(html,/71.43 %/);
+ assert.match(html,/35 %/);
+});
+test("v2 shows all filters and watches only selected switch ports",()=>{
+ const p=panel();
+ p._inv.filters=[p._inv.dns,{...p._inv.dns,title:"Second DNS"}];
+ assert.match(p._tab_dns(),/Second DNS/);
+ const sw=p._inv.switches[0];p._vp={[sw.id+"watch"]:"1,4",bytes:true};
+ assert.equal(p._portWatchV(sw,4,false),true);
+ assert.equal(p._portWatchV(sw,2,true),false);
+ assert.match(p._formatRate("en",8000000),/1 MB\/s/);
+});
+test("v2 plan and usage assessments",()=>{
+ const p=panel();p._vp={plan:1000};
+ assert.match(p._tab_speed(),/89 % · 1000 Mb/);
+ assert.match(p._uses(),/4K/);
+ assert.match(p._uses(),/Gaming/);
 });

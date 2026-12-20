@@ -102,6 +102,10 @@ SLOTS: dict[str, tuple[str, str | None, re.Pattern[str]]] = {
     # Whole words only: "load" is not "download", "ram" is not "program"
     "cpu": ("sensor", "-temperature", re.compile(r"cpu|processor|(?:^|_)(?:system_)?load(?:_|$)", re.IGNORECASE)),
     "ram": ("sensor", "-temperature", re.compile(r"memory|(?:^|_)(?:mem|ram)(?:_|$)", re.IGNORECASE)),
+    "raid": ("sensor", None, re.compile(r"raid.*(state|status)|raid$", re.IGNORECASE)),
+    "ipv6": ("sensor", None, re.compile(r"ipv6(_address)?$", re.IGNORECASE)),
+    "latency": ("sensor", None, re.compile(r"latency|ping_time|round_trip", re.IGNORECASE)),
+    "loss": ("sensor", None, re.compile(r"packet_loss", re.IGNORECASE)),
     "disk": ("sensor", "-temperature", re.compile(r"disk|storage|partition|hdd", re.IGNORECASE)),
     "update": ("update", None, re.compile(r".", re.IGNORECASE)),
     "power": ("switch", None, re.compile(r"^power$|_power$|^power_|poe_?all|device_power", re.IGNORECASE)),
@@ -182,6 +186,8 @@ class Inventory:
     switches: list[dict[str, Any]] = field(default_factory=list)
     wifi: list[str] = field(default_factory=list)
     wlan_counts: dict[str, str] = field(default_factory=dict)
+    filters: list[dict[str, Any]] = field(default_factory=list)
+    monitors: dict[str, str] = field(default_factory=dict)
     dns: dict[str, Any] | None = None
     speed: dict[str, Any] | None = None
     proxy: dict[str, Any] | None = None
@@ -500,6 +506,11 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
     devices = dr.async_get(hass)
     entities = er.async_get(hass)
     inv = Inventory()
+    for platform in ("uptime_kuma", "ping", "healthchecksio", "cert_expiry", "whois", "dnsip"):
+        for entry in hass.config_entries.async_entries(platform):
+            for entity in er.async_entries_for_config_entry(entities, entry.entry_id):
+                if not entity.disabled_by and entity.domain in ("sensor", "binary_sensor"):
+                    inv.monitors[entity.entity_id] = platform
     seen: set[str] = set()
     auto_boxes: list[Device] = []
     # Wi-Fi networks of UniFi / UniFi Insights by name: where they come from, their rank and their place in inv.wifi
@@ -525,27 +536,35 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
                 e for e in er.async_entries_for_config_entry(entities, entry.entry_id) if not e.disabled_by
             ]
             if platform in DNS_PLATFORMS:
+                dns_slots = _first(entry_entities, "sensor", DNS_SLOTS)
+                if platform == "technitiumdns":
+                    for sensor in entry_entities:
+                        if sensor.domain == "sensor" and sensor.entity_id.endswith("_total_queries"):
+                            dns_slots["queries"] = sensor.entity_id
+                        if sensor.domain == "sensor" and sensor.entity_id.endswith("_blocked_queries"):
+                            dns_slots["blocked"] = sensor.entity_id
+                dns_switches = [e.entity_id for e in entry_entities if e.domain == "switch"]
+                dns_details = [
+                    e.entity_id
+                    for e in entry_entities
+                    if e.domain == "sensor" and e.entity_id not in dns_slots.values() and not e.entity_category
+                ][:8]
+                if platform == "nextdns":
+                    dns_switches, dns_details = _nextdns(entry_entities, dns_slots)
+                dns = {
+                    "platform": platform,
+                    "title": entry.title,
+                    "entities": dns_slots,
+                    "switches": dns_switches,
+                    # The other counters (parental, safe browsing, rules, clients…), its buttons (refresh the
+                    # filters) and pending updates, as ha-dns-filter-card shows them
+                    "details": dns_details,
+                    "buttons": [e.entity_id for e in entry_entities if e.domain == "button"],
+                    "updates": [e.entity_id for e in entry_entities if e.domain == "update"],
+                }
+                inv.filters.append(dns)
                 if inv.dns is None:
-                    dns_slots = _first(entry_entities, "sensor", DNS_SLOTS)
-                    dns_switches = [e.entity_id for e in entry_entities if e.domain == "switch"]
-                    dns_details = [
-                        e.entity_id
-                        for e in entry_entities
-                        if e.domain == "sensor" and e.entity_id not in dns_slots.values() and not e.entity_category
-                    ][:8]
-                    if platform == "nextdns":
-                        dns_switches, dns_details = _nextdns(entry_entities, dns_slots)
-                    inv.dns = {
-                        "platform": platform,
-                        "title": entry.title,
-                        "entities": dns_slots,
-                        "switches": dns_switches,
-                        # The other counters (parental, safe browsing, rules, clients…), its buttons (refresh the
-                        # filters) and pending updates, as ha-dns-filter-card shows them
-                        "details": dns_details,
-                        "buttons": [e.entity_id for e in entry_entities if e.domain == "button"],
-                        "updates": [e.entity_id for e in entry_entities if e.domain == "update"],
-                    }
+                    inv.dns = dns
                 continue
             if platform in SPEED_PLATFORMS:
                 if inv.speed is None:

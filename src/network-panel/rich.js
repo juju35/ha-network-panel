@@ -2,7 +2,7 @@
 // ha-speedtest-card and the Reverse Proxy card), added to the panel's class: the overview drawn as a plan with what
 // needs attention, the Internet tab (the box), the switches and access points, DNS, speed and proxy with their
 // controls. Every value read from a state goes through networkEsc; the curves are the last 24 hours (recorder).
-import { networkAgo, networkBits, networkDuration, networkEsc, networkNum, networkOn, networkRate, networkUptime, networkValue, networkWifiOn } from "./core.js";
+import { networkAgo, networkBits, networkDuration, networkEsc, networkNum, networkOn, networkUptime, networkValue, networkWifiOn } from "./core.js";
 import { networkBoxModel, networkBoxPicture, networkRouterPicture } from "./models.js";
 import { NETWORK_DNS_ART } from "./dns-art.js";
 import { NetworkPanel, networkBytes, networkHttp, networkIcon, networkLeases, networkName, networkTrackers, networkVlanOf } from "./panel.js";
@@ -83,7 +83,7 @@ Object.assign(NetworkPanel.prototype, {
     if (inv.box) ids.push(...e(inv.box, "rate_down", "rate_up", "cpu", "ram"), ...(inv.box.temps || []).slice(0, 3));
     for (const r of inv.routers) ids.push(...e(r, "cpu", "ram", "temperature", "rate_down", "rate_up"));
     for (const sw of inv.switches) ids.push(...e(sw, "rate_down", "rate_up", "rx_total", "tx_total"));
-    if (inv.dns) ids.push(...["queries", "blocked", "ratio", "speed"].map((k) => inv.dns.entities[k]).filter(Boolean));
+    for(const filter of this._filters()) ids.push(...["queries", "blocked", "ratio", "speed"].map((k) => filter.entities[k]).filter(Boolean));
     return [...new Set(ids.filter((id) => this._st(id)))];
   },
 
@@ -207,14 +207,14 @@ Object.assign(NetworkPanel.prototype, {
       nodes.push(this._pnode(`<span class="globe${wan.cls === "bad" ? " down" : ""}">${networkIcon("web")}</span>`, this._t("internet"), [[conn.toUpperCase(), ip].filter(Boolean).join(" · "), up !== null ? this._t("online_since", { time: networkDuration(lang, up) }) : ""], wan.cls, wan.text, "internet"));
       const temp = networkValue(this._st(box.entities.temperature ?? box.temps?.[0]));
       const wifiOn = box.wifi.some((id) => networkOn(this._st(id)));
-      nodes.push(this._pnode(`<img src="${networkEsc(networkBoxPicture(box))}" alt="">`, networkBoxModel(box)?.name || box.name, [this._t("down_up", { down: networkRate(lang, this._rate(box.entities.rate_down)), up: networkRate(lang, this._rate(box.entities.rate_up)) }), [temp !== null ? `${networkNum(lang, temp, 0)} °C` : "", box.wifi.length ? `${this._t("wifi")} ${this._t(wifiOn ? "state_on" : "state_off")}` : ""].filter(Boolean).join(" · ")], wan.cls, wan.text, "internet"));
+      nodes.push(this._pnode(`<img src="${networkEsc(networkBoxPicture(box))}" alt="">`, networkBoxModel(box)?.name || box.name, [this._t("down_up", { down: this._formatRate(lang, this._rate(box.entities.rate_down)), up: this._formatRate(lang, this._rate(box.entities.rate_up)) }), [temp !== null ? `${networkNum(lang, temp, 0)} °C` : "", box.wifi.length ? `${this._t("wifi")} ${this._t(wifiOn ? "state_on" : "state_off")}` : ""].filter(Boolean).join(" · ")], wan.cls, wan.text, "internet"));
     }
     inv.switches.forEach((sw, i) => {
       const ports = this._switchPorts(sw);
       const active = ports.filter((p) => p.state === "up").length;
       const watched = ports.filter((p) => p.state === "down" && p.watched).length;
       const health = this._health(sw);
-      nodes.push(this._pnode(`<span class="psw">${networkChassisSvg(ports, `plan${i}`)}</span>`, sw.name, [ports.length ? this._t("ports_active", { n: ports.length, active }) : sw.model, watched ? this._watchedLabel(ports, watched) : "", this._rate(sw.entities.rate_down) !== null ? `↓ ${networkRate(lang, this._rate(sw.entities.rate_down))}` : ""], health.cls, health.text, "wifi"));
+      nodes.push(this._pnode(`<span class="psw">${networkChassisSvg(ports, `plan${i}`)}</span>`, sw.name, [ports.length ? this._t("ports_active", { n: ports.length, active }) : sw.model, watched ? this._watchedLabel(ports, watched) : "", this._rate(sw.entities.rate_down) !== null ? `↓ ${this._formatRate(lang, this._rate(sw.entities.rate_down))}` : ""], health.cls, health.text, "wifi"));
     });
     for (const r of inv.routers) {
       const clients = networkValue(this._st(r.entities.clients));
@@ -289,8 +289,8 @@ Object.assign(NetworkPanel.prototype, {
     }</div></div>`;
     const tiles = [];
     if (inv.box) {
-      tiles.push(this._gauge(inv.box.entities.rate_down, `${this._t("internet")} ↓`, networkRate(lang, this._rate(inv.box.entities.rate_down))));
-      tiles.push(this._gauge(inv.box.entities.rate_up, `${this._t("internet")} ↑`, networkRate(lang, this._rate(inv.box.entities.rate_up))));
+      tiles.push(this._gauge(inv.box.entities.rate_down, `${this._t("internet")} ↓`, this._formatRate(lang, this._rate(inv.box.entities.rate_down))));
+      tiles.push(this._gauge(inv.box.entities.rate_up, `${this._t("internet")} ↑`, this._formatRate(lang, this._rate(inv.box.entities.rate_up))));
     }
     if (inv.dns) {
       const q = networkValue(this._st(inv.dns.entities.queries));
@@ -298,9 +298,9 @@ Object.assign(NetworkPanel.prototype, {
       if (q !== null) tiles.push(this._gauge(inv.dns.entities.queries, this._t("queries"), networkNum(lang, q)));
       if (r !== null) tiles.push(this._gauge(inv.dns.entities.ratio, this._t("ratio"), `${networkNum(lang, r, 1)} %`, "", 100));
     }
-    for (const sw of inv.switches) if (this._rate(sw.entities.rate_down) !== null) tiles.push(this._gauge(sw.entities.rate_down, `${sw.name} ↓`, networkRate(lang, this._rate(sw.entities.rate_down))));
+    for (const sw of inv.switches) if (this._rate(sw.entities.rate_down) !== null) tiles.push(this._gauge(sw.entities.rate_down, `${sw.name} ↓`, this._formatRate(lang, this._rate(sw.entities.rate_down))));
     const last = this._speedLast();
-    if (last && last.down !== null) tiles.push(this._gauge(inv.speed.entities.download, this._t("last_test"), networkRate(lang, last.down), "", null, last.ping !== null ? `${this._t("ping")} ${networkNum(lang, last.ping, 0)} ms` : ""));
+    if (last && last.down !== null) tiles.push(this._gauge(inv.speed.entities.download, this._t("last_test"), this._formatRate(lang, last.down), "", null, last.ping !== null ? `${this._t("ping")} ${networkNum(lang, last.ping, 0)} ms` : ""));
     const traffic = tiles.length ? `<div class="c"><div class="h"><span>${networkEsc(this._t("traffic"))}</span><span class="s m">${networkEsc(this._t("last_24h"))}</span></div><div class="gs">${tiles.join("")}</div></div>` : "";
     return `${this._plan(att)}<div class="ovgrid"><div class="col">${attention}${traffic}${this._servicesCard()}</div><div class="col">${this._equipmentCard()}${this._devicesCard()}${this._wifiSummary()}</div></div>`;
   },
@@ -341,7 +341,7 @@ Object.assign(NetworkPanel.prototype, {
     }
     if (inv.speed) {
       const last = this._speedLast();
-      rows.push(["ok", `<b>${networkEsc(inv.speed.title)}</b> · ${networkEsc(last.down !== null ? networkRate(lang, last.down) : this._t("no_test"))}`, last.ping !== null ? `${networkNum(lang, last.ping, 0)} ms` : "", "speed"]);
+      rows.push(["ok", `<b>${networkEsc(inv.speed.title)}</b> · ${networkEsc(last.down !== null ? this._formatRate(lang, last.down) : this._t("no_test"))}`, last.ping !== null ? `${networkNum(lang, last.ping, 0)} ms` : "", "speed"]);
     }
     if (!rows.length) return "";
     return `<div class="c"><div class="h"><span>${networkEsc(this._t("services"))}</span></div><div class="list">${rows
@@ -372,15 +372,15 @@ Object.assign(NetworkPanel.prototype, {
     ].join("");
     const pic = `<img src="${networkEsc(networkBoxPicture(box))}" alt="">`;
     const head = `<div class="dhead"><div class="dpic">${networkHttp(box.url) ? `<a href="${networkEsc(box.url)}" target="_blank" rel="noopener noreferrer">${pic}</a>` : pic}</div><div class="grow"><div class="dname">${networkEsc(model?.name || box.name)}<span class="s m">${networkEsc([box.manufacturer, box.sw_version ? `${this._t("firmware")} ${box.sw_version}` : ""].filter(Boolean).join(" · "))}</span></div><div class="chips">${facts}</div></div>${this._actBtn("press", e.reboot, this._t("restart"), "on", ' data-ask="1"')}</div>`;
-    const tiles = [this._gauge(e.rate_down, `↓ ${this._t("download")}`, networkRate(lang, this._rate(e.rate_down))), this._gauge(e.rate_up, `↑ ${this._t("upload")}`, networkRate(lang, this._rate(e.rate_up)))];
+    const tiles = [this._gauge(e.rate_down, `↓ ${this._t("download")}`, this._formatRate(lang, this._rate(e.rate_down))), this._gauge(e.rate_up, `↑ ${this._t("upload")}`, this._formatRate(lang, this._rate(e.rate_up)))];
     const last = this._speedLast();
     if (last && last.down !== null) {
-      tiles.push(this._gauge(this._inv.speed.entities.download, `↓ ${this._t("last_test")}`, networkRate(lang, last.down), "", null, last.ping !== null ? `${this._t("ping")} ${networkNum(lang, last.ping, 0)} ms` : ""));
-      if (last.up !== null) tiles.push(this._gauge(this._inv.speed.entities.upload, `↑ ${this._t("last_test")}`, networkRate(lang, last.up)));
+      tiles.push(this._gauge(this._inv.speed.entities.download, `↓ ${this._t("last_test")}`, this._formatRate(lang, last.down), "", null, last.ping !== null ? `${this._t("ping")} ${networkNum(lang, last.ping, 0)} ms` : ""));
+      if (last.up !== null) tiles.push(this._gauge(this._inv.speed.entities.upload, `↑ ${this._t("last_test")}`, this._formatRate(lang, last.up)));
     }
     for (const id of box.temps || []) {
       const v = networkValue(this._st(id));
-      if (v !== null) tiles.push(this._gauge(id, networkName(this._st(id), this).replace(box.name, "").trim() || this._t("temperature"), `${networkNum(lang, v, 0)} °C`, NETWORK_LEVEL(v, 65, 80), 100));
+      if (v !== null) tiles.push(this._gauge(id, networkName(this._st(id), this).replace(box.name, "").trim() || this._t("temperature"), `${networkNum(lang, v, 0)} °C`, NETWORK_LEVEL(v, +this._prefs().temp || 65, 80), 100));
     }
     for (const id of box.fans || []) {
       const v = networkValue(this._st(id));
@@ -394,7 +394,7 @@ Object.assign(NetworkPanel.prototype, {
     if (native !== null || clients.length) services.push(`<div class="arow"><span class="grow"><b>${networkEsc(native !== null ? this._t("connected_devices") : `${this._t("tracked")} · ${this._t("online")}`)}</b></span><b>${networkEsc(networkNum(lang, native ?? clients.filter(s => s.state === "home").length))}</b></div>`);
     const disk = this._st(e.disk);
     const storage = disk
-      ? `<div><div class="s m sect">${networkEsc(this._t("storage"))}</div><div class="list"><button class="arow" data-act="more" data-arg="${networkEsc(e.disk)}" style="display:block;text-align:left"><div class="r"><b>${networkEsc(networkName(disk, this).replace(box.name, "").trim() || this._t("storage"))}</b><span class="s m">${networkEsc(`${disk.state} ${disk.attributes?.unit_of_measurement || ""}`)}</span></div>${disk.attributes?.unit_of_measurement === "%" ? `<div class="bar"><i style="width:${Math.min(100, Number(disk.state) || 0)}%"></i></div>` : ""}</button></div></div>`
+      ? `<div><div class="s m sect">${networkEsc(this._t("storage"))}</div><div class="list"><button class="arow" data-act="more" data-arg="${networkEsc(e.disk)}" style="display:block;text-align:left"><div class="r"><b>${networkEsc(networkName(disk, this).replace(box.name, "").trim() || this._t("storage"))}</b><span class="s m">${networkEsc(`${disk.state} ${disk.attributes?.unit_of_measurement || ""}`)}</span></div>${disk.attributes?.unit_of_measurement === "%" ? `<div class="bar"><i style="${+disk.state>=(+this._prefs().disk||85)?"background:#d66b35;":""}width:${Math.min(100, Number(disk.state) || 0)}%"></i></div>` : ""}</button></div></div>`
       : "";
     return `<div class="c">${head}<div class="gs">${tiles.join("")}</div><div class="grid2" style="margin-top:4px"><div><div class="s m sect">${networkEsc(this._t("services"))}</div><div class="list">${services.join("")}</div></div>${storage}</div></div>`;
   },
@@ -441,14 +441,14 @@ Object.assign(NetworkPanel.prototype, {
       this._traffic(e.rate_up, e.tx_total, `↑ ${this._t("sent")}`),
     ].join("");
     const power = this._st(e.power) ? `<div class="r" style="margin-top:10px"><span class="s m">${networkEsc(this._t("power"))}</span>${this._toggleSw(e.power, sw.name)}</div>` : "";
-    const chassis = extra && !ports.length ? "" : networkChassisSvg(ports, `tab${i}`);
+    const chassis = extra && !ports.length ? "" : this._customSwitch(sw,ports) || networkChassisSvg(ports, `tab${i}`);
     return `<div class="c swc"><div class="h"><span>${networkEsc(sw.name)}</span><span class="s m">${networkEsc([sw.model, sw.sw_version ? `${this._t("firmware")} ${sw.sw_version}` : ""].filter(Boolean).join(" · "))}</span></div>${chassis}${names}<div class="gs">${tiles}</div>${power}</div>`;
   },
 
   /** A switch's traffic: its rate, else its counter. Byte units are scaled; every other unit is preserved. */
   _traffic(rate, total, label) {
     const bits = this._rate(rate);
-    if (bits !== null) return this._gauge(rate, label, networkRate(this._lang, bits));
+    if (bits !== null) return this._gauge(rate, label, this._formatRate(this._lang, bits));
     const st = this._st(total);
     const v = networkValue(st);
     return v === null ? "" : this._gauge(total, label, networkBytes(this._lang, v, st.attributes?.unit_of_measurement));
@@ -471,10 +471,11 @@ Object.assign(NetworkPanel.prototype, {
       up !== null ? this._chip(this._t("online_since", { time: networkDuration(lang, up) })) : "",
     ].join("");
     const tiles = [
-      cpu !== null ? this._gauge(e.cpu, this._t("cpu"), `${networkNum(lang, cpu, 0)} %`, NETWORK_LEVEL(cpu, 75, 90), 100) : "",
-      ram !== null ? this._gauge(e.ram, this._t("ram"), `${networkNum(lang, ram, 0)} %`, NETWORK_LEVEL(ram, 80, 92), 100) : "",
-      temp !== null ? this._gauge(e.temperature, this._t("temperature"), `${networkNum(lang, temp, 0)} °C`, NETWORK_LEVEL(temp, 70, 85), 100) : "",
-      this._rate(e.rate_down) !== null ? this._gauge(e.rate_down, `↓ ${this._t("download")}`, networkRate(lang, this._rate(e.rate_down))) : "",
+      cpu !== null ? this._gauge(e.cpu, this._t("cpu"), `${networkNum(lang, cpu, 0)} %`, NETWORK_LEVEL(cpu, +this._prefs().cpu || 75, 90), 100) : "",
+      ram !== null ? this._gauge(e.ram, this._t("ram"), `${networkNum(lang, ram, 0)} %`, NETWORK_LEVEL(ram, +this._prefs().ram || 80, 92), 100) : "",
+      temp !== null ? this._gauge(e.temperature, this._t("temperature"), `${networkNum(lang, temp, 0)} °C`, NETWORK_LEVEL(temp, +this._prefs().temp || 70, 85), 100) : "",
+      this._rate(e.rate_up) !== null ? this._gauge(e.rate_up, "↑ "+this._t("upload"), this._formatRate(lang, this._rate(e.rate_up))) : "",
+      this._rate(e.rate_down) !== null ? this._gauge(e.rate_down, `↓ ${this._t("download")}`, this._formatRate(lang, this._rate(e.rate_down))) : "",
     ].join("");
     const btns = [u?.state === "on" ? this._actBtn("install", u.entity_id, this._t("install"), "warn") : "", this._actBtn("press", e.reboot, this._t("restart"), "on", ' data-ask="1"'), networkHttp(r.url) ? `<a class="b" href="${networkEsc(r.url)}" target="_blank" rel="noopener noreferrer">${networkEsc(this._t("open_admin"))}</a>` : ""].join("");
     return `<div class="c"><div class="h"><span>${networkEsc(r.name)}</span><span class="s m">${networkEsc([r.model, r.sw_version ? `${this._t("firmware")} ${r.sw_version}` : ""].filter(Boolean).join(" · "))}</span></div><div class="dhead sm"><div class="dpic sm"><img src="${networkEsc(networkRouterPicture(r))}" alt=""></div><div class="grow chips">${chips}</div><div class="chips">${btns}</div></div>${tiles ? `<div class="gs">${tiles}</div>` : ""}</div>`;
@@ -549,7 +550,9 @@ Object.assign(NetworkPanel.prototype, {
   // ----- DNS -----
 
   _tab_dns() {
-    const dns = this._inv.dns;
+    return this._filters().map(dns=>this._dnsView(dns)+this._versions(dns)).join("");
+  },
+  _dnsView(dns) {
     const lang = this._lang;
     const e = dns.entities;
     this._fetch24();
@@ -558,7 +561,7 @@ Object.assign(NetworkPanel.prototype, {
     const b = val(e.blocked);
     const ratio = val(e.ratio) ?? (q ? ((b ?? 0) / q) * 100 : null);
     const speed = val(e.speed);
-    const prot = this._dnsProtected();
+    const prot = this._dnsProtected(dns);
     const pill = prot === null ? "" : `<span class="pill ${prot ? "ok" : "warn"}"><span class="dot"></span>${networkEsc(this._t(prot ? "protection_on" : "protection_off"))}</span>`;
     const tiles = [
       this._gauge(e.queries, this._t("queries"), q === null ? "—" : networkNum(lang, q)),
@@ -610,16 +613,17 @@ Object.assign(NetworkPanel.prototype, {
     const st = this._st(sp.entities.download);
     const factor = networkBits(st) !== null && networkValue(st) ? networkBits(st) / networkValue(st) : 1e6;
     const week = (this._history?.download || []).filter((p) => p.t >= Date.now() - 7 * 86400000).map((p) => ({ t: p.t, v: p.v * factor }));
-    const best = Math.max(last.down || 0, ...week.map((p) => p.v));
+    const plan = +this._prefs().plan * 1e6;
+    const best = plan || Math.max(last.down || 0, ...week.map((p) => p.v));
     const avg = week.length ? week.reduce((a, p) => a + p.v, 0) / week.length : null;
     const slow = week.length ? week.reduce((m, p) => (p.v < m.v ? p : m), week[0]) : null;
     const median = week.length ? [...week].sort((a, b) => a.v - b.v)[Math.floor(week.length / 2)].v : null;
-    const status = last.down === null ? "no_result" : median && last.down < median / 2 ? "slow" : last.ping !== null && last.ping > 100 ? "high_latency" : "normal";
+    const status = last.down === null ? "no_result" : (plan || median) && last.down < (plan || median) / 2 ? "slow" : last.ping !== null && last.ping > 100 ? "high_latency" : "normal";
     const jitter = networkValue(this._st(sp.entities.jitter));
     const loss = networkValue(this._st(sp.entities.loss));
     const server = st?.attributes?.server_name || st?.attributes?.server || null;
     const rows = [
-      [`↑ ${this._t("upload")}`, networkRate(lang, last.up)],
+      [`↑ ${this._t("upload")}`, this._formatRate(lang, last.up)],
       [this._t("ping"), [last.ping !== null ? `${networkNum(lang, last.ping, 0)} ms` : "—", jitter !== null ? `${this._t("jitter")} ${networkNum(lang, jitter, 1)} ms` : ""].filter(Boolean).join(" · ")],
       loss !== null ? [this._t("loss"), `${networkNum(lang, loss, 1)} %`] : null,
       server ? [this._t("server"), server] : null,
@@ -629,7 +633,7 @@ Object.assign(NetworkPanel.prototype, {
       { cls: "up", points: this._history?.upload || [] },
     ]);
     const run = sp.button ? this._actBtn("press", sp.button, this._t("run_test"), "on") : `<button class="b on" data-act="test" data-arg="${networkEsc(sp.entities.download || "")}">${networkEsc(this._t("run_test"))}</button>`;
-    return `<div class="grid2"><div class="c"><div class="h"><span>${networkEsc(sp.title)}</span><span class="pill ${status === "normal" ? "ok" : status === "no_result" ? "idle" : "warn"}"><span class="dot"></span>${networkEsc(this._t(`speed_${status}`))}</span></div><div class="dialrow">${this._speedDial(last.down || 0, best || 1)}<div><div class="big">${networkEsc(networkRate(lang, last.down))}</div><div class="s m">${networkEsc(this._t("of_best", { pct: best && last.down ? networkNum(lang, (last.down / best) * 100, 0) : "—" }))}</div><div class="s m">${st ? networkEsc(networkAgo(lang, st.last_changed)) : ""}</div></div></div><div class="list">${rows.map(([k, v]) => `<div class="arow"><span class="grow">${networkEsc(k)}</span><b>${networkEsc(v)}</b></div>`).join("")}</div><div class="r" style="margin-top:12px"><span></span>${run}</div></div><div class="c"><div class="h"><span>${networkEsc(this._t("speed_30d", { name: sp.title }))}</span><div class="legend"><span><i style="background:var(--nw-ok)"></i>${networkEsc(this._t("download"))}</span><span><i style="background:var(--nw-accent)"></i>${networkEsc(this._t("upload"))}</span></div></div>${chart}<div class="kpis" style="margin-top:12px">${avg !== null ? `<div class="t"><div class="s m">${networkEsc(this._t("avg_7d"))}</div><b>${networkEsc(networkRate(lang, avg))}</b></div>` : ""}${slow ? `<div class="t ${median && slow.v < median / 2 ? "warn" : ""}"><div class="s m">${networkEsc(this._t("slowest"))}</div><b>${networkEsc(networkRate(lang, slow.v))}</b><div class="s m">${networkEsc(new Date(slow.t).toLocaleString(lang, { weekday: "short", hour: "numeric", minute: "2-digit" }))}</div></div>` : ""}</div></div></div>`;
+    return `<div class="grid2"><div class="c"><div class="h"><span>${networkEsc(sp.title)}</span><span class="pill ${status === "normal" ? "ok" : status === "no_result" ? "idle" : "warn"}"><span class="dot"></span>${networkEsc(this._t(`speed_${status}`))}</span></div><div class="dialrow">${this._speedDial(last.down || 0, best || 1)}<div><div class="big">${networkEsc(this._formatRate(lang, last.down))}</div><div class="s m">${networkEsc(plan && last.down!==null ? Math.round(last.down/best*100)+" % · "+this._prefs().plan+" Mb/s" : this._t("of_best", { pct: best && last.down ? networkNum(lang, (last.down / best) * 100, 0) : "—" }))}</div><div class="s m">${st ? networkEsc(networkAgo(lang, st.last_changed)) : ""}</div></div></div><div class="list">${rows.map(([k, v]) => `<div class="arow"><span class="grow">${networkEsc(k)}</span><b>${networkEsc(v)}</b></div>`).join("")}</div><div class="r" style="margin-top:12px"><span></span>${run}</div></div><div class="c"><div class="h"><span>${networkEsc(this._t("speed_30d", { name: sp.title }))}</span><div class="legend"><span><i style="background:var(--nw-ok)"></i>${networkEsc(this._t("download"))}</span><span><i style="background:var(--nw-accent)"></i>${networkEsc(this._t("upload"))}</span></div></div>${chart}<div class="kpis" style="margin-top:12px">${avg !== null ? `<div class="t"><div class="s m">${networkEsc(this._t("avg_7d"))}</div><b>${networkEsc(this._formatRate(lang, avg))}</b></div>` : ""}${slow ? `<div class="t ${median && slow.v < median / 2 ? "warn" : ""}"><div class="s m">${networkEsc(this._t("slowest"))}</div><b>${networkEsc(this._formatRate(lang, slow.v))}</b><div class="s m">${networkEsc(new Date(slow.t).toLocaleString(lang, { weekday: "short", hour: "numeric", minute: "2-digit" }))}</div></div>` : ""}</div></div></div>`;
   },
 
   // ----- Proxy (Zoraxy's controls, a switch per rule) -----
@@ -676,12 +680,12 @@ Object.assign(NetworkPanel.prototype, {
     if (inv.box) {
       const d = this._rate(inv.box.entities.rate_down);
       const u = this._rate(inv.box.entities.rate_up);
-      if (d !== null) tiles.push(this._gauge(inv.box.entities.rate_down, this._t("download"), networkRate(lang, d)));
-      if (u !== null) tiles.push(this._gauge(inv.box.entities.rate_up, this._t("upload"), networkRate(lang, u)));
+      if (d !== null) tiles.push(this._gauge(inv.box.entities.rate_down, this._t("download"), this._formatRate(lang, d)));
+      if (u !== null) tiles.push(this._gauge(inv.box.entities.rate_up, this._t("upload"), this._formatRate(lang, u)));
     }
     const last = this._speedLast();
     if (last && last.down !== null && inv.speed)
-      tiles.push(this._gauge(inv.speed.entities.download, this._t("last_test"), networkRate(lang, last.down), "", null, last.ping !== null ? `${this._t("ping")} ${networkNum(lang, last.ping, 0)} ms` : ""));
+      tiles.push(this._gauge(inv.speed.entities.download, this._t("last_test"), this._formatRate(lang, last.down), "", null, last.ping !== null ? `${this._t("ping")} ${networkNum(lang, last.ping, 0)} ms` : ""));
     const st = inv.speed ? this._st(inv.speed.entities.download) : null;
     const bits = st ? networkBits(st) : null;
     const n = st ? networkValue(st) : null;
@@ -689,7 +693,7 @@ Object.assign(NetworkPanel.prototype, {
     const points = (this._history?.download || []).filter((p) => p.t >= Date.now() - 30 * 86400000);
     const avg = points.length && factor !== null ? (points.reduce((a, p) => a + p.v, 0) / points.length) * factor : null;
     if (!tiles.length && avg === null) return "";
-    return `<div class="c"><div class="h"><span>${networkEsc(this._t("insights_wan"))}</span></div>${tiles.length ? `<div class="gs">${tiles.join("")}</div>` : ""}${avg !== null ? `<div class="ins-note">${networkEsc(`${this._t("avg_30d")}: ${networkRate(lang, avg)}`)}</div>` : ""}</div>`;
+    return `<div class="c"><div class="h"><span>${networkEsc(this._t("insights_wan"))}</span></div>${tiles.length ? `<div class="gs">${tiles.join("")}</div>` : ""}${avg !== null ? `<div class="ins-note">${networkEsc(`${this._t("avg_30d")}: ${this._formatRate(lang, avg)}`)}</div>` : ""}</div>`;
   },
 
   /** A card of the connected trackers grouped by `keyOf` (no key: left out), the largest groups first. */

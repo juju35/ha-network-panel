@@ -295,7 +295,7 @@ export class NetworkPanel extends HTMLElement {
 
   set route(r) {
     const tab = (r?.path || "").split("/").filter(Boolean)[0];
-    if (tab && NETWORK_TABS.includes(tab)) this._tab = tab;
+    if (tab && [...NETWORK_TABS,"routers","switches","monitor"].includes(tab)) this._tab = tab;
     this._render();
   }
 
@@ -409,6 +409,7 @@ export class NetworkPanel extends HTMLElement {
     const el = ev.composedPath().find((n) => n?.dataset?.act);
     if (!el) return;
     const { act, arg, on } = el.dataset;
+    if (act.startsWith("v2")) return this._vAction(act,arg,el);
     if (act === "tab") this._go(arg);
     else if (act === "topology") {
       this._planOpen = !this._planOpen;
@@ -487,6 +488,7 @@ export class NetworkPanel extends HTMLElement {
     ids.push(...inv.wifi);
     ids.push(...this._details().ids);
     add(inv.dns?.entities);
+    ids.push(...Object.keys(inv.monitors || {})); for(const d of this._filters()){add(d.entities);ids.push(...d.switches,...(d.details||[]),...(d.updates||[]))}
     ids.push(...(inv.dns?.switches || []), ...(inv.dns?.details || []), ...(inv.dns?.updates || []));
     for (const d of [inv.box, ...inv.routers, ...inv.switches].filter(Boolean)) ids.push(...(d.temps || []), ...(d.fans || []));
     ids.push(...(inv.proxy?.controls || []));
@@ -510,11 +512,13 @@ export class NetworkPanel extends HTMLElement {
     if (this._clientRequest && (this._tab !== "devices" || this._inv !== this._clientRequest.inv || this._err)) this._stopClients();
     const sig = `${this._tab}#${this._signature()}`;
     if (!force && sig === this._sig) return;
+    if(this.shadowRoot.activeElement?.closest?.(".vform") && !force) return;
     this._sig = sig;
     const focused = this.shadowRoot.activeElement?.dataset?.act === "search";
     const caret = focused ? this.shadowRoot.activeElement.selectionStart : null;
     const folded = Boolean(this.hasAttribute?.("pf-folded"));
     this.shadowRoot.innerHTML = `<style>${NETWORK_PANEL_STYLE}</style>${this._html()}`;
+    this.shadowRoot.querySelector?.("form.vform")?.addEventListener?.("submit",event=>event.preventDefault());
     this._attachFold(folded);
     if (focused) {
       const input = this.shadowRoot.querySelector('[data-act="search"]');
@@ -615,6 +619,9 @@ export class NetworkPanel extends HTMLElement {
   _tabs() {
     const inv = this._inv;
     const tabs = NETWORK_TABS.filter((tab) => !NETWORK_TAB_SOURCE[tab] || inv?.[NETWORK_TAB_SOURCE[tab]]);
+    if(inv?.routers?.length) tabs.splice(tabs.indexOf("devices"),0,"routers");
+    if(inv?.switches?.length) tabs.splice(tabs.indexOf("devices"),0,"switches");
+    if(Object.keys(inv?.monitors||{}).length) tabs.splice(-1,0,"monitor");
     // Insights are opt-in (Settings tab); turned off, /network/insights opens the Overview
     return inv?.settings?.show_insights ? tabs : tabs.filter((tab) => tab !== "insights");
   }
@@ -630,7 +637,7 @@ export class NetworkPanel extends HTMLElement {
     const bar = `<nav class="tabs" role="tablist">${tabs
       .map((tab) => `<button class="tab${tab === this._tab ? " on" : ""}" data-act="tab" data-arg="${tab}" role="tab" aria-selected="${tab === this._tab}">${networkEsc(this._t(`tab_${tab}`))}</button>`)
       .join("")}</nav>`;
-    const body = this[`_tab_${this._tab}`]();
+    const body = this._extras() + this[`_tab_${this._tab}`]();
     return `${head}${bar}<div class="body">${body}</div>${this._askHtml()}`;
   }
 
@@ -665,7 +672,7 @@ export class NetworkPanel extends HTMLElement {
   _switchPorts(sw) {
     return this._portsOf(sw).map((p) => {
       const st = this._st(p.entity);
-      return { label: String(p.n), state: networkPortState(st), title: p.label || this._t("port_n", { n: p.n }), watched: !!p.named };
+      return { label: String(p.n), state: networkPortState(st), title: p.label || this._t("port_n", { n: p.n }), watched: this._portWatchV(sw,p.n,!!p.named) };
     });
   }
 
@@ -783,8 +790,7 @@ export class NetworkPanel extends HTMLElement {
     return `<span class="pill ${c.running ? "ok" : "bad"}"><span class="dot"></span>${networkEsc(this._t(c.running ? "proxy_running" : "proxy_stopped"))}</span>`;
   }
 
-  _dnsProtected() {
-    const dns = this._inv.dns;
+  _dnsProtected(dns = this._inv.dns) {
     if (!dns?.switches.length || dns.platform === "nextdns") return null;
     return networkOn(this._st(dns.switches[0]));
   }

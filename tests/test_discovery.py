@@ -655,3 +655,21 @@ async def test_unifi_wan_speed_test(hass: HomeAssistant):
     MockConfigEntry(domain=DOMAIN, options={**DEFAULTS, CONF_SOURCES: ["unifi_wan"]}).add_to_hass(hass)
     hass.states.async_set(down, "unknown")
     assert async_inventory(hass).speed["platform"] == "unifi_wan"
+
+
+async def test_multiple_filters_and_service_monitors(hass: HomeAssistant):
+    for name in ("primary", "secondary"):
+        entry = _entry(hass, "technitiumdns", name)
+        dev = _device(hass, entry, name, name)
+        _entity(hass, entry, dev, "sensor", f"{name}_total_queries")
+        _entity(hass, entry, dev, "sensor", f"{name}_blocked_queries")
+    ping = _entry(hass, "ping")
+    host = _device(hass, ping, "host", "Host")
+    status = _entity(hass, ping, host, "binary_sensor", "host_online")
+    inv = async_inventory(hass)
+    assert inv.dns == inv.filters[0]
+    assert len(inv.filters) == 2
+    for item in inv.filters:
+        assert item["entities"]["queries"] == f"sensor.{item['title']}_total_queries"
+        assert item["entities"]["blocked"] == f"sensor.{item['title']}_blocked_queries"
+    assert inv.monitors == {status: "ping"}
