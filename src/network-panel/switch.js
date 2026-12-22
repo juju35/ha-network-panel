@@ -7,6 +7,7 @@ export const NETWORK_PORT_COLORS = {
   up: ["#43a047", "#1b5e20"],
   down: ["#9e9e9e", "#555555"],
   unknown: ["#cfd3d8", "#8a9099"],
+  alert: ["#e5484d", "#7a1a1d"], // a watched port that is down (the header)
 };
 
 /** The link state of a port entity: up, down or unknown. */
@@ -43,19 +44,27 @@ export const networkPortsByName = (states, name) => {
   return [...ports.values()].sort((a, b) => a.n - b.n).map(({ rank, ...p }) => p);
 };
 
+/** The front panel's measures: up to 12 ports on one row, beyond that two rows (odd ports on top). */
+const networkChassisGrid = (count) => {
+  const rows = count > 12 ? 2 : 1;
+  const PW = 50;
+  const X0 = 176;
+  return { rows, PW, X0, W: X0 + Math.ceil(count / rows) * PW + 18, H: rows === 1 ? 112 : 172, rowY: rows === 1 ? [30] : [26, 86] };
+};
+
+/** Where the port of index `i` is on the front panel of `count` ports (its centre), with the panel's size. */
+export const networkPortSpot = (count, i) => {
+  const { rows, PW, X0, W, H, rowY } = networkChassisGrid(count);
+  return { x: X0 + Math.floor(i / rows) * PW + 20, y: rowY[i % rows] + 18, W, H };
+};
+
 /**
  * The switch's front panel. `ports`: [{ label, state, title }], `uid` keeps the gradient of several switches apart,
  * `powerColor` the power light (green when the switch is reachable).
  */
 export const networkChassisSvg = (ports, uid, powerColor = "#43a047") => {
   const list = ports.length ? ports : Array.from({ length: 8 }, (_, i) => ({ label: String(i + 1), state: "unknown" }));
-  const rows = list.length > 12 ? 2 : 1;
-  const perRow = Math.ceil(list.length / rows);
-  const PW = 50;
-  const X0 = 176;
-  const W = X0 + perRow * PW + 18;
-  const H = rows === 1 ? 112 : 172;
-  const rowY = rows === 1 ? [30] : [26, 86];
+  const { rows, PW, X0, W, H, rowY } = networkChassisGrid(list.length);
   const vents = Array.from({ length: 6 }, (_, i) => `<rect x="${22 + i * 14}" y="${H / 2 - 22}" width="6" height="44" rx="3" class="hs-vent"/>`).join("");
   const slots = list
     .map((p, i) => {

@@ -606,11 +606,10 @@ Object.assign(NetworkPanel.prototype, {
     return `<svg class="dial" viewBox="0 0 200 112" aria-hidden="true" focusable="false"><path class="bg" d="M18 100 A82 82 0 0 1 182 100"/>${f > 0 ? `<path class="fg" d="M18 100 A82 82 0 0 1 ${cx.toFixed(1)} ${cy.toFixed(1)}"/>` : ""}<line x1="100" y1="100" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}"/><circle cx="100" cy="100" r="6"/></svg>`;
   },
 
-  _tab_speed() {
-    const sp = this._inv.speed;
-    const lang = this._lang;
+  /** The last test, the week behind it, what it is compared with (the plan, else the week's best) and its status. */
+  _speedStatus() {
     const last = this._speedLast();
-    const st = this._st(sp.entities.download);
+    const st = this._st(this._inv.speed.entities.download);
     const factor = networkBits(st) !== null && networkValue(st) ? networkBits(st) / networkValue(st) : 1e6;
     const week = (this._history?.download || []).filter((p) => p.t >= Date.now() - 7 * 86400000).map((p) => ({ t: p.t, v: p.v * factor }));
     const plan = +this._prefs().plan * 1e6;
@@ -619,6 +618,14 @@ Object.assign(NetworkPanel.prototype, {
     const slow = week.length ? week.reduce((m, p) => (p.v < m.v ? p : m), week[0]) : null;
     const median = week.length ? [...week].sort((a, b) => a.v - b.v)[Math.floor(week.length / 2)].v : null;
     const status = last.down === null ? "no_result" : (plan || median) && last.down < (plan || median) / 2 ? "slow" : last.ping !== null && last.ping > 100 ? "high_latency" : "normal";
+    return { last, plan, best, avg, slow, median, status };
+  },
+
+  _tab_speed() {
+    const sp = this._inv.speed;
+    const lang = this._lang;
+    const st = this._st(sp.entities.download);
+    const { last, plan, best, avg, slow, median, status } = this._speedStatus();
     const jitter = networkValue(this._st(sp.entities.jitter));
     const loss = networkValue(this._st(sp.entities.loss));
     const server = st?.attributes?.server_name || st?.attributes?.server || null;

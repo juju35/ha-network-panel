@@ -39,9 +39,7 @@ export const NETWORK_PHONE_CSS = `
     border-left-width:var(--ph-l,0px); border-right-width:var(--ph-r,0px); }
   .pf-fold { padding-top:var(--ph-t,0px); }
   .banner { height:calc(90px + var(--ph-t,0px)); }
-  .banner .scene { right:calc(58px + var(--ph-r,0px)); }
   .head { inset:var(--ph-t,0px) var(--ph-r,0px) 10px var(--ph-l,0px); }
   :host([ph-tall]) .banner { height:calc(118px + var(--ph-t,0px)); }
   :host([ph-tall]) .head { bottom:48px; }
-  :host([ph-tall]) .banner .scene { right:calc(8px + var(--ph-r,0px)); height:58px; width:361px; max-width:none; opacity:1; -webkit-mask-image:none; mask-image:none; }
 `;

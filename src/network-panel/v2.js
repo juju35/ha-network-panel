@@ -8,8 +8,8 @@ import {
 import { networkRouterKind, networkRouterPicture } from "./models.js";
 import { QRCodeModel, QRErrorCorrectLevel } from "./qr-code-engine.js";
 
-const vDay = 86400000;
-function vIntervals(rows, start, end) {
+export const vDay = 86400000;
+export function vIntervals(rows, start, end) {
   const spans = [];
   let from = start,
     value = null;
@@ -30,7 +30,7 @@ function vIntervals(rows, start, end) {
   }
   return spans;
 }
-function vStats(spans, start, end) {
+export function vStats(spans, start, end) {
   let known = 0,
     down = 0;
   for (const s of spans) {
@@ -296,16 +296,20 @@ Object.assign(NetworkPanel.prototype, {
       ]),
     );
   },
-  _tab_monitor() {
-    const inv = this._inv.monitors || {},
-      ids = Object.keys(inv),
-      end = this._now(),
-      start = Math.floor(end / 300000) * 300000 - vDay;
-    const checks = ids.filter(
+  /** The monitored entities that are up or down (the others expire), and the last 24 hours. */
+  _monitorChecks() {
+    const end = this._now();
+    const checks = Object.keys(this._inv.monitors || {}).filter(
       (id) =>
         id.startsWith("binary_sensor.") ||
         /^(up|down|pending|maintenance)$/i.test(this._st(id)?.state),
     );
+    return { checks, end, start: Math.floor(end / 300000) * 300000 - vDay };
+  },
+  _tab_monitor() {
+    const inv = this._inv.monitors || {},
+      ids = Object.keys(inv),
+      { checks, start, end } = this._monitorChecks();
     const rows = this._vHistory(checks, start),
       groups = new Map();
     for (const id of ids) {

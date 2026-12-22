@@ -7,25 +7,20 @@ import {
   NETWORK_TABS,
   networkAgo,
   networkBits,
-  networkDuration,
   networkEsc,
   networkLang,
   networkLoadStrings,
   networkNum,
   networkOn,
-  networkRate,
   networkT,
-  networkUptime,
   networkValue,
-  networkWifiOn,
 } from "./core.js";
-import { NETWORK_DNS_ART } from "./dns-art.js";
-import { networkBoxModel, networkBoxPicture, networkRouterPicture } from "./models.js";
-import { networkSceneSvg } from "./scene.js";
+import { NETWORK_HEADER_CSS } from "./header-css.js";
+import { NETWORK_HEADER_ICONS } from "./header-icons.js";
 import { NETWORK_PANEL_STYLE } from "./styles.js";
 import { networkPanelFold } from "./fold.js";
 import { NETWORK_PHONE_CSS, networkPhoneWatch } from "./phone.js";
-import { networkChassisSvg, networkPortState, networkPortsByName } from "./switch.js";
+import { networkPortState, networkPortsByName } from "./switch.js";
 
 // Material Design icon paths (mdi:lan, refresh, menu, web, chevron)
 const NETWORK_ICONS = {
@@ -520,7 +515,7 @@ export class NetworkPanel extends HTMLElement {
     const caret = focused ? this.shadowRoot.activeElement.selectionStart : null;
     const folded = Boolean(this.hasAttribute?.("pf-folded"));
     this._phone?.();
-    this.shadowRoot.innerHTML = `<style>${NETWORK_PANEL_STYLE}${NETWORK_PHONE_CSS}</style>${this._html()}`;
+    this.shadowRoot.innerHTML = `<style>${NETWORK_PANEL_STYLE}${NETWORK_PHONE_CSS}${NETWORK_HEADER_CSS}</style>${this._html()}`;
     this.shadowRoot.querySelector?.("form.vform")?.addEventListener?.("submit",event=>event.preventDefault());
     this._attachFold(folded);
     if (focused) {
@@ -597,17 +592,7 @@ export class NetworkPanel extends HTMLElement {
       tabs: ".tabs",
       tab: ".tab",
       key: (b) => b.dataset.arg,
-      icons: {
-        overview: "mdi:view-dashboard-outline",
-        internet: "mdi:web",
-        devices: "mdi:devices",
-        insights: "mdi:chart-timeline-variant",
-        wifi: "mdi:wifi",
-        dns: "mdi:dns",
-        speed: "mdi:speedometer",
-        proxy: "mdi:server-network",
-        settings: "mdi:cog",
-      },
+      icons: NETWORK_HEADER_ICONS,
       name: ".banner .ttl .tn",
       sub: ".banner .sub",
       icon: ".banner .ico",
@@ -630,13 +615,13 @@ export class NetworkPanel extends HTMLElement {
   }
 
   _html() {
+    const tabs = this._inv ? this._tabs() : [];
+    if (this._inv && !tabs.includes(this._tab)) this._tab = "overview";
     const head = this._banner();
     if (this._err === "denied") return `${head}<div class="body"><div class="c empty">${networkEsc(this._t("denied"))}</div></div>`;
     if (this._err)
       return `${head}<div class="body"><div class="c empty">${networkEsc(this._t("error", { error: this._err }))}<br><br><button class="b" data-act="retry">${networkEsc(this._t("retry"))}</button></div></div>`;
     if (!this._inv) return `${head}<div class="body"><div class="c empty">${networkEsc(this._t("loading"))}</div></div>`;
-    const tabs = this._tabs();
-    if (!tabs.includes(this._tab)) this._tab = "overview";
     const bar = `<nav class="tabs" role="tablist">${tabs
       .map((tab) => `<button class="tab${tab === this._tab ? " on" : ""}" data-act="tab" data-arg="${tab}" role="tab" aria-selected="${tab === this._tab}">${networkEsc(this._t(`tab_${tab}`))}</button>`)
       .join("")}</nav>`;
@@ -700,33 +685,6 @@ export class NetworkPanel extends HTMLElement {
     if (state === "connected" || state === true) return { cls: "ok", text: this._t("online") };
     if (state === "disconnected" || state === false) return { cls: "bad", text: this._t("offline") };
     return { cls: "idle", text: this._t("unknown") };
-  }
-
-  _banner() {
-    const inv = this._inv;
-    const online = this._online();
-    const trackers = this._clients();
-    const home = trackers.filter((s) => s.state === "home").length;
-    const box = inv?.box;
-    const pill = !inv
-      ? ""
-      : online === null
-        ? `<span class="pill idle"><span class="dot"></span>${networkEsc(this._t(box ? "unknown" : "pill_nobox"))}</span>`
-        : online
-          ? `<span class="pill ok"><span class="dot"></span>${networkEsc(this._t("pill_online"))}</span>`
-          : `<span class="pill bad"><span class="dot"></span>${networkEsc(this._t("pill_offline"))}</span>`;
-    const model = box ? networkBoxModel(box)?.name || box.name : "";
-    const sub = [model, trackers.length ? `${this._t("tracked")} · ${home} ${this._t("online")}` : ""].filter(Boolean).join(" · ");
-    const scene = networkSceneSvg({
-      night: !!this._hass.themes?.darkMode,
-      box: box ? networkBoxPicture(box) : "",
-      switches: (inv?.switches || []).map((s) => this._switchPorts(s)),
-      router: inv ? networkRouterPicture(this._topology?.gateway || inv.routers[0]) : "",
-      gatewayFirst: !!this._topology?.gateway,
-      wifi: (inv?.wifi || []).some((id) => networkWifiOn(this._st(id))),
-      online: online !== false,
-    });
-    return `<header class="banner">${scene}<div class="head">${this._narrow ? `<button class="menu" data-act="menu" aria-label="Menu">${networkIcon("menu")}</button>` : ""}<div class="ico">${networkIcon("lan")}</div><div class="htext"><div class="ttl"><span class="tn">${networkEsc(this._t("title"))}</span>${pill}</div><div class="sub"><span class="wide-sub">${networkEsc(sub)}</span><span class="short-sub">${networkEsc(model || (trackers.length ? this._t("clients_n", { n: home }) : ""))}</span></div></div><button class="hbtn" data-act="refresh" aria-label="${networkEsc(this._t("refresh"))}" title="${networkEsc(this._t("refresh"))}">${networkIcon("refresh")}</button></div></header>`;
   }
 
   _empty(key) {

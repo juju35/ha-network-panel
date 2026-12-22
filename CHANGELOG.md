@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.3.0 - 2026-12-22
+
+### Features
+- Each tab has a header of its own: its name, icon, status and a scene drawn from its figures. The house in section with the box, the switches and the access point (Overview), the fibre and the traffic (Internet), each device on its stand (Routers), the rack with a cord to each named port (Switches), the devices found (Devices), the magnifier (Insights), a stand per network (Wi-Fi), the shield sorting the queries (DNS), the dial and the week (Speed), the guard's box and the next certificate to expire (Proxy), the radar and 24 hours of availability (Monitoring), the desk (Settings).
+- The scenes follow the states: a cut fibre, a named port down, an update, a network turned off, the protection off, a slow test, a host offline. An internet outage takes the status of every header.
+- The folded bar shows an icon for the Routers, Switches and Monitoring tabs.
+
+### Fixes
+- Long titles and statuses are cut with an ellipsis on phones instead of running under the refresh button.
+
 ## 2.2.0 - 2026-12-22
 
 ### Features

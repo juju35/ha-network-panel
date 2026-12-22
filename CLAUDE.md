@@ -72,6 +72,7 @@ This builds on other Home Assistant integrations, so keep the `## Supported inte
 ## Source layout
 - The panel is ES modules in `src/network-panel/` (entry `src/network-panel/index.js`), assembled by `scripts/build-frontend.mjs` (`scripts/bundle.mjs`, `npm run build`) into `custom_components/network_panel/frontend/network-panel.js`, the module the integration serves: modules concatenated in the order of the entry file, their imports of one another removed. The assembled file is **not committed** (gitignored); `npm test`, `npm run screenshots`, CI and the release build it.
 - Modules share one scope, so top-level names stay unique across modules; a new module must be listed in `index.js`. `export` is kept only on the names `index.js` re-exports (what the tests use).
+- The header is `header.js` (a `_header_<tab>` method per tab: status, line and the figures of its scene), `header-scenes.js` (the pictures, a 560 × 80 scene per tab), `header-kit.js` (drawing blocks), `header-icons.js` and `header-css.js` (a tint per tab). A new tab needs its method, its scene, its tint and its icon.
 - `pictures.js` (box, router, firewall, mesh, access point drawings) and `switch.js` (switch chassis) come from ha-internet-box-card, ha-router-card and ha-switch-card: the repos stay independent, so changes are copied by hand.
 - Discovery (`custom_components/network_panel/discovery.py`) reads the device and entity registries per supported platform (`const.py`); a new integration goes in the matching `*_PLATFORMS` tuple and in `SOURCE_NAMES`.
 

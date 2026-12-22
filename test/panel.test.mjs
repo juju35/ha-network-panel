@@ -108,11 +108,12 @@ test("the switch chassis draws one port per entry, with its own gradient", () =>
   assert.equal((svg.match(/<title>Port \d<\/title>/g) || []).length, 8);
 });
 
-test("the banner scene is day or night", () => {
-  const day = lib.networkSceneSvg({ night: false, box: "", switches: [], router: "", wifi: true, online: true });
-  const night = lib.networkSceneSvg({ night: true, box: "", switches: [], router: "", wifi: true, online: true });
+test("the header's scene is day or night", () => {
+  const data = { online: true, box: "", switches: [], ap: "", router: "", wifi: true };
+  const day = lib.networkHeaderSvg("overview", false, data);
+  const night = lib.networkHeaderSvg("overview", true, data);
   assert.notEqual(day, night);
-  assert.match(night, /<svg/);
+  assert.match(night, /<svg class="scene"/);
 });
 
 const panel = (calls = [], extra = {}) => {
@@ -130,10 +131,77 @@ test("every tab renders with the mock network", () => {
     p._tab = tab;
     p._render(true);
     const html = p.shadowRoot.innerHTML;
-    assert.match(html, /class="banner"/, tab);
+    assert.match(html, /class="banner tone-/, tab);
     assert.match(html, new RegExp(`class="tab on" data-act="tab" data-arg="${tab}"`), tab);
     assert.doesNotMatch(html, /undefined|NaN|\[object Object\]/, tab);
   }
+});
+
+// Monitored services: one down for the last two hours
+const monitored = (p) => {
+  const at = (id, state) => [id, { entity_id: id, state, attributes: { friendly_name: id.split(".")[1] } }];
+  p._hass.states = { ...states, ...Object.fromEntries([at("binary_sensor.site", "off"), at("binary_sensor.dns", "on")]) };
+  p._inv.monitors = { "binary_sensor.dns": "ping", "binary_sensor.site": "uptime_kuma" };
+  p._now = () => NOW;
+  p._vHistory = () => ({ "binary_sensor.site": [{ lu: NOW / 1000 - 90000, s: "on" }, { lu: NOW / 1000 - 7200, s: "off" }], "binary_sensor.dns": [{ lu: NOW / 1000 - 90000, s: "on" }] });
+  return p;
+};
+const header = (p, tab) => {
+  p._tab = tab;
+  return p._banner();
+};
+const text = (html, cls) => html.match(new RegExp(`class="${cls}"[^>]*>(?:<span class="dot"></span>)?([^<]*)`))?.[1];
+
+test("each tab has a header of its own: title, icon, status and scene", () => {
+  const seen = new Set();
+  for (const tab of Object.keys(lib.NETWORK_HEADER_TONE)) {
+    const html = header(monitored(panel()), tab);
+    assert.equal(text(html, "tn"), tab === "overview" ? "Network" : lib.NETWORK_PANEL_EN[`tab_${tab}`].replace("&", "&amp;"), tab);
+    assert.match(html, new RegExp(`class="banner tone-${lib.NETWORK_HEADER_TONE[tab]}"`), tab);
+    assert.doesNotMatch(html, /undefined|NaN|Infinity|\[object Object\]/, tab);
+    seen.add(html.match(/<svg class="scene"[\s\S]*$/)[0]);
+  }
+  assert.equal(seen.size, 12);
+});
+
+test("the headers' statuses follow the states", () => {
+  const p = monitored(panel());
+  assert.equal(text(header(p, "overview"), "pill ok"), "Online");
+  assert.equal(text(header(p, "routers"), "pill warn"), "Update available");
+  assert.match(header(p, "switches"), /class="pill bad".*?<text[^>]*>\/ 16</s);
+  assert.equal(text(header(p, "wifi"), "pill ok"), "2 / 3 on");
+  assert.equal(text(header(p, "dns"), "pill ok"), "Protection on");
+  assert.equal(text(header(p, "speed"), "pill ok"), "Normal");
+  assert.equal(text(header(p, "proxy"), "pill bad"), "1 down");
+  assert.equal(text(header(p, "monitor"), "pill bad"), "1 down");
+  assert.match(header(p, "monitor"), />91\.7 %</);
+  assert.equal(text(header(p, "settings"), "wide-sub"), "5 / 5 sources connected");
+});
+
+test("an internet outage takes the status of every header, the tab's own opening its line", () => {
+  const p = panel();
+  p._hass.states = { ...states, "binary_sensor.freebox_wan": { ...states["binary_sensor.freebox_wan"], state: "off" } };
+  for (const tab of ["overview", "internet", "dns", "settings"]) assert.equal(text(header(p, tab), "pill bad"), "Internet down", tab);
+  assert.match(text(header(p, "dns"), "wide-sub"), /^Protection on · AdGuard Home/);
+});
+
+test("headers leave out what no entity gives, and escape names", () => {
+  const p = panel();
+  p._hass.states = {};
+  p._history = null;
+  p._inv.monitors = {};
+  for (const tab of Object.keys(lib.NETWORK_HEADER_TONE)) assert.doesNotMatch(header(p, tab), /undefined|NaN|Infinity|null/, tab);
+  p._inv.switches = p._inv.routers = p._inv.wifi = [];
+  assert.match(header(p, "overview"), /<svg class="scene"/);
+  const q = panel();
+  q._inv.routers[0].name = "<b>AP</b>";
+  assert.doesNotMatch(header(q, "routers"), /<b>AP/);
+});
+
+test("a figure is split from its unit", () => {
+  assert.deepEqual(lib.networkSplitUnit("312 Mb/s"), { n: "312", unit: "Mb/s" });
+  assert.deepEqual(lib.networkSplitUnit("1 024,5 kb/s"), { n: "1 024,5", unit: "kb/s" });
+  assert.deepEqual(lib.networkSplitUnit("—"), { n: "—", unit: "" });
 });
 
 test("tabs without a source are hidden", () => {

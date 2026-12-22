@@ -12,11 +12,8 @@ export const NETWORK_PANEL_STYLE = `
   --hs-top:#4a505b; --hs-bottom:#30343c; --hs-edge:#22252b; --hs-text:#d0d4da; }
 * { box-sizing:border-box; }
 button { font:inherit; color:inherit; }
-.banner { position:relative; height:90px; overflow:hidden; background:#e7ecfb; }
-:host(.night) .banner { background:#1b1e3a; }
-.banner::after { content:""; position:absolute; left:0; right:0; bottom:0; height:10px; background:#a9b8df; }
-:host(.night) .banner::after { background:#3a4170; }
-.banner .scene { position:absolute; right:58px; bottom:0; height:90px; width:560px; max-width:100%; -webkit-mask-image:linear-gradient(to right, transparent, #000 22%); mask-image:linear-gradient(to right, transparent, #000 22%); }
+.banner { position:relative; height:90px; overflow:hidden; }
+.banner::after { content:""; position:absolute; left:0; right:0; bottom:0; height:10px; }
 .head { position:absolute; z-index:1; inset:0 0 10px 0; display:flex; align-items:center; gap:14px; padding:0 16px 0 20px; min-width:0; }
 .menu { width:38px; height:38px; border:0; border-radius:50%; background:transparent; cursor:pointer; display:grid; place-items:center; color:#1f2328; }
 :host(.night) .menu { color:#fff; }
@@ -191,7 +188,6 @@ label.set { display:flex; align-items:center; gap:10px; font-size:13.5px; paddin
   .grid2, .ovgrid, .body { grid-template-columns:minmax(0, 1fr); }
   .ovgrid > .col:last-child { order:-1; }
   .body { padding:16px 12px 24px; }
-  .banner .scene { opacity:.3; }
   .plan-toggle { display:grid; width:100%; gap:10px; padding:2px; border:0; text-align:start; background:transparent; cursor:pointer; }
   .plan-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-weight:500; }
   .plan-label { color:var(--nw-accent); font-weight:600; }
