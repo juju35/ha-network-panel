@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.0 - 2026-12-22
+
+### Features
+- Add detail to the network tower and skyline in the illustrated header.
+
 ## 2.0.0 - 2026-12-20
 
 ### Features

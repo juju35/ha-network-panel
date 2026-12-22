@@ -39,11 +39,11 @@ export const networkSceneSvg = ({ night, box, switches, router, wifi, online, ga
       .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.1"/>`)
       .join("")}</g><circle cx="120" cy="24" r="12" fill="#F4E7C4"/><circle cx="126" cy="19" r="10" fill="${c.sky}"/>`;
   } else {
-    s += `<g fill="#FFFFFF" opacity=".9"><ellipse cx="40" cy="24" rx="30" ry="8"/><ellipse cx="64" cy="18" rx="17" ry="7"/><ellipse cx="300" cy="30" rx="22" ry="6"/></g><circle cx="120" cy="24" r="13" fill="#FFD772"/><circle cx="120" cy="24" r="20" fill="#FFD772" opacity=".25"/>`;
+    s += `<g fill="#FFFFFF" opacity=".9"><path transform="translate(46 24) scale(1)" d="M-34 5Q-28 4 -23 2Q-19 -2 -13 -1Q-9 -6 -4 -5C1 -14 14 -13 18 -5Q24 -6 28 0L41 5Q7 8 -34 5Z"/><path transform="translate(300 30) scale(0.66)" d="M-34 5Q-28 4 -23 2Q-19 -2 -13 -1Q-9 -6 -4 -5C1 -14 14 -13 18 -5Q24 -6 28 0L41 5Q7 8 -34 5Z"/></g><circle cx="120" cy="24" r="20.64" fill="#ffce40" opacity=".17"/><circle cx="120" cy="24" r="12" fill="#ffbe14"/><g transform="translate(120 24) scale(1.2)"><path d="M0 -12v-4M0 12v4M-12 0h-4M12 0h4M-8.5 -8.5l-2.8 -2.8M8.5 -8.5l2.8 -2.8M-8.5 8.5l-2.8 2.8M8.5 8.5l2.8 2.8" fill="none" stroke="#ffb512" stroke-width="2.2" stroke-linecap="round"/><path d="M-7 -3Q-5 -8 1 -8" fill="none" stroke="#fff5bf" stroke-linecap="round" stroke-width="1.5"/></g>`;
   }
   s += `<path d="M0 66 Q140 50 280 62 T560 54 V90 H0Z" fill="${c.hill1}"/><path d="M0 74 Q150 64 300 72 T560 70 V90 H0Z" fill="${c.hill2}"/>`;
   // Mast with its radio light
-  s += `<g transform="translate(176 6)"><path d="M14 74 22 10h4l8 64" fill="none" stroke="${c.mast}" stroke-width="2.5"/><path d="M16 56h16M18 40h12M20 26h8" stroke="${c.mast}" stroke-width="2"/><circle cx="24" cy="8" r="4" fill="${online ? "#2F6FDE" : "#9AA3AE"}"/></g>`;
+  s += `<g transform="translate(176 6)"><path d="M14 74 22 10h4l8 64" fill="none" stroke="${c.mast}" stroke-width="2.5"/><path d="M16 56h16M18 40h12M20 26h8M15 73l17 -17 -14 -16 10 -14M33 73L16 56l14 -16 -10 -14" fill="none" stroke="${c.mast}" stroke-width="2"/><path d="M17 3q-5 5 0 10M31 3q5 5 0 10" fill="none" stroke="${c.mast}" stroke-width="1.5"/><circle cx="24" cy="8" r="4" fill="${online ? "#2F6FDE" : "#9AA3AE"}"/></g>`;
   s += `<path d="M216 77H548" stroke="${online ? c.link : "#E5484D"}" stroke-width="2.5" stroke-dasharray="1 6" stroke-linecap="round"/>`;
   // The box and its Wi-Fi waves
   if (box) {
@@ -62,6 +62,6 @@ export const networkSceneSvg = ({ night, box, switches, router, wifi, online, ga
     });
   }
   if (router) s += `<image href="${networkEsc(router)}" x="${gatewayFirst ? 338 : 446}" y="26" width="104" height="54" preserveAspectRatio="xMidYMax meet"/>`;
-  s += `<rect y="80" width="560" height="10" fill="${c.floor}"/>`;
+  s += `<rect y="80" width="560" height="10" fill="${c.floor}"/><path d="M0 81H560" stroke="#fff" opacity=".26"/>`;
   return `<svg class="scene" viewBox="0 0 560 90" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${s}</svg>`;
 };
