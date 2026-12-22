@@ -12,7 +12,7 @@
  * English is built in; the other languages are loaded on demand from /network_panel/i18n/<lang>.json.
  */
 
-export const NETWORK_PANEL_VERSION = "2.1.0";
+export const NETWORK_PANEL_VERSION = "2.2.0";
 export const NETWORK_TABS = ["overview", "internet", "devices", "insights", "wifi", "dns", "speed", "proxy", "settings"];
 // Tabs shown only when their source is there (the inventory key that brings them)
 export const NETWORK_TAB_SOURCE = { internet: "box", dns: "dns", speed: "speed", proxy: "proxy" };
@@ -195,6 +195,9 @@ export const NETWORK_PANEL_EN = {
   rules: "Rules",
   // Insights (opt-in): only what the inventory, the trackers and the optional lease sensors give
   set_show_insights: "Show the Insights tab",
+  phone_header: "Header on phones",
+  phone_normal: "Normal",
+  phone_tall: "Tall",
   insights_wan: "Internet",
   insights_ssids: "Wi-Fi networks",
   insights_vlans: "Networks",

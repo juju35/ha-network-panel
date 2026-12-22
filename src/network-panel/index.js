@@ -9,6 +9,7 @@ import "./dns-art.js";
 import "./styles.js";
 import "./fold-css.js";
 import "./fold.js";
+import "./phone.js";
 import "./panel.js";
 import "./wifi.js";
 import "./rich.js";
@@ -19,5 +20,6 @@ export { NETWORK_LANGS, NETWORK_PANEL_EN, NETWORK_PANEL_VERSION, NETWORK_TABS, n
 export { networkBoxModel, networkRouterKind } from "./models.js";
 export { networkBytes, networkDailyPeaks, networkHostIp, networkHostState, networkHttp, networkName, networkProxyHostState, networkTrackers, networkVlanOf, NetworkPanel } from "./panel.js";
 export { networkLinkOf, networkSpark } from "./rich.js";
+export { networkPhone } from "./phone.js";
 export { networkSceneSvg } from "./scene.js";
 export { networkChassisSvg, networkPortState, networkPortsByName } from "./switch.js";

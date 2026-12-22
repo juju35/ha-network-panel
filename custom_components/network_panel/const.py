@@ -1,7 +1,7 @@
 """Constants for the Network Panel integration."""
 
 DOMAIN = "network_panel"
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 
 # Files served by the integration, and the sidebar panel (its own path, not /network_panel, so the frontend's panel
 # route never shadows the files)
@@ -129,8 +129,12 @@ ENRICHMENT_DEFAULTS = {
 CONF_SHOW_AWAY = "show_away"
 CONF_CONFIRM_ACTIONS = "confirm_actions"
 CONF_SHOW_INSIGHTS = "show_insights"
+# The header on phones: "normal" (90 px) or "tall" (118 px, the scene under the title)
+CONF_PHONE_HEADER = "phone_header"
+PHONE_HEADERS = ("normal", "tall")
 DEFAULTS = {
     CONF_SHOW_AWAY: True,
     CONF_CONFIRM_ACTIONS: True,
     CONF_SHOW_INSIGHTS: False,
+    CONF_PHONE_HEADER: "normal",
 }

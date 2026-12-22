@@ -4,4 +4,7 @@ export const TABS = ["overview", "internet", "devices", "insights", "wifi", "dns
 export const shots = TABS.flatMap((tab) => [
   { file: `panel-${tab}`, tab, theme: "light", width: 1280 },
   { file: `panel-${tab}-dark`, tab, theme: "dark", width: 1280 },
-]);
+]).concat(
+  // On a phone, with the normal header and the tall one (Settings › Header on phones)
+  ["phone", "phone-tall"].flatMap((file) => ["", "-dark"].map((dark) => ({ file: file + dark, tab: "overview", theme: dark ? "dark" : "light", width: 390, height: 520, phone: file === "phone-tall" ? "tall" : "normal" }))),
+);

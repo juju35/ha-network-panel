@@ -59,6 +59,7 @@ for (const s of shots) {
   await page.addScriptTag({ url: "/network_panel/network-panel.js", type: "module" });
   await page.evaluate(
     async ({ s, states, inventory, history }) => {
+      if (s.phone) inventory.settings.phone_header = s.phone;
       const hass = {
         states,
         language: "en",

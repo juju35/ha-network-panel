@@ -126,6 +126,8 @@ The **Network** entry of the sidebar, at `/network` (each tab has its own addres
 | <img src="https://raw.githubusercontent.com/juju35/ha-network-panel/main/screenshots/panel-speed.png" alt="Speed tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-network-panel/main/screenshots/panel-speed-dark.png" alt="Speed tab dark" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-network-panel/main/screenshots/panel-proxy.png" alt="Proxy tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-network-panel/main/screenshots/panel-proxy-dark.png" alt="Proxy tab dark" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-network-panel/main/screenshots/panel-settings.png" alt="Settings tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-network-panel/main/screenshots/panel-settings-dark.png" alt="Settings tab dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-network-panel/main/screenshots/phone.png" alt="On a phone" width="260"> | <img src="https://raw.githubusercontent.com/juju35/ha-network-panel/main/screenshots/phone-dark.png" alt="On a phone, dark" width="260"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-network-panel/main/screenshots/phone-tall.png" alt="On a phone, tall header" width="260"> | <img src="https://raw.githubusercontent.com/juju35/ha-network-panel/main/screenshots/phone-tall-dark.png" alt="On a phone, tall header, dark" width="260"> |
 
 ### Options
 

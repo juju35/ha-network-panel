@@ -23,6 +23,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
 from .const import (
+    CONF_PHONE_HEADER,
     DEFAULTS,
     DOMAIN,
     ENRICHMENT_DEFAULTS,
@@ -30,6 +31,7 @@ from .const import (
     PANEL_PATH,
     PANEL_TITLE,
     PANEL_URL,
+    PHONE_HEADERS,
     SOURCE_PLATFORMS,
     VERSION,
 )
@@ -117,7 +119,8 @@ def _ws_settings(hass: HomeAssistant, connection: websocket_api.ActiveConnection
 @websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/update_settings",
-        **{vol.Optional(key): bool for key in DEFAULTS},
+        **{vol.Optional(key): bool for key in DEFAULTS if key != CONF_PHONE_HEADER},
+        vol.Optional(CONF_PHONE_HEADER): vol.In(PHONE_HEADERS),
     }
 )
 @websocket_api.require_admin

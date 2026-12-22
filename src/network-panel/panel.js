@@ -24,6 +24,7 @@ import { networkBoxModel, networkBoxPicture, networkRouterPicture } from "./mode
 import { networkSceneSvg } from "./scene.js";
 import { NETWORK_PANEL_STYLE } from "./styles.js";
 import { networkPanelFold } from "./fold.js";
+import { NETWORK_PHONE_CSS, networkPhoneWatch } from "./phone.js";
 import { networkChassisSvg, networkPortState, networkPortsByName } from "./switch.js";
 
 // Material Design icon paths (mdi:lan, refresh, menu, web, chevron)
@@ -445,6 +446,7 @@ export class NetworkPanel extends HTMLElement {
       } else this._do("rule", arg, on === "1");
     }
     else if (act === "more") this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: arg } }));
+    else if (act === "phone") return this._setting("phone_header", arg);
     else if (act === "options") this._navigate("/config/integrations/integration/network_panel");
     else if (act === "integrations") this._navigate("/config/integrations/dashboard");
   }
@@ -517,7 +519,8 @@ export class NetworkPanel extends HTMLElement {
     const focused = this.shadowRoot.activeElement?.dataset?.act === "search";
     const caret = focused ? this.shadowRoot.activeElement.selectionStart : null;
     const folded = Boolean(this.hasAttribute?.("pf-folded"));
-    this.shadowRoot.innerHTML = `<style>${NETWORK_PANEL_STYLE}</style>${this._html()}`;
+    this._phone?.();
+    this.shadowRoot.innerHTML = `<style>${NETWORK_PANEL_STYLE}${NETWORK_PHONE_CSS}</style>${this._html()}`;
     this.shadowRoot.querySelector?.("form.vform")?.addEventListener?.("submit",event=>event.preventDefault());
     this._attachFold(folded);
     if (focused) {
@@ -1014,10 +1017,12 @@ export class NetworkPanel extends HTMLElement {
           .join("")
       : `<div class="empty">${networkEsc(this._t("nothing"))}</div>`;
     const box = (key, label, def = true) => `<label class="set"><input type="checkbox" data-act="setting" data-arg="${key}"${(set[key] ?? def) ? " checked" : ""}> ${networkEsc(this._t(label))}</label>`;
+    const size = set.phone_header || "normal";
+    const phone = `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;padding:8px 0"><span style="flex:1 1 140px">${networkEsc(this._t("phone_header"))}</span>${["normal", "tall"].map((k) => `<button class="b" data-act="phone" data-arg="${k}" aria-pressed="${k === size}"${k === size ? ' style="color:var(--nw-accent);border-color:currentColor"' : ""}>${networkEsc(this._t(`phone_${k}`))}</button>`).join("")}</div>`;
     const loaded = inv.sources.filter((s) => s.state === "loaded").length;
     const clientSources = ["Home Assistant", this._hasClientSource() ? "UniFi Insights" : ""].filter(Boolean).join(" + ");
     const count = `<div class="s m" style="margin-top:10px">${networkEsc(this._t("sources_connected", { n: loaded, total: inv.sources.length }))}</div><div class="s m">${networkEsc(this._t("tab_devices"))} · ${networkEsc(clientSources)}</div>`;
-    return `<div class="grid2"><div class="c"><div class="h"><span>${networkEsc(this._t("sources"))}</span></div><div class="list">${sources}</div>${count}<div class="s m" style="margin:14px 0 10px">${networkEsc(this._t("sources_hint"))}</div><button class="b" data-act="options">${networkEsc(this._t("options"))}</button></div><div class="c"><div class="h"><span>${networkEsc(this._t("display"))}</span></div>${box("show_away", "set_show_away")}${box("confirm_actions", "set_confirm")}${box("show_insights", "set_show_insights", false)}<div class="s m" style="margin-top:12px">v${networkEsc(NETWORK_PANEL_VERSION)}</div></div></div>`;
+    return `<div class="grid2"><div class="c"><div class="h"><span>${networkEsc(this._t("sources"))}</span></div><div class="list">${sources}</div>${count}<div class="s m" style="margin:14px 0 10px">${networkEsc(this._t("sources_hint"))}</div><button class="b" data-act="options">${networkEsc(this._t("options"))}</button></div><div class="c"><div class="h"><span>${networkEsc(this._t("display"))}</span></div>${box("show_away", "set_show_away")}${box("confirm_actions", "set_confirm")}${box("show_insights", "set_show_insights", false)}${phone}<div class="s m" style="margin-top:12px">v${networkEsc(NETWORK_PANEL_VERSION)}</div></div></div>`;
   }
 }
 
@@ -1031,4 +1036,5 @@ export class NetworkPanel extends HTMLElement {
     return connected?.apply(this, args);
   };
 }
+networkPhoneWatch(NetworkPanel, (panel) => panel._inv?.settings?.phone_header);
 if (!customElements.get("network-panel")) customElements.define("network-panel", NetworkPanel);
