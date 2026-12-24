@@ -507,7 +507,7 @@ export class NetworkPanel extends HTMLElement {
   _render(force = false) {
     if (!this._hass || !this.shadowRoot) return;
     if (this._clientRequest && (this._tab !== "devices" || this._inv !== this._clientRequest.inv || this._err)) this._stopClients();
-    const sig = `${this._tab}#${this._signature()}`;
+    const sig = `${this._tab}#${!!this._hass.themes?.darkMode}#${this._signature()}`;
     if (!force && sig === this._sig) return;
     if(this.shadowRoot.activeElement?.closest?.(".vform") && !force) return;
     this._sig = sig;
