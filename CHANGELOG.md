@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.1 - 2026-12-24
+
+### Fixes
+- The header of each tab follows a switch between the light and dark modes at once, without reloading the page.
+
 ## 2.3.0 - 2026-12-22
 
 ### Features

@@ -731,3 +731,19 @@ test("phones: the header is drawn up to the screen's edges, taller when chosen",
     globalThis.getComputedStyle = before;
   }
 });
+
+test("the header follows a switch between light and dark with no state change", () => {
+  const p = panel();
+  p._tab = "overview";
+  // The scene's animations start at the current time: a still clock compares the pictures only
+  p._now = () => 0;
+  p._render();
+  const day = p.shadowRoot.innerHTML;
+  p._hass = { ...p._hass, themes: { darkMode: true } };
+  p._render();
+  const night = p.shadowRoot.innerHTML;
+  assert.notEqual(night, day);
+  p._hass = { ...p._hass, themes: { darkMode: false } };
+  p._render();
+  assert.equal(p.shadowRoot.innerHTML, day);
+});
