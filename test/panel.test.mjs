@@ -747,3 +747,29 @@ test("the header follows a switch between light and dark with no state change", 
   p._render();
   assert.equal(p.shadowRoot.innerHTML, day);
 });
+
+test("a state read again without a visible change writes nothing", () => {
+  const p = new lib.NetworkPanel();
+  let writes = 0;
+  let html = "";
+  Object.defineProperty(p.shadowRoot, "innerHTML", { get: () => html, set: (v) => (writes++, (html = v)) });
+  p._inv = JSON.parse(JSON.stringify(inventory));
+  p._hass = { states, language: "en", locale: { language: "en" }, themes: {} };
+  p._render();
+  assert.equal(writes, 1);
+  const id = Object.values(inventory.box?.entities || inventory.routers[0].entities).find((v) => states[v]);
+  const draw = (change) => {
+    p._hass = { ...p._hass, states: { ...states, [id]: { ...states[id], ...change } } };
+    p._render();
+  };
+  const sig = p._sig;
+  draw({ last_updated: "2031-01-01T00:00:00Z" });
+  assert.notEqual(p._sig, sig, "the change did reach the panel");
+  assert.equal(writes, 1, "the same page: not written again");
+  p._hass = { ...p._hass, themes: { darkMode: true } };
+  p._tab = "settings";
+  p._render();
+  assert.equal(writes, 2, "another page: written");
+  p._render(true);
+  assert.equal(writes, 3, "asked for: always written");
+});

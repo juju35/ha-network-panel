@@ -515,7 +515,11 @@ export class NetworkPanel extends HTMLElement {
     const caret = focused ? this.shadowRoot.activeElement.selectionStart : null;
     const folded = Boolean(this.hasAttribute?.("pf-folded"));
     this._phone?.();
-    this.shadowRoot.innerHTML = `<style>${NETWORK_PANEL_STYLE}${NETWORK_PHONE_CSS}${NETWORK_HEADER_CSS}</style>${this._html()}`;
+    const html = this._html();
+    // The same page again (a sensor's last decimals, a state only read again): left as it is.
+    if (!force && html === this._drawn) return;
+    this._drawn = html;
+    this.shadowRoot.innerHTML = `<style>${NETWORK_PANEL_STYLE}${NETWORK_PHONE_CSS}${NETWORK_HEADER_CSS}</style>${html}`;
     this.shadowRoot.querySelector?.("form.vform")?.addEventListener?.("submit",event=>event.preventDefault());
     this._attachFold(folded);
     if (focused) {
