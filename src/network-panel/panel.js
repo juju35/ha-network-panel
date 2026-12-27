@@ -21,6 +21,7 @@ import { NETWORK_PANEL_STYLE } from "./styles.js";
 import { networkPanelFold } from "./fold.js";
 import { NETWORK_PHONE_CSS, networkPhoneWatch } from "./phone.js";
 import { networkPortState, networkPortsByName } from "./switch.js";
+import { rcMorph, rcOn } from "./in-place-redraw.js";
 
 // Material Design icon paths (mdi:lan, refresh, menu, web, chevron)
 const NETWORK_ICONS = {
@@ -519,8 +520,11 @@ export class NetworkPanel extends HTMLElement {
     // The same page again (a sensor's last decimals, a state only read again): left as it is.
     if (!force && html === this._drawn) return;
     this._drawn = html;
-    this.shadowRoot.innerHTML = `<style>${NETWORK_PANEL_STYLE}${NETWORK_PHONE_CSS}${NETWORK_HEADER_CSS}</style>${html}`;
-    this.shadowRoot.querySelector?.("form.vform")?.addEventListener?.("submit",event=>event.preventDefault());
+    // The folded bar's own nodes go first: the page is written in place without them.
+    this._fold?.detach();
+    this._fold = null;
+    rcMorph(this.shadowRoot, `<style>${NETWORK_PANEL_STYLE}${NETWORK_PHONE_CSS}${NETWORK_HEADER_CSS}</style>${html}`);
+    rcOn(this.shadowRoot.querySelector?.("form.vform"), "submit",event=>event.preventDefault());
     this._attachFold(folded);
     if (focused) {
       const input = this.shadowRoot.querySelector('[data-act="search"]');
