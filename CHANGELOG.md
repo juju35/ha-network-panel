@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.4 - 2026-12-30
+
+### Performance
+- The panel opens faster the first time after an update, away from home above all: Home Assistant now sends the files of the integration compressed, 100 KB instead of 340 KB
+
 ## 2.3.3 - 2026-12-27
 
 ### Fixes

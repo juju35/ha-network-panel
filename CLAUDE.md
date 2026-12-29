@@ -77,6 +77,8 @@ This builds on other Home Assistant integrations, so keep the `## Supported inte
 - The header is `header.js` (a `_header_<tab>` method per tab: status, line and the figures of its scene), `header-scenes.js` (the pictures, a 560 × 80 scene per tab), `header-kit.js` (drawing blocks), `header-icons.js` and `header-css.js` (a tint per tab). A new tab needs its method, its scene, its tint and its icon.
 - `pictures.js` (box, router, firewall, mesh, access point drawings) and `switch.js` (switch chassis) come from ha-internet-box-card, ha-router-card and ha-switch-card: the repos stay independent, so changes are copied by hand.
 - Discovery (`custom_components/network_panel/discovery.py`) reads the device and entity registries per supported platform (`const.py`); a new integration goes in the matching `*_PLATFORMS` tuple and in `SOURCE_NAMES`.
+- The release adds a `.gz` next to each JavaScript file: Home Assistant serves it in the file's place. Replacing a file of an
+  installed release by hand means removing its `.gz` too.
 
 ## Translations
 - English is the source. Keep every language in sync when a user-facing string changes.
