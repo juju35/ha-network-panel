@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixes
+- **Livebox on fibre**: the traffic shown is the one of the fibre line (XGS-PON, GPON or SFP), no longer the 0 kb/s of the unused xDSL line (#53)
+- **UniFi switches**: the ports that Home Assistant now makes devices of their own are listed again. A UniFi port is up or down by its link speed sensor only; without it, it is unknown, no longer up because it is enabled (#54)
+
 ### Performance
 - The JavaScript files of the release are minified: they are about a quarter smaller, so dashboards download and read them faster. Nothing else changes.
 

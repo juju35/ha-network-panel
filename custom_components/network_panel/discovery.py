@@ -55,7 +55,9 @@ POWER_RE = re.compile(r"\bups\b|\bups[-\s]|\busp(?!m)|\bpdu\b|smartpower", re.IG
 # the network (block, bandwidth, uptime, link speed) or a Wi-Fi network (WLAN control, its clients).
 UNIFI_CLIENT_UID = re.compile(r"^(block|rx|tx|uptime|wired_speed)-")
 UNIFI_OUTLET_UID = re.compile(r"^(outlet|outlet_power|ac_power_budget|ac_power_conumption)-")
-UNIFI_PORT_UID = re.compile(r"^(port|poe|poe_power|port_rx|port_tx|power_cycle)-")
+UNIFI_PORT_UID = re.compile(r"^(port_link_speed|port|poe|poe_power|port_rx|port_tx|power_cycle)-")
+# A port's own entities end with its number; its link speed is the only one that tells whether something is plugged in
+UNIFI_PORT_N = re.compile(r"^(port_link_speed|port|poe|poe_power|port_rx|port_tx|power_cycle)-.+_(\d{1,2})$")
 UNIFI_WLAN_MODEL = "UniFi WLAN"
 # A Wi-Fi network device of UniFi Network (WLAN switch, clients sensor) or UniFi Insights (WiFi switch, client count):
 # the switch when there is one, else the clients sensor (a read-only account gets no switch, only the client count).
@@ -64,6 +66,18 @@ WLAN_MODELS = {
     "unifi_insights": ("WiFi Network", re.compile(r"_wifi_switch$"), re.compile(r"_client_count$")),
 }
 WLAN_NAME_PREFIX = re.compile(r"^wi-?fi\s*:\s*", re.IGNORECASE)
+
+# The Livebox has the same rate sensors for every interface (the interface is told by the entity id), and keeps those of
+# its unused xDSL line beside them on fibre: the WAN interface alone, never a part of it (wan_gpon_internet) nor a
+# tunnel.
+LIVEBOX_FIBRE_KEYS = {"rate_down": "interface_rate_rx", "rate_up": "interface_rate_tx"}
+LIVEBOX_FIBRE_RE = re.compile(
+    r"(^|_)((?:wan_)?xgs_?pon|wan_(gpon|sfp)|veip0|optical_ont|fiber)(_rate_[rt]x)?(_\d+)?$", re.IGNORECASE
+)
+LIVEBOX_FIBRE_OLD_RE = {
+    "rate_down": re.compile(r"^((?:wan_)?xgs_?pon|wan_(gpon|sfp)|fiber)_rate_rx$", re.IGNORECASE),
+    "rate_up": re.compile(r"^((?:wan_)?xgs_?pon|wan_(gpon|sfp)|fiber)_rate_tx$", re.IGNORECASE),
+}
 
 # Entity slots, by domain: a regular expression tried on the translation key, then on the entity id (object id).
 SLOTS: dict[str, tuple[str, str | None, re.Pattern[str]]] = {
@@ -213,8 +227,15 @@ def _match(entry: er.RegistryEntry, pattern: re.Pattern[str]) -> bool:
     return bool(pattern.search(_key(entry)) or pattern.search(_object_id(entry)))
 
 
-def _slots(entities: list[er.RegistryEntry], platform: str = "") -> dict[str, str]:
-    """The first entity of each slot (translation key first, then entity id)."""
+def _livebox_fibre(entry: er.RegistryEntry, slot: str) -> bool:
+    """The rate of the Livebox's fibre WAN interface."""
+    if _key(entry) == LIVEBOX_FIBRE_KEYS[slot]:
+        return bool(LIVEBOX_FIBRE_RE.search(_object_id(entry)))
+    return bool(LIVEBOX_FIBRE_OLD_RE[slot].search(_key(entry)))
+
+
+def _slots(entities: list[er.RegistryEntry], platform: str = "", dsl: bool = False) -> dict[str, str]:
+    """The first entity of each slot (translation key first, then entity id); `dsl`: the box says its line is xDSL."""
     found: dict[str, str] = {}
     # A port's own entities (its PoE switch, its counters) are never the device's
     entities = [e for e in entities if not (PORT_RE.search(_key(e)) or PORT_RE.search(_object_id(e)))]
@@ -240,6 +261,10 @@ def _slots(entities: list[er.RegistryEntry], platform: str = "") -> dict[str, st
             preferred = [e for e in by_key + by_id if "_wan_" in _object_id(e)]
             if preferred:
                 by_key, by_id = preferred, []
+        if platform == "livebox" and slot in LIVEBOX_FIBRE_KEYS and not dsl:
+            preferred = [e for e in candidates if _livebox_fibre(e, slot)]
+            if preferred:
+                by_key, by_id = preferred, []
         if pick := (by_key or by_id):
             pick = [e for e in pick if e.entity_id not in found.values()]
             if not pick:
@@ -248,27 +273,35 @@ def _slots(entities: list[er.RegistryEntry], platform: str = "") -> dict[str, st
     return found
 
 
-def _ports(entities: list[er.RegistryEntry]) -> list[dict[str, Any]]:
-    """Port entities (switch or binary sensor named after a port number), one per port, in port order."""
+def _ports(entities: list[er.RegistryEntry], children: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """Port entities (switch or binary sensor named after a port number), one per port, in port order. `children`: the
+    ports that are devices of their own, by id."""
     ports: dict[int, dict[str, Any]] = {}
     for e in entities:
         if e.domain not in ("switch", "binary_sensor", "sensor"):
             continue
-        m = PORT_RE.search(_key(e)) or PORT_RE.search(_object_id(e)) or PORT_RE.search(e.original_name or "")
-        if not m:
-            continue
-        n = int(m.group(1))
-        # A link binary sensor wins over a PoE switch or a counter of the same port
-        rank = {"binary_sensor": 0, "switch": 1, "sensor": 2}[e.domain]
+        entity_id = e.entity_id
+        label = e.name or e.original_name or ""
+        named = bool(e.name)
+        if e.platform == "unifi" and (uid := UNIFI_PORT_N.match(e.unique_id or "")):
+            n = int(uid.group(2))
+            # Only the link speed tells a link: a port enabled, its PoE or its traffic say nothing of it (unknown)
+            rank = 0 if uid.group(1) == "port_link_speed" else 3
+            if rank:
+                entity_id = ""
+            # A port that is a device of its own has its name there
+            if child := (children or {}).get(e.device_id):
+                label, named = child.name_by_user or child.name or label, bool(child.name_by_user)
+        else:
+            m = PORT_RE.search(_key(e)) or PORT_RE.search(_object_id(e)) or PORT_RE.search(e.original_name or "")
+            if not m:
+                continue
+            n = int(m.group(1))
+            # A link binary sensor wins over a PoE switch or a counter of the same port
+            rank = {"binary_sensor": 0, "switch": 1, "sensor": 2}[e.domain]
         if n not in ports or rank < ports[n]["rank"]:
             # A port the user named (a NAS, a camera) is one they watch: it going down needs attention
-            ports[n] = {
-                "n": n,
-                "entity": e.entity_id,
-                "label": e.name or e.original_name or "",
-                "named": bool(e.name),
-                "rank": rank,
-            }
+            ports[n] = {"n": n, "entity": entity_id, "label": label, "named": named, "rank": rank}
     return [{k: v for k, v in p.items() if k != "rank"} for _, p in sorted(ports.items())]
 
 
@@ -300,9 +333,17 @@ def _kind(platform: str, device: dr.DeviceEntry, switches: set[str]) -> str:
     return "router"
 
 
-def _device(platform: str, device: dr.DeviceEntry, entities: list[er.RegistryEntry], switches: set[str]) -> Device:
+def _device(
+    platform: str,
+    device: dr.DeviceEntry,
+    entities: list[er.RegistryEntry],
+    switches: set[str],
+    *,
+    ports: tuple[list[er.RegistryEntry], dict[str, Any]] = ([], {}),
+    dsl: bool = False,
+) -> Device:
     kind = _kind(platform, device, switches)
-    slots = _slots(entities, platform)
+    slots = _slots(entities, platform, dsl)
     # Entity IDs can be localized or renamed. A device state is not a client presence tracker.
     for entity in entities:
         if entity.platform == "unifi" and entity.domain == "sensor" and entity.unique_id.startswith("device_state-"):
@@ -321,7 +362,7 @@ def _device(platform: str, device: dr.DeviceEntry, entities: list[er.RegistryEnt
         wifi=[
             e.entity_id for e in entities if e.domain == "switch" and _match(e, WIFI_RE) and not PORT_RE.search(_key(e))
         ],
-        ports=_ports(entities) if kind == "switch" else [],
+        ports=_ports(entities + ports[0], ports[1]) if kind == "switch" else [],
         temps=[e.entity_id for e in entities if e.domain == "sensor" and _class(e) == "temperature"],
         fans=[
             e.entity_id
@@ -524,6 +565,16 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
             if not e.disabled_by and (entry_id is None or e.config_entry_id == entry_id)
         ]
 
+    def port_devices(device_id: str) -> tuple[list[er.RegistryEntry], dict[str, Any]]:
+        """The entities of a switch's ports that are devices of their own, and these devices."""
+        children = {c.id: c for c in dr.async_entries_for_parent_device(devices, device_id)}
+        return [e for child in children for e in device_entities(child)], children
+
+    def on_dsl(own: list[er.RegistryEntry]) -> bool:
+        """The box tells that its line is xDSL (the `link_type` of its WAN status)."""
+        states = (hass.states.get(e.entity_id) for e in own if e.domain == "binary_sensor")
+        return any("dsl" in str(s.attributes.get("link_type", "")).lower() for s in states if s)
+
     unifi_wan_speed: dict[str, Any] | None = None
     for platform in SOURCE_PLATFORMS:
         if platform not in chosen:
@@ -619,7 +670,14 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
                 picked = forced_box or device.id in switches
                 if platform == "unifi" and own and not picked and _unifi_role(own) != "device":
                     continue
-                item = _device(platform, device, own, switches)
+                item = _device(
+                    platform,
+                    device,
+                    own,
+                    switches,
+                    ports=port_devices(device.id),
+                    dsl=platform == "livebox" and on_dsl(own),
+                )
                 if forced_box:
                     item.kind = "box"
                 elif item.kind == "power":
@@ -669,7 +727,9 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
             else next(iter(device.config_entries), None)
         )
         entry = hass.config_entries.async_get_entry(entry_id) if entry_id else None
-        item = _device(entry.domain if entry else "", device, device_entities(device_id), switches)
+        item = _device(
+            entry.domain if entry else "", device, device_entities(device_id), switches, ports=port_devices(device_id)
+        )
         inv.switches.append(asdict(item))
     inv.wlan_counts = {key: value for key, value in inv.wlan_counts.items() if key in inv.wifi}
     return inv

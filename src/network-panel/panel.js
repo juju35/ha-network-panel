@@ -481,7 +481,7 @@ export class NetworkPanel extends HTMLElement {
     for (const r of inv.routers) add(r.entities);
     for (const s of inv.switches) {
       add(s.entities);
-      for (const p of this._portsOf(s)) ids.push(p.entity);
+      for (const p of this._portsOf(s)) if (p.entity) ids.push(p.entity);
     }
     ids.push(...inv.wifi);
     ids.push(...this._details().ids);
