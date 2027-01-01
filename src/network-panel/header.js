@@ -331,7 +331,11 @@ Object.assign(NetworkPanel.prototype, {
     const status = pill ? `<span class="pill ${pill[0]}"><span class="dot"></span>${networkEsc(pill[1])}</span>` : "";
     const menu = this._narrow ? `<button class="menu" data-act="menu" aria-label="Menu">${networkIcon("menu")}</button>` : "";
     const refresh = networkEsc(this._t("refresh"));
-    const scene = networkHeaderSvg(tab, night, data, (this._now() / 1000) % 3600);
+    // Where its animations start: once per scene. The time of each draw would make every page different from the last one,
+    // written again at each sensor read, and its animations jump.
+    const key = `${tab}${night}`;
+    if (this._scene?.key !== key) this._scene = { key, phase: (this._now() / 1000) % 3600 };
+    const scene = networkHeaderSvg(tab, night, data, this._scene.phase);
     return `<header class="banner tone-${NETWORK_HEADER_TONE[tab]}">${tab === "overview" ? networkHeaderHills(night) : ""}<div class="head">${menu}<div class="ico ${pill ? pill[0] : ""}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${NETWORK_HEADER_ICONS[tab]}"/></svg></div><div class="htext"><div class="ttl"><span class="tn">${networkEsc(this._t(tab === "overview" ? "title" : `tab_${tab}`))}</span>${status}</div><div class="sub"><span class="wide-sub">${networkEsc(line)}</span><span class="short-sub">${networkEsc(short || line)}</span></div></div><div class="hscene">${scene}</div><button class="hbtn" data-act="refresh" aria-label="${refresh}" title="${refresh}">${networkIcon("refresh")}</button></div></header>`;
   },
 });

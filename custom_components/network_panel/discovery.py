@@ -33,6 +33,7 @@ from .const import (
     DOMAIN,
     PROXY_PLATFORMS,
     ROUTER_PLATFORMS,
+    SNMP_PLATFORMS,
     SOURCE_PLATFORMS,
     SPEED_PLATFORMS,
     WIFI_PLATFORMS,
@@ -127,6 +128,16 @@ SLOTS: dict[str, tuple[str, str | None, re.Pattern[str]]] = {
     "rx_total": ("sensor", "data_size", re.compile(r"rx|receiv|download|in_?octets|bytes_in", re.IGNORECASE)),
     "tx_total": ("sensor", "data_size", re.compile(r"tx|sent|upload|out_?octets|bytes_out", re.IGNORECASE)),
 }
+# SNMP Device names its entities in English in every language, and gives those of every device a translation key; the
+# sensors of a maker's profile only have their name, which ends their unique id ("…|profile_poe_power").
+SNMP_SLOTS = {"online": "device_state", "last_restart": "uptime", "cpu": "cpu", "memory": "ram"}
+SNMP_PROFILE_SLOTS = {"cpu": "cpu", "memory": "ram", "temperature": "temperature", "poe_power": "poe"}
+# The rates of a port, added up for the traffic of the switch
+SNMP_RATES = {"received_rate": "rate_down", "sent_rate": "rate_up"}
+SNMP_PORT_NAME = re.compile(r"^port \d+$", re.IGNORECASE)
+# What a profile tells of a machine that is no network gear: a UPS, a PDU, a printer, a NAS
+SNMP_OTHER = re.compile(r"\|profile_(battery_|ups_|pdu_|output_source|printed_pages|disk_temperature|system_status)")
+SNMP_ROUTER_RE = re.compile(r"fortinet|fortigate|mikrotik|routeros|teltonika|juniper|zyxel", re.IGNORECASE)
 FAN_RE = re.compile(r"fan", re.IGNORECASE)
 WIFI_RE = re.compile(r"wi-?fi|wlan|ssid|guest", re.IGNORECASE)
 PORT_RE = re.compile(r"port[ _-]?(\d{1,2})(?!\d)", re.IGNORECASE)
@@ -284,6 +295,7 @@ def _ports(entities: list[er.RegistryEntry], children: dict[str, Any] | None = N
     """Port entities (switch or binary sensor named after a port number), one per port, in port order. `children`: the
     ports that are devices of their own, by id."""
     ports: dict[int, dict[str, Any]] = {}
+    rates: dict[int, dict[str, str]] = {}
     for e in entities:
         if e.domain not in ("switch", "binary_sensor", "sensor"):
             continue
@@ -304,12 +316,14 @@ def _ports(entities: list[er.RegistryEntry], children: dict[str, Any] | None = N
             if not m:
                 continue
             n = int(m.group(1))
+            if slot := SNMP_RATES.get(_key(e)):
+                rates.setdefault(n, {})[slot] = e.entity_id
             # A link binary sensor wins over a PoE switch or a counter of the same port
             rank = {"binary_sensor": 0, "switch": 1, "sensor": 2}[e.domain]
         if n not in ports or rank < ports[n]["rank"]:
             # A port the user named (a NAS, a camera) is one they watch: it going down needs attention
             ports[n] = {"n": n, "entity": entity_id, "label": label, "named": named, "rank": rank}
-    return [{k: v for k, v in p.items() if k != "rank"} for _, p in sorted(ports.items())]
+    return [{k: v for k, v in p.items() if k != "rank"} | rates.get(n, {}) for n, p in sorted(ports.items())]
 
 
 def _unifi_role(entities: list[er.RegistryEntry]) -> str:
@@ -321,6 +335,33 @@ def _unifi_role(entities: list[er.RegistryEntry]) -> str:
     if any(UNIFI_OUTLET_UID.match(u) for u in uids) and not any(UNIFI_PORT_UID.match(u) for u in uids):
         return "power"
     return "device"
+
+
+def _snmp_kind(device: dr.DeviceEntry, entities: list[er.RegistryEntry]) -> str | None:
+    """What an SNMP device is; None when nothing tells that it is network gear (a UPS, a printer, a NAS, a server)."""
+    if any(SNMP_OTHER.search(e.unique_id or "") for e in entities):
+        return None
+    text = " ".join(filter(None, (device.model, device.name, device.name_by_user)))
+    if POWER_RE.search(text):
+        return None
+    if AP_RE.search(text) and not SWITCH_RE.search(text):
+        return "ap"
+    if SNMP_ROUTER_RE.search(f"{device.manufacturer or ''} {text}") and not SWITCH_RE.search(text):
+        return "router"
+    links = [e for e in entities if _key(e) == "link" and SNMP_PORT_NAME.match(e.original_name or "")]
+    return "switch" if SWITCH_RE.search(text) or len(links) > 2 else None
+
+
+def _snmp_slots(entities: list[er.RegistryEntry]) -> dict[str, str]:
+    """The entities of the device itself, never those of a port."""
+    found: dict[str, str] = {}
+    for e in entities:
+        slot = SNMP_SLOTS.get(_key(e))
+        if slot is None and "|profile_" in e.unique_id:
+            slot = SNMP_PROFILE_SLOTS.get(e.unique_id.rpartition("|profile_")[2])
+        if slot:
+            found.setdefault(slot, e.entity_id)
+    return found
 
 
 def _kind(platform: str, device: dr.DeviceEntry, switches: set[str]) -> str:
@@ -350,7 +391,10 @@ def _device(
     dsl: bool = False,
 ) -> Device:
     kind = _kind(platform, device, switches)
-    slots = _slots(entities, platform, dsl)
+    snmp = platform in SNMP_PLATFORMS
+    if snmp and device.id not in switches:
+        kind = _snmp_kind(device, entities) or "other"
+    slots = _snmp_slots(entities) if snmp else _slots(entities, platform, dsl)
     # Entity IDs can be localized or renamed. A device state is not a client presence tracker.
     for entity in entities:
         if entity.platform == "unifi" and entity.domain == "sensor" and entity.unique_id.startswith("device_state-"):
@@ -543,6 +587,10 @@ def _box_id(entry_devices: list[dr.DeviceEntry], device_entities: Any) -> str | 
     return best[2] if best else None
 
 
+def _macs(device: dr.DeviceEntry | None) -> set[str]:
+    return {value for kind, value in device.connections if kind == dr.CONNECTION_NETWORK_MAC} if device else set()
+
+
 @callback
 def async_inventory(hass: HomeAssistant) -> Inventory:
     """Scan the registries for the sources chosen in the options (every supported one when none is chosen)."""
@@ -667,6 +715,9 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
                 if not own and not SWITCH_RE.search(device.model or ""):
                     continue
                 forced_box = box_device is not None and device.id == box_device
+                # The same hardware read by its own integration: that one stays
+                if platform in SNMP_PLATFORMS and any(_macs(device) & _macs(devices.async_get(d)) for d in seen):
+                    continue
                 # UniFi also makes a device per client it tracks, and lists its UPS and PDUs: only the network gear
                 # (a device chosen in the options stays, whatever it looks like)
                 picked = forced_box or device.id in switches
@@ -682,7 +733,7 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
                 )
                 if forced_box:
                     item.kind = "box"
-                elif item.kind == "power":
+                elif item.kind in ("power", "other"):
                     continue
                 # A box integration also tracks the hosts of the network (a NAS, a phone…): only the box itself
                 # openwrt_ubus also makes a device per client it sees (rx/tx counters) and per virtual SSID of each
@@ -700,7 +751,7 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
                     auto_boxes.append(item)
                 elif item.kind == "switch":
                     inv.switches.append(asdict(item))
-                elif item.kind != "box" and platform in ROUTER_PLATFORMS:
+                elif item.kind != "box" and platform in (*ROUTER_PLATFORMS, *SNMP_PLATFORMS):
                     inv.routers.append(asdict(item))
                 for wifi in item.wifi:
                     if wifi not in inv.wifi:

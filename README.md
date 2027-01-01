@@ -31,6 +31,7 @@
   <a href="https://www.netgear.com"><img src="https://raw.githubusercontent.com/juju35/ha-network-panel/main/images/netgear.svg" alt="NETGEAR" height="32"></a>&nbsp;&nbsp;
   <a href="https://mikrotik.com"><img src="https://raw.githubusercontent.com/juju35/ha-network-panel/main/images/mikrotik.svg" alt="MikroTik" height="32"></a>&nbsp;&nbsp;
   <a href="https://openwrt.org"><img src="https://raw.githubusercontent.com/juju35/ha-network-panel/main/images/openwrt.svg" alt="OpenWrt" height="32"></a>&nbsp;&nbsp;
+  <a href="https://github.com/juju35/ha-snmp-device"><img src="https://raw.githubusercontent.com/juju35/ha-network-panel/main/images/snmp_device.svg" alt="SNMP Device" height="32"></a>&nbsp;&nbsp;
   <a href="https://adguard.com/adguard-home/overview.html"><img src="https://raw.githubusercontent.com/juju35/ha-network-panel/main/images/adguard.svg" alt="AdGuard Home" height="32"></a>&nbsp;&nbsp;
   <a href="https://pi-hole.net"><img src="https://raw.githubusercontent.com/juju35/ha-network-panel/main/images/pihole.svg" alt="Pi-hole" height="32"></a>&nbsp;&nbsp;
   <a href="https://nextdns.io"><img src="https://raw.githubusercontent.com/juju35/ha-network-panel/main/images/nextdns.png" alt="NextDNS" height="32"></a>&nbsp;&nbsp;
@@ -74,13 +75,14 @@ Home Assistant integration that adds a **Network** panel to the sidebar, on top 
 |---|---|
 | Internet box | [Freebox](https://www.home-assistant.io/integrations/freebox/), [Livebox](https://github.com/cyr-ius/hass-livebox-component), [SFR Box](https://www.home-assistant.io/integrations/sfr_box/), [Bbox](https://github.com/cyr-ius/hass-bbox2), [FRITZ!Box Tools](https://www.home-assistant.io/integrations/fritz/), [Vodafone Station](https://www.home-assistant.io/integrations/vodafone_station/), [Huawei LTE](https://www.home-assistant.io/integrations/huawei_lte/), [Starlink](https://www.home-assistant.io/integrations/starlink/), [Swisscom Internet-Box](https://www.home-assistant.io/integrations/swisscom/), [Sagemcom F@st](https://www.home-assistant.io/integrations/sagemcom_fast/), ZTE Hyperbox |
 | Routers, firewalls, mesh, switches | [UniFi Network](https://www.home-assistant.io/integrations/unifi/), [TP-Link Omada](https://www.home-assistant.io/integrations/tplink_omada/), [TP-Link Deco](https://github.com/amosyuen/ha-tplink-deco), [OPNsense](https://github.com/travisghansen/hass-opnsense), [pfSense](https://github.com/travisghansen/hass-pfsense), [ASUSWRT](https://www.home-assistant.io/integrations/asuswrt/), [NETGEAR](https://www.home-assistant.io/integrations/netgear/), [MikroTik](https://www.home-assistant.io/integrations/mikrotik/), [Keenetic NDMS2](https://www.home-assistant.io/integrations/keenetic_ndms2/), [Firewalla](https://github.com/firewalla/home-assistant), [OpenWrt (ubus / luci)](https://www.home-assistant.io/integrations/ubus/), [OpenWrt (openwrt_ubus)](https://github.com/FUjr/homeassistant-openwrt-ubus), [eero](https://github.com/schmittx/home-assistant-eero), GL.iNet |
+| Anything that answers SNMP | [SNMP Device](https://github.com/juju35/ha-snmp-device): its switches with their ports, and its routers, firewalls and access points; its UPS, printers and NAS are left out, as is gear another integration already brings |
 | Wi-Fi networks | The UniFi Network Wi-Fi networks (their WLAN switch, or their client count with a read-only account), [UniFi Insights](https://github.com/ruaan-deysel/ha-unifi-insights) (its Wi-Fi networks and their switches) |
 | DNS filter | [AdGuard Home](https://www.home-assistant.io/integrations/adguard/), [Pi-hole](https://www.home-assistant.io/integrations/pi_hole/), [NextDNS](https://www.home-assistant.io/integrations/nextdns/) |
 | Speed test | [UniFi WAN](https://github.com/holdestmade/Unifi-WAN) (the test run by the UniFi gateway itself, preferred when it has a result), [Speedtest.net](https://www.home-assistant.io/integrations/speedtestdotnet/), [Fast.com](https://www.home-assistant.io/integrations/fastdotcom/) |
 | Reverse proxy | [Reverse Proxy](https://github.com/juju35/ha-reverse-proxy) (Zoraxy, Traefik, Nginx Proxy Manager: rules, upstream checks, certificates), [Nginx Proxy Manager](https://github.com/Teagan42/HomeAssistantNginxProxyManager) and other reverse proxy integrations whose hosts are binary sensors or sensors |
 | Connected devices | The `device_tracker` entities of any router integration (`source_type: router`) |
 
-Any other switch (SNMP, a generic integration…) can be added in the integration's options: its port entities (`port 1`, `port_2`…) light its front panel.
+Any other switch (SNMP sensors in YAML, a generic integration…) can be added in the integration's options: its port entities (`port 1`, `port_2`…) light its front panel.
 
 ## Prerequisites
 
