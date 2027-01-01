@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.3.5 - 2027-01-01
 
 ### Fixes
 - **Livebox on fibre**: the traffic shown is the one of the fibre line (XGS-PON, GPON or SFP), no longer the 0 kb/s of the unused xDSL line (#53)
