@@ -7,6 +7,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.network_panel.const import CONF_BOX_DEVICE, CONF_SOURCES, CONF_SWITCHES, DEFAULTS, DOMAIN
 from custom_components.network_panel.discovery import AP_RE, POWER_RE, SWITCH_RE, async_inventory
+from custom_components.network_panel.panel import cached_inventory
 
 
 def _entry(hass, domain, title=None):
@@ -690,8 +691,13 @@ async def test_livebox_fibre_traffic(hass: HomeAssistant):
     slots = async_inventory(hass).box["entities"]
     assert (slots["rate_down"], slots["rate_up"]) == (down, up)
     # The box says its line is a copper one: its own rates
+    hass.states.async_set(wan, "unavailable")
+    assert cached_inventory(hass)["box"]["entities"]["rate_down"] == down
     hass.states.async_set(wan, "on", {"link_type": "vdsl"})
     assert async_inventory(hass).box["entities"]["rate_down"] == xdsl
+    # Told after the first scan: the inventory kept is not the one of before
+    assert (found := cached_inventory(hass))["box"]["entities"]["rate_down"] == xdsl
+    assert cached_inventory(hass) is found
 
 
 async def test_unifi_ports_that_are_devices(hass: HomeAssistant):

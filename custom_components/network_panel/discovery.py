@@ -15,6 +15,7 @@ states. The connected devices are the router device trackers, read by the panel 
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
@@ -225,6 +226,12 @@ def _class(entry: er.RegistryEntry) -> str | None:
 
 def _match(entry: er.RegistryEntry, pattern: re.Pattern[str]) -> bool:
     return bool(pattern.search(_key(entry)) or pattern.search(_object_id(entry)))
+
+
+def on_dsl(hass: HomeAssistant, entities: Iterable[er.RegistryEntry]) -> bool:
+    """A Livebox tells that its line is xDSL (the `link_type` of its WAN status)."""
+    states = (hass.states.get(e.entity_id) for e in entities if e.domain == "binary_sensor")
+    return any("dsl" in str(s.attributes.get("link_type", "")).lower() for s in states if s)
 
 
 def _livebox_fibre(entry: er.RegistryEntry, slot: str) -> bool:
@@ -570,11 +577,6 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
         children = {c.id: c for c in dr.async_entries_for_parent_device(devices, device_id)}
         return [e for child in children for e in device_entities(child)], children
 
-    def on_dsl(own: list[er.RegistryEntry]) -> bool:
-        """The box tells that its line is xDSL (the `link_type` of its WAN status)."""
-        states = (hass.states.get(e.entity_id) for e in own if e.domain == "binary_sensor")
-        return any("dsl" in str(s.attributes.get("link_type", "")).lower() for s in states if s)
-
     unifi_wan_speed: dict[str, Any] | None = None
     for platform in SOURCE_PLATFORMS:
         if platform not in chosen:
@@ -676,7 +678,7 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
                     own,
                     switches,
                     ports=port_devices(device.id),
-                    dsl=platform == "livebox" and on_dsl(own),
+                    dsl=platform == "livebox" and on_dsl(hass, own),
                 )
                 if forced_box:
                     item.kind = "box"
