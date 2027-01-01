@@ -773,3 +773,28 @@ test("a state read again without a visible change writes nothing", () => {
   p._render(true);
   assert.equal(writes, 3, "asked for: always written");
 });
+
+test("SNMP Device switch: link, answer, aliases, figures and the traffic of its ports added up", () => {
+  const entity = (state, attributes = {}) => ({ state: String(state), attributes });
+  const port = (n, more = {}) => ({ n, entity: `binary_sensor.p${n}`, label: `Port ${n}`, named: false, rate_down: `sensor.d${n}`, rate_up: `sensor.u${n}`, ...more });
+  const kB = { unit_of_measurement: "kB/s" };
+  const sw = { id: "sw", name: "Lab", platform: "snmp_device", kind: "switch", model: "GS308T", entities: { device_state: "binary_sensor.online", cpu: "sensor.cpu", poe: "sensor.poe" }, wifi: [], temps: [], fans: [], ports: [port(1), port(2, { label: "NAS", named: true }), port(3)] };
+  const el = new lib.NetworkPanel();
+  el._inv = { box: null, routers: [], switches: [sw], wifi: [], sources: [] };
+  el._hass = { language: "en", entities: {}, devices: {}, states: {
+    "binary_sensor.online": entity("on"), "sensor.cpu": entity(14, { unit_of_measurement: "%" }), "sensor.poe": entity(25.5, { unit_of_measurement: "W" }),
+    "binary_sensor.p1": entity("on", { alias: "<b>AP</b>" }), "binary_sensor.p2": entity("on", { alias: "ignored" }), "binary_sensor.p3": entity("off", { alias: null }),
+    "sensor.d1": entity(1000, kB), "sensor.d2": entity(500, kB), "sensor.d3": entity("unavailable", kB), "sensor.u1": entity(125, kB),
+  } };
+  assert.deepEqual(el._switchPorts(sw).map((p) => [p.title, p.state, p.watched]), [["<b>AP</b>", "up", false], ["NAS", "up", true], ["Port 3", "down", false]]);
+  const html = el._switchCard(sw, 0);
+  assert.match(html, /&lt;b&gt;AP/);
+  assert.match(html, /2 \/ 3/);
+  assert.match(html, /14 %/);
+  assert.match(html, /25\.5 W/);
+  assert.match(html, /Received<\/span><b>12 Mb\/s/);
+  assert.match(html, /Sent<\/span><b>1 Mb\/s/);
+  assert.equal(el._health(sw).cls, "ok");
+  el._hass.states["binary_sensor.online"] = entity("off");
+  assert.equal(el._health(sw).cls, "bad");
+});

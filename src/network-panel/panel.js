@@ -38,7 +38,7 @@ export const NETWORK_SOURCE_NAMES = {
   huawei_lte: "Huawei LTE", starlink: "Starlink", swisscom: "Swisscom Internet-Box", sagemcom_fast: "Sagemcom F@st", zte_hyperbox: "ZTE Hyperbox",
   unifi: "UniFi Network", tplink_omada: "TP-Link Omada", tplink_deco: "TP-Link Deco", opnsense: "OPNsense", pfsense: "pfSense",
   asuswrt: "ASUSWRT", netgear: "NETGEAR", mikrotik: "MikroTik", keenetic_ndms2: "Keenetic", firewalla: "Firewalla", openwrt: "OpenWrt",
-  luci: "OpenWrt (LuCI)", ubus: "OpenWrt (ubus)", openwrt_ubus: "OpenWrt (openwrt_ubus)", eero: "eero", glinet: "GL.iNet", unifi_insights: "UniFi Insights", adguard: "AdGuard Home", pi_hole: "Pi-hole", nextdns: "NextDNS",
+  luci: "OpenWrt (LuCI)", ubus: "OpenWrt (ubus)", openwrt_ubus: "OpenWrt (openwrt_ubus)", eero: "eero", glinet: "GL.iNet", snmp_device: "SNMP Device", unifi_insights: "UniFi Insights", adguard: "AdGuard Home", pi_hole: "Pi-hole", nextdns: "NextDNS",
   speedtestdotnet: "Speedtest.net", speedtestdotcom: "Speedtest.net", fastdotcom: "Fast.com", reverse_proxy: "Reverse Proxy", nginx_proxy_manager: "Nginx Proxy Manager", npm: "Nginx Proxy Manager",
 };
 
@@ -481,7 +481,7 @@ export class NetworkPanel extends HTMLElement {
     for (const r of inv.routers) add(r.entities);
     for (const s of inv.switches) {
       add(s.entities);
-      for (const p of this._portsOf(s)) ids.push(p.entity);
+      for (const p of this._portsOf(s)) ids.push(...[p.entity, p.rate_down, p.rate_up].filter(Boolean));
     }
     ids.push(...inv.wifi);
     ids.push(...this._details().ids);
@@ -665,10 +665,15 @@ export class NetworkPanel extends HTMLElement {
     return sw.ports.length ? sw.ports : networkPortsByName(this._hass?.states, sw.name);
   }
 
+  /** A port's name: the one given in Home Assistant, else its alias on the switch (SNMP Device), else its own. */
+  _portTitle(p, st) {
+    return (p.named && p.label) || String(st?.attributes?.alias || "").trim() || p.label || this._t("port_n", { n: p.n });
+  }
+
   _switchPorts(sw) {
     return this._portsOf(sw).map((p) => {
       const st = this._st(p.entity);
-      return { label: String(p.n), state: networkPortState(st), title: p.label || this._t("port_n", { n: p.n }), watched: this._portWatchV(sw,p.n,!!p.named) };
+      return { label: String(p.n), state: networkPortState(st), title: this._portTitle(p, st), watched: this._portWatchV(sw,p.n,!!p.named) };
     });
   }
 
@@ -690,8 +695,8 @@ export class NetworkPanel extends HTMLElement {
 
   _health(d) {
     const state = d ? this._st(d.entities.device_state)?.state : this._online();
-    if (state === "connected" || state === true) return { cls: "ok", text: this._t("online") };
-    if (state === "disconnected" || state === false) return { cls: "bad", text: this._t("offline") };
+    if (state === "connected" || state === "on" || state === true) return { cls: "ok", text: this._t("online") };
+    if (state === "disconnected" || state === "off" || state === false) return { cls: "bad", text: this._t("offline") };
     return { cls: "idle", text: this._t("unknown") };
   }
 

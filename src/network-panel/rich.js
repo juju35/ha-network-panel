@@ -82,7 +82,7 @@ Object.assign(NetworkPanel.prototype, {
     const e = (o, ...k) => k.map((x) => o?.entities?.[x]).filter(Boolean);
     if (inv.box) ids.push(...e(inv.box, "rate_down", "rate_up", "cpu", "ram"), ...(inv.box.temps || []).slice(0, 3));
     for (const r of inv.routers) ids.push(...e(r, "cpu", "ram", "temperature", "rate_down", "rate_up"));
-    for (const sw of inv.switches) ids.push(...e(sw, "rate_down", "rate_up", "rx_total", "tx_total"));
+    for (const sw of inv.switches) ids.push(...e(sw, "rate_down", "rate_up", "rx_total", "tx_total"), ...(sw.platform === "snmp_device" ? e(sw, "cpu", "ram", "temperature", "poe") : []));
     for(const filter of this._filters()) ids.push(...["queries", "blocked", "ratio", "speed"].map((k) => filter.entities[k]).filter(Boolean));
     return [...new Set(ids.filter((id) => this._st(id)))];
   },
@@ -426,8 +426,8 @@ Object.assign(NetworkPanel.prototype, {
     const names = chips ? `<div class="chips pnames">${chips}</div>` : "";
     const complete = ports.length && !(extra?.ports?.length && ports.some(p => p.state === "unknown"));
     const metrics = [];
-    if (extra) {
-      for (const [id, label, unit] of [[e.cpu, this._t("cpu"), "%"], [e.ram, this._t("ram"), "%"], [e.temperature || sw.temps?.[0], this._t("temperature"), "°C"], [extra.poe, "PoE", "W"]]) {
+    if (extra || sw.platform === "snmp_device") {
+      for (const [id, label, unit] of [[e.cpu, this._t("cpu"), "%"], [e.ram, this._t("ram"), "%"], [e.temperature || sw.temps?.[0], this._t("temperature"), "°C"], [extra?.poe || e.poe, "PoE", "W"]]) {
         const st = this._st(id);
         const value = networkValue(st);
         const actual = st?.attributes?.unit_of_measurement;
@@ -437,12 +437,18 @@ Object.assign(NetworkPanel.prototype, {
     const tiles = [
       `<div class="g ${watched ? "warn" : ""}"><span class="gl">${networkEsc(this._t("ports_up"))}</span><b>${complete ? `${active} / ${ports.length}` : "—"}</b>${watched ? `<span class="gl">${networkEsc(this._watchedLabel(ports, watched))}</span>` : ""}</div>`,
       ...metrics,
-      this._traffic(e.rate_down, e.rx_total, `↓ ${this._t("received")}`),
-      this._traffic(e.rate_up, e.tx_total, `↑ ${this._t("sent")}`),
+      this._traffic(e.rate_down, e.rx_total, `↓ ${this._t("received")}`) || this._portsTraffic(sw, "rate_down", `↓ ${this._t("received")}`),
+      this._traffic(e.rate_up, e.tx_total, `↑ ${this._t("sent")}`) || this._portsTraffic(sw, "rate_up", `↑ ${this._t("sent")}`),
     ].join("");
     const power = this._st(e.power) ? `<div class="r" style="margin-top:10px"><span class="s m">${networkEsc(this._t("power"))}</span>${this._toggleSw(e.power, sw.name)}</div>` : "";
     const chassis = extra && !ports.length ? "" : this._customSwitch(sw,ports) || networkChassisSvg(ports, `tab${i}`);
     return `<div class="c swc"><div class="h"><span>${networkEsc(sw.name)}</span><span class="s m">${networkEsc([sw.model, sw.sw_version ? `${this._t("firmware")} ${sw.sw_version}` : ""].filter(Boolean).join(" · "))}</span></div>${chassis}${names}<div class="gs">${tiles}</div>${power}</div>`;
+  },
+
+  /** The traffic of a switch whose ports only have rates (SNMP Device): theirs, added up. */
+  _portsTraffic(sw, slot, label) {
+    const rates = sw.ports.map((p) => this._rate(p[slot])).filter((v) => v !== null);
+    return rates.length ? this._gauge("", label, this._formatRate(this._lang, rates.reduce((a, b) => a + b, 0))) : "";
   },
 
   /** A switch's traffic: its rate, else its counter. Byte units are scaled; every other unit is preserved. */

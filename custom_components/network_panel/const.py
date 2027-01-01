@@ -1,7 +1,7 @@
 """Constants for the Network Panel integration."""
 
 DOMAIN = "network_panel"
-VERSION = "2.3.4"
+VERSION = "2.4.0"
 
 # Files served by the integration, and the sidebar panel (its own path, not /network_panel, so the frontend's panel
 # route never shadows the files)
@@ -45,6 +45,9 @@ ROUTER_PLATFORMS = (
     "eero",
     "glinet",
 )
+# Integrations that read any device, through the protocol it speaks (SNMP Device, juju35/ha-snmp-device): only the
+# network gear is taken, and not the gear another integration already brought
+SNMP_PLATFORMS = ("snmp_device",)
 # Integrations read for their Wi-Fi networks only (UniFi Insights: its "WiFi Network" devices; its network devices are
 # the UniFi Network integration's)
 WIFI_PLATFORMS = ("unifi_insights",)
@@ -56,6 +59,7 @@ PROXY_PLATFORMS = ("reverse_proxy", "nginx_proxy_manager", "npm")
 SOURCE_PLATFORMS = (
     *BOX_PLATFORMS,
     *ROUTER_PLATFORMS,
+    *SNMP_PLATFORMS,
     *WIFI_PLATFORMS,
     *DNS_PLATFORMS,
     *SPEED_PLATFORMS,
@@ -90,6 +94,7 @@ SOURCE_NAMES = {
     "openwrt_ubus": "OpenWrt (openwrt_ubus)",
     "eero": "eero",
     "glinet": "GL.iNet",
+    "snmp_device": "SNMP Device",
     "unifi_insights": "UniFi Insights",
     "adguard": "AdGuard Home",
     "pi_hole": "Pi-hole",
