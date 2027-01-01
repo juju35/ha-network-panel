@@ -447,8 +447,11 @@ Object.assign(NetworkPanel.prototype, {
 
   /** The traffic of a switch whose ports only have rates (SNMP Device): theirs, added up. */
   _portsTraffic(sw, slot, label) {
-    const rates = sw.ports.map((p) => this._rate(p[slot])).filter((v) => v !== null);
-    return rates.length ? this._gauge("", label, this._formatRate(this._lang, rates.reduce((a, b) => a + b, 0))) : "";
+    const ids = sw.ports.map((p) => p[slot]).filter(Boolean);
+    if (!ids.length) return "";
+    // Without a value (the switch no longer answers), the tile stays: the page would get shorter, and scroll up.
+    const rates = ids.map((id) => this._rate(id)).filter((v) => v !== null);
+    return this._gauge("", label, this._formatRate(this._lang, rates.length ? rates.reduce((a, b) => a + b, 0) : null));
   },
 
   /** A switch's traffic: its rate, else its counter. Byte units are scaled; every other unit is preserved. */

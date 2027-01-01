@@ -5,7 +5,11 @@
 ### Features
 - **SNMP Device** ([ha-snmp-device](https://github.com/juju35/ha-snmp-device)): its switches are found by themselves, with the link of each port, whether they answer, their uptime, CPU, memory, temperature, PoE power and traffic (the rates of their ports added up). A port is named as on the switch (its alias) unless you renamed it. Its routers, firewalls and access points are shown too; a UPS, a printer or a NAS is left out, and so is gear another integration already brings. If you chose the integrations to read, tick SNMP Device in the options.
 
+### Fixes
+- The header's animations no longer jump when a sensor is read.
+
 ### Performance
+- The page is written again only when something shown has changed. The header's scene carried the time, so each reading of any sensor redrew the whole panel.
 - The JavaScript files of the release are minified: they are about a quarter smaller, so dashboards download and read them faster. Nothing else changes.
 
 ## 2.3.4 - 2026-12-30

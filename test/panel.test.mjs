@@ -795,6 +795,25 @@ test("SNMP Device switch: link, answer, aliases, figures and the traffic of its 
   assert.match(html, /Received<\/span><b>12 Mb\/s/);
   assert.match(html, /Sent<\/span><b>1 Mb\/s/);
   assert.equal(el._health(sw).cls, "ok");
+  // No longer answering: the tiles stay, or the page would get shorter and scroll up
+  for (const id of ["d1", "d2", "u1"]) el._hass.states[`sensor.${id}`] = entity("unavailable", kB);
+  const tiles = (h) => h.match(/class="g /g).length;
+  assert.equal(tiles(el._switchCard(sw, 0)), tiles(html));
   el._hass.states["binary_sensor.online"] = entity("off");
   assert.equal(el._health(sw).cls, "bad");
+});
+
+test("the page is the same from one second to the next: a sensor read again writes nothing", () => {
+  const el = new lib.NetworkPanel();
+  el._inv = inventory;
+  el._hass = { states, entities: {}, devices: {}, language: "en", themes: {} };
+  let now = NOW;
+  el._now = () => now;
+  const phase = () => el._html().match(/--nh-t:[^"]+/)[0];
+  const first = phase();
+  now += 7300;
+  assert.equal(phase(), first);
+  // Another scene starts at its own time
+  el._tab = "devices";
+  assert.notEqual(phase(), first);
 });
