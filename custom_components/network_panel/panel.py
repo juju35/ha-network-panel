@@ -35,7 +35,7 @@ from .const import (
     SOURCE_PLATFORMS,
     VERSION,
 )
-from .discovery import async_inventory
+from .discovery import async_inventory, on_dsl
 
 
 def settings(entry: ConfigEntry | None) -> dict[str, Any]:
@@ -63,7 +63,7 @@ async def async_register_panel(hass: HomeAssistant) -> None:
     )
 
 
-# The last inventory, kept until a registry changes, a source entry changes state or title, or the options change
+# The last inventory, kept until a registry, the options, a source entry (state, title) or the kind of line changes
 INVENTORY_CACHE = f"{DOMAIN}_inventory"
 
 
@@ -75,7 +75,13 @@ def _cache_key(hass: HomeAssistant) -> tuple:
         for domain in SOURCE_PLATFORMS
         for e in hass.config_entries.async_entries(domain)
     )
-    return (options, entries)
+    # The kind of line of a Livebox is a state, often read after the first scan (the box still unavailable)
+    registry = er.async_get(hass)
+    dsl = tuple(
+        on_dsl(hass, er.async_entries_for_config_entry(registry, e.entry_id))
+        for e in hass.config_entries.async_entries("livebox")
+    )
+    return (options, entries, dsl)
 
 
 @callback

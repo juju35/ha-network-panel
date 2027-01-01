@@ -7,6 +7,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.network_panel.const import CONF_BOX_DEVICE, CONF_SOURCES, CONF_SWITCHES, DEFAULTS, DOMAIN
 from custom_components.network_panel.discovery import AP_RE, POWER_RE, SWITCH_RE, async_inventory
+from custom_components.network_panel.panel import cached_inventory
 
 
 def _entry(hass, domain, title=None):
@@ -673,3 +674,58 @@ async def test_multiple_filters_and_service_monitors(hass: HomeAssistant):
         assert item["entities"]["queries"] == f"sensor.{item['title']}_total_queries"
         assert item["entities"]["blocked"] == f"sensor.{item['title']}_blocked_queries"
     assert inv.monitors == {status: "ping"}
+
+
+async def test_livebox_fibre_traffic(hass: HomeAssistant):
+    """#53: on fibre the unused xDSL line still has its rates, at zero: the WAN interface's are shown."""
+    entry = _entry(hass, "livebox", "Livebox")
+    box = _device(hass, entry, "box", "Livebox", "Livebox 7", "Orange")
+    rate = {"device_class": "data_rate"}
+    xdsl = _entity(hass, entry, box, "sensor", "livebox_download", key="down_rate", **rate)
+    _entity(hass, entry, box, "sensor", "livebox_upload", key="up_rate", **rate)
+    for name in ("eth1", "wan_xgspon_internet", "wan_ds_lite_tunnel"):
+        _entity(hass, entry, box, "sensor", f"livebox_{name}_rate_rx", key="interface_rate_rx", **rate)
+    down = _entity(hass, entry, box, "sensor", "livebox_debit_recu_wan_xgspon", key="interface_rate_rx", **rate)
+    up = _entity(hass, entry, box, "sensor", "livebox_wan_xgspon_rate_tx", key="interface_rate_tx", **rate)
+    wan = _entity(hass, entry, box, "binary_sensor", "livebox_wan_status", device_class="connectivity")
+    slots = async_inventory(hass).box["entities"]
+    assert (slots["rate_down"], slots["rate_up"]) == (down, up)
+    # The box says its line is a copper one: its own rates
+    hass.states.async_set(wan, "unavailable")
+    assert cached_inventory(hass)["box"]["entities"]["rate_down"] == down
+    hass.states.async_set(wan, "on", {"link_type": "vdsl"})
+    assert async_inventory(hass).box["entities"]["rate_down"] == xdsl
+    # Told after the first scan: the inventory kept is not the one of before
+    assert (found := cached_inventory(hass))["box"]["entities"]["rate_down"] == xdsl
+    assert cached_inventory(hass) is found
+
+
+async def test_unifi_ports_that_are_devices(hass: HomeAssistant):
+    """#54: each port is a device inside the switch's; only its link speed tells a link."""
+    unifi = _entry(hass, "unifi", "Home network")
+    sw = _device(hass, unifi, "sw", "Flex", "USWED35", "Ubiquiti Networks")
+    _uid_entity(hass, unifi, sw, "sensor", "device_state-aa:bb", "flex_state")
+    registry = dr.async_get(hass)
+    speeds = {}
+    for n in range(1, 6):
+        child = registry.async_get_or_create_child(
+            config_entry_id=unifi.entry_id,
+            identifiers={("unifi", f"port-aa:bb_{n}")},
+            name=f"Port {n}",
+            parent_device_id=sw.id,
+        )
+        _uid_entity(hass, unifi, child, "switch", f"port-aa:bb_{n}", f"bureau_prise_{n}")
+        _uid_entity(hass, unifi, child, "sensor", f"port_rx-aa:bb_{n}", f"bureau_debit_{n}")
+        if n != 5:
+            speeds[n] = _uid_entity(hass, unifi, child, "sensor", f"port_link_speed-aa:bb_{n}", f"bureau_vitesse_{n}")
+        if n == 2:
+            registry.async_update_child_device(child.id, name_by_user="NAS")
+    (found,) = async_inventory(hass).switches
+    assert [(p["n"], p["entity"], p["label"], p["named"]) for p in found["ports"]] == [
+        (1, speeds[1], "Port 1", False),
+        (2, speeds[2], "NAS", True),
+        (3, speeds[3], "Port 3", False),
+        (4, speeds[4], "Port 4", False),
+        # Enabled, with traffic counters: nothing tells whether something is plugged in
+        (5, "", "Port 5", False),
+    ]
