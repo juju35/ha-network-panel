@@ -676,6 +676,106 @@ async def test_multiple_filters_and_service_monitors(hass: HomeAssistant):
     assert inv.monitors == {status: "ping"}
 
 
+def _snmp(hass, name, model="", manufacturer="", *, profile=(), ports=0, mac=None):
+    """A device as SNMP Device makes it: unique ids "<entry>|<interface>|<key>", names in English."""
+    entry = _entry(hass, "snmp_device", name)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={("snmp_device", entry.entry_id)},
+        connections={(dr.CONNECTION_NETWORK_MAC, mac)} if mac else set(),
+        name=name,
+        model=model,
+        manufacturer=manufacturer,
+    )
+    ids = {}
+
+    def add(domain, key, label, interface="", translation_key=None):
+        ids[interface + key] = (
+            er.async_get(hass)
+            .async_get_or_create(
+                domain,
+                "snmp_device",
+                f"{entry.entry_id}|{interface}|{key}",
+                config_entry=entry,
+                device_id=device.id,
+                original_name=label,
+                translation_key=translation_key,
+            )
+            .entity_id
+        )
+
+    add("binary_sensor", "online", "Online", translation_key="online")
+    for key, label in (("last_restart", "Last restart"), ("cpu", "CPU usage"), ("memory", "Memory usage")):
+        add("sensor", key, label, translation_key=key)
+    for key in profile:
+        add("sensor", f"profile_{key}", key.replace("_", " ").capitalize())
+    for n in range(1, ports + 1):
+        add("binary_sensor", "link", f"Port {n}", f"g{n}", "link")
+        add("sensor", "received", f"Port {n} received", f"g{n}", "received")
+        add("sensor", "received_rate", f"Port {n} receive rate", f"g{n}", "received_rate")
+        add("sensor", "sent_rate", f"Port {n} send rate", f"g{n}", "sent_rate")
+    if ports:
+        add("binary_sensor", "link", "LAG 1", "LAG1", "link")
+    return device, ids
+
+
+async def test_snmp_device_switch(hass: HomeAssistant):
+    device, ids = _snmp(hass, "Lab", "GS308T", "Netgear", profile=("temperature", "poe_power"), ports=2)
+    er.async_get(hass).async_update_entity(ids["g2link"], name="NAS")
+    inv = async_inventory(hass)
+    assert [s["id"] for s in inv.switches] == [device.id]
+    switch = inv.switches[0]
+    assert switch["entities"] == {
+        "device_state": ids["online"],
+        "uptime": ids["last_restart"],
+        "cpu": ids["cpu"],
+        "ram": ids["memory"],
+        "temperature": ids["profile_temperature"],
+        "poe": ids["profile_poe_power"],
+    }
+    assert switch["ports"] == [
+        {
+            "n": n,
+            "entity": ids[f"g{n}link"],
+            "label": label,
+            "named": named,
+            "rate_down": ids[f"g{n}received_rate"],
+            "rate_up": ids[f"g{n}sent_rate"],
+        }
+        for n, label, named in ((1, "Port 1", False), (2, "NAS", True))
+    ]
+    assert inv.sources[0]["platform"] == "snmp_device"
+
+
+async def test_snmp_device_kinds(hass: HomeAssistant):
+    _snmp(hass, "core", "Unknown box", ports=5)
+    _snmp(hass, "edge", "FortiGate 60F", "Fortinet")
+    _snmp(hass, "roof", "UAP-AC-Lite", "Ubiquiti")
+    # No network gear: a UPS, a printer, a NAS (one named like a switch), a server
+    _snmp(hass, "rack", "Smart-UPS 1500", "APC", profile=("battery_charge",))
+    _snmp(hass, "hall", "LaserJet", "HP", profile=("printed_pages",))
+    _snmp(hass, "switch closet nas", "DS923+", "Synology", profile=("disk_temperature",), ports=4)
+    _snmp(hass, "box", "Linux box 6.1")
+    inv = async_inventory(hass)
+    assert [s["name"] for s in inv.switches] == ["core"]
+    assert {(r["name"], r["kind"]) for r in inv.routers} == {("edge", "router"), ("roof", "ap")}
+
+
+async def test_snmp_device_beside_the_switch_own_integration(hass: HomeAssistant):
+    """The same hardware (its MAC address) in both: shown once, through its own integration."""
+    mac = "00:00:00:00:01:01"
+    entry = _entry(hass, "tplink_omada")
+    dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={("tplink_omada", "sw")},
+        connections={(dr.CONNECTION_NETWORK_MAC, mac)},
+        name="Omada switch",
+        model="TL-SG2008P",
+    )
+    _snmp(hass, "Same switch", "TL-SG2008P", "TP-Link", ports=3, mac=mac)
+    assert [s["platform"] for s in async_inventory(hass).switches] == ["tplink_omada"]
+
+
 async def test_livebox_fibre_traffic(hass: HomeAssistant):
     """#53: on fibre the unused xDSL line still has its rates, at zero: the WAN interface's are shown."""
     entry = _entry(hass, "livebox", "Livebox")
