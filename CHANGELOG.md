@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.1 - 2027-01-02
+
+### Fixes
+- **An integration set up after the panel is read by itself.** The panel kept the list of the integrations found the day it was set up, so one added later (SNMP Device, say) never showed until it was ticked in the options. It now keeps only those you untick. On this update every supported integration is read again: untick once more those you had left out.
+- **Netgear GS308T**: drawn with its own front panel, as on the [network switch card](https://github.com/juju35/ha-switch-card), in the overview, the switches tab and the header.
+- A switch chosen in the options as a host of the internet box gives way to the same switch read by SNMP Device (same MAC address), which has its ports.
+
 ## 2.4.0 - 2027-01-01
 
 ### Features

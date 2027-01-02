@@ -27,7 +27,7 @@ from homeassistant.helpers import entity_registry as er
 from .const import (
     BOX_PLATFORMS,
     CONF_BOX_DEVICE,
-    CONF_SOURCES,
+    CONF_EXCLUDED_SOURCES,
     CONF_SWITCHES,
     DNS_PLATFORMS,
     DOMAIN,
@@ -593,10 +593,10 @@ def _macs(device: dr.DeviceEntry | None) -> set[str]:
 
 @callback
 def async_inventory(hass: HomeAssistant) -> Inventory:
-    """Scan the registries for the sources chosen in the options (every supported one when none is chosen)."""
+    """Scan the registries for the sources chosen in the options (every supported one but those left out)."""
     entries = hass.config_entries.async_entries(DOMAIN)
     options = entries[0].options if entries else {}
-    chosen = set(options.get(CONF_SOURCES) or SOURCE_PLATFORMS)
+    chosen = set(SOURCE_PLATFORMS) - set(options.get(CONF_EXCLUDED_SOURCES) or [])
     switches = set(options.get(CONF_SWITCHES) or [])
     box_device = options.get(CONF_BOX_DEVICE) or None
     devices = dr.async_get(hass)
@@ -624,6 +624,16 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
         """The entities of a switch's ports that are devices of their own, and these devices."""
         children = {c.id: c for c in dr.async_entries_for_parent_device(devices, device_id)}
         return [e for child in children for e in device_entities(child)], children
+
+    # A device chosen in the options that is also read by SNMP Device (the switch as a host of the box, without its
+    # ports): the SNMP one is shown in its place
+    snmp_macs: set[str] = set()
+    for platform in chosen.intersection(SNMP_PLATFORMS):
+        for entry in hass.config_entries.async_entries(platform):
+            for device in dr.async_entries_for_config_entry(devices, entry.entry_id):
+                if device.id in switches or _snmp_kind(device, device_entities(device.id, entry.entry_id)) == "switch":
+                    snmp_macs |= _macs(device)
+    replaced = {device_id for device_id in switches if _macs(devices.async_get(device_id)) & snmp_macs}
 
     unifi_wan_speed: dict[str, Any] | None = None
     for platform in SOURCE_PLATFORMS:
@@ -715,6 +725,8 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
                 if not own and not SWITCH_RE.search(device.model or ""):
                     continue
                 forced_box = box_device is not None and device.id == box_device
+                if platform in BOX_PLATFORMS and device.id in replaced and device.id != box_id and not forced_box:
+                    continue
                 # The same hardware read by its own integration: that one stays
                 if platform in SNMP_PLATFORMS and any(_macs(device) & _macs(devices.async_get(d)) for d in seen):
                     continue
@@ -771,7 +783,7 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
             inv.routers.append(asdict(item))
 
     # Switches chosen in the options that no supported integration brought (a generic switch, its ports as entities)
-    for device_id in switches - seen:
+    for device_id in switches - seen - replaced:
         if (device := devices.async_get(device_id)) is None:
             continue
         entry_id = (

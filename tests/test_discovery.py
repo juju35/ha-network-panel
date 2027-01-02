@@ -5,9 +5,21 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.network_panel.const import CONF_BOX_DEVICE, CONF_SOURCES, CONF_SWITCHES, DEFAULTS, DOMAIN
+from custom_components.network_panel.const import (
+    CONF_BOX_DEVICE,
+    CONF_EXCLUDED_SOURCES,
+    CONF_SWITCHES,
+    DEFAULTS,
+    DOMAIN,
+    SOURCE_PLATFORMS,
+)
 from custom_components.network_panel.discovery import AP_RE, POWER_RE, SWITCH_RE, async_inventory
 from custom_components.network_panel.panel import cached_inventory
+
+
+def _but(*read):
+    """The sources left out when only these are read."""
+    return [s for s in SOURCE_PLATFORMS if s not in read]
 
 
 def _entry(hass, domain, title=None):
@@ -305,7 +317,7 @@ async def test_sources_and_switches_from_the_options(hass: HomeAssistant):
     generic = _device(hass, other, "gen", "Rack switch", "Generic")
     port = _entity(hass, other, generic, "binary_sensor", "rack_port_3")
     MockConfigEntry(
-        domain=DOMAIN, options={**DEFAULTS, CONF_SOURCES: ["unifi"], CONF_SWITCHES: [ap.id, generic.id]}
+        domain=DOMAIN, options={**DEFAULTS, CONF_EXCLUDED_SOURCES: _but("unifi"), CONF_SWITCHES: [ap.id, generic.id]}
     ).add_to_hass(hass)
 
     inv = async_inventory(hass)
@@ -316,7 +328,7 @@ async def test_sources_and_switches_from_the_options(hass: HomeAssistant):
     assert inv.routers == []
 
     hass.config_entries.async_update_entry(
-        hass.config_entries.async_entries(DOMAIN)[0], options={CONF_SOURCES: ["freebox"]}
+        hass.config_entries.async_entries(DOMAIN)[0], options={CONF_EXCLUDED_SOURCES: _but("freebox")}
     )
     inv = async_inventory(hass)
     assert inv.switches == []
@@ -446,12 +458,14 @@ async def test_opt_in_box_device(hass: HomeAssistant):
     uptime = _entity(hass, entry, box, "sensor", "opnsense_uptime", key="uptime")
     panel = _entry(hass, DOMAIN, "Network Panel")
 
-    hass.config_entries.async_update_entry(panel, options={CONF_SOURCES: ["opnsense"]})
+    hass.config_entries.async_update_entry(panel, options={CONF_EXCLUDED_SOURCES: _but("opnsense")})
     inv = async_inventory(hass)
     assert inv.box is None
     assert [r["name"] for r in inv.routers] == ["OPNsense"]
 
-    hass.config_entries.async_update_entry(panel, options={CONF_SOURCES: ["opnsense"], CONF_BOX_DEVICE: box.id})
+    hass.config_entries.async_update_entry(
+        panel, options={CONF_EXCLUDED_SOURCES: _but("opnsense"), CONF_BOX_DEVICE: box.id}
+    )
     inv = async_inventory(hass)
     assert inv.box["name"] == "OPNsense"
     assert inv.box["entities"]["uptime"] == uptime
@@ -468,13 +482,13 @@ async def test_opt_in_box_device_keeps_the_box_found_as_a_router(hass: HomeAssis
     _entity(hass, fw_entry, fw, "sensor", "opnsense_uptime", key="uptime")
     panel = _entry(hass, DOMAIN, "Network Panel")
 
-    hass.config_entries.async_update_entry(panel, options={CONF_SOURCES: ["freebox", "opnsense"]})
+    hass.config_entries.async_update_entry(panel, options={CONF_EXCLUDED_SOURCES: _but("freebox", "opnsense")})
     inv = async_inventory(hass)
     assert inv.box["name"] == "Freebox Server"
     assert [r["name"] for r in inv.routers] == ["OPNsense"]
 
     hass.config_entries.async_update_entry(
-        panel, options={CONF_SOURCES: ["freebox", "opnsense"], CONF_BOX_DEVICE: fw.id}
+        panel, options={CONF_EXCLUDED_SOURCES: _but("freebox", "opnsense"), CONF_BOX_DEVICE: fw.id}
     )
     inv = async_inventory(hass)
     assert inv.box["name"] == "OPNsense"
@@ -487,7 +501,9 @@ async def test_opt_in_box_device_not_found_falls_back(hass: HomeAssistant):
     box = _device(hass, isp, "box", "Freebox Server", "Freebox v9 (r1)", "Freebox SAS")
     _entity(hass, isp, box, "binary_sensor", "freebox_wan_status", device_class="connectivity")
     panel = _entry(hass, DOMAIN, "Network Panel")
-    hass.config_entries.async_update_entry(panel, options={CONF_SOURCES: ["freebox"], CONF_BOX_DEVICE: "gone"})
+    hass.config_entries.async_update_entry(
+        panel, options={CONF_EXCLUDED_SOURCES: _but("freebox"), CONF_BOX_DEVICE: "gone"}
+    )
     inv = async_inventory(hass)
     assert inv.box["name"] == "Freebox Server"
     assert inv.routers == []
@@ -531,7 +547,7 @@ async def test_unifi_clients_power_devices_and_wlans(hass: HomeAssistant):
     )
     home = _uid_entity(hass, unifi, wlan, "switch", "wlan-wlan1", "home")
     clients = _uid_entity(hass, unifi, wlan, "sensor", "wlan_clients-wlan1", "home_clients")
-    MockConfigEntry(domain=DOMAIN, options={**DEFAULTS, CONF_SOURCES: ["unifi"]}).add_to_hass(hass)
+    MockConfigEntry(domain=DOMAIN, options={**DEFAULTS, CONF_EXCLUDED_SOURCES: _but("unifi")}).add_to_hass(hass)
     inv = async_inventory(hass)
     assert {(r["name"], r["kind"]) for r in inv.routers} == {("Gateway", "router"), ("Office AP", "ap")}
     assert [s["name"] for s in inv.switches] == ["Flex"]
@@ -560,7 +576,7 @@ async def test_unifi_wlans_without_admin_rights(hass: HomeAssistant):
     _uid_entity(hass, unifi, twin, "sensor", "wlan_clients-wlan1b", "home_2")
     iot = _wlan_device(hass, unifi, "wlan2", "IoT", "UniFi WLAN")
     iot_clients = _uid_entity(hass, unifi, iot, "sensor", "wlan_clients-wlan2", "iot")
-    MockConfigEntry(domain=DOMAIN, options={**DEFAULTS, CONF_SOURCES: ["unifi"]}).add_to_hass(hass)
+    MockConfigEntry(domain=DOMAIN, options={**DEFAULTS, CONF_EXCLUDED_SOURCES: _but("unifi")}).add_to_hass(hass)
     inv = async_inventory(hass)
     assert inv.wifi == [home_clients, iot_clients]
     assert inv.routers == []
@@ -580,7 +596,7 @@ async def test_unifi_insights_wifi_networks(hass: HomeAssistant):
     guest_switch = _uid_entity(hass, insights, guest, "switch", "site_2_wifi_switch", "wifi_guest")
     camera = _device(hass, insights, "cam", "Doorbell", "G4 Doorbell", "Ubiquiti")
     _uid_entity(hass, insights, camera, "sensor", "cam_uptime", "doorbell_uptime")
-    MockConfigEntry(domain=DOMAIN, options={**DEFAULTS, CONF_SOURCES: []}).add_to_hass(hass)
+    MockConfigEntry(domain=DOMAIN, options={**DEFAULTS, CONF_EXCLUDED_SOURCES: []}).add_to_hass(hass)
     inv = async_inventory(hass)
     assert inv.wifi == [home_switch, guest_switch]
     assert inv.routers == [] and inv.switches == []
@@ -591,7 +607,7 @@ async def test_a_box_chosen_in_the_options_stays_whatever_its_name(hass: HomeAss
     box = _device(hass, box_entry, "box", "Box UPS", "Freebox v9")
     _entity(hass, box_entry, box, "sensor", "box_uptime", key="uptime")
     MockConfigEntry(
-        domain=DOMAIN, options={**DEFAULTS, CONF_SOURCES: ["freebox"], CONF_BOX_DEVICE: box.id}
+        domain=DOMAIN, options={**DEFAULTS, CONF_EXCLUDED_SOURCES: _but("freebox"), CONF_BOX_DEVICE: box.id}
     ).add_to_hass(hass)
     inv = async_inventory(hass)
     assert inv.box is not None and inv.box["name"] == "Box UPS"
@@ -606,7 +622,7 @@ async def test_wlans_of_the_same_name_that_are_distinct_networks(hass: HomeAssis
     b = _uid_entity(
         hass, site_b, _wlan_device(hass, site_b, "w3", "Home", "UniFi WLAN"), "sensor", "wlan_clients-w3", "b"
     )
-    MockConfigEntry(domain=DOMAIN, options={**DEFAULTS, CONF_SOURCES: ["unifi"]}).add_to_hass(hass)
+    MockConfigEntry(domain=DOMAIN, options={**DEFAULTS, CONF_EXCLUDED_SOURCES: _but("unifi")}).add_to_hass(hass)
     assert async_inventory(hass).wifi == [one, two, b]
 
 
@@ -653,7 +669,7 @@ async def test_unifi_wan_speed_test(hass: HomeAssistant):
     }
 
     # Alone without a result: still shown
-    MockConfigEntry(domain=DOMAIN, options={**DEFAULTS, CONF_SOURCES: ["unifi_wan"]}).add_to_hass(hass)
+    MockConfigEntry(domain=DOMAIN, options={**DEFAULTS, CONF_EXCLUDED_SOURCES: _but("unifi_wan")}).add_to_hass(hass)
     hass.states.async_set(down, "unknown")
     assert async_inventory(hass).speed["platform"] == "unifi_wan"
 
@@ -774,6 +790,34 @@ async def test_snmp_device_beside_the_switch_own_integration(hass: HomeAssistant
     )
     _snmp(hass, "Same switch", "TL-SG2008P", "TP-Link", ports=3, mac=mac)
     assert [s["platform"] for s in async_inventory(hass).switches] == ["tplink_omada"]
+
+
+async def test_snmp_device_in_place_of_the_host_chosen_as_a_switch(hass: HomeAssistant):
+    """The switch was chosen as a host of the box (no port): SNMP Device, set up since, takes its place."""
+    mac = "00:00:00:00:02:01"
+    freebox = _entry(hass, "freebox")
+    connections = {(dr.CONNECTION_NETWORK_MAC, mac)}
+    host = dr.async_get(hass).async_get_or_create(
+        config_entry_id=freebox.entry_id, identifiers={("freebox", mac)}, connections=connections, name="Lab"
+    )
+    _entity(hass, freebox, host, "device_tracker", "lab")
+    other = _entry(hass, "generic_switch")
+    generic = dr.async_get(hass).async_get_or_create(
+        config_entry_id=other.entry_id, identifiers={("generic_switch", "lab")}, connections=connections, name="Lab"
+    )
+    options = {**DEFAULTS, CONF_SWITCHES: [host.id]}
+    panel = MockConfigEntry(domain=DOMAIN, options=options)
+    panel.add_to_hass(hass)
+    assert [s["platform"] for s in async_inventory(hass).switches] == ["freebox"]
+    _snmp(hass, "Lab", "GS308T", "Netgear", ports=8, mac=mac)
+    for chosen in ([host.id], [host.id, generic.id]):
+        hass.config_entries.async_update_entry(panel, options={**options, CONF_SWITCHES: chosen})
+        (switch,) = async_inventory(hass).switches
+        assert (switch["platform"], len(switch["ports"])) == ("snmp_device", 8)
+    # SNMP Device left out: the devices chosen again
+    options[CONF_EXCLUDED_SOURCES] = ["snmp_device"]
+    hass.config_entries.async_update_entry(panel, options=options)
+    assert [s["platform"] for s in async_inventory(hass).switches] == ["freebox"]
 
 
 async def test_livebox_fibre_traffic(hass: HomeAssistant):

@@ -140,7 +140,7 @@ The **Network** entry of the sidebar, at `/network` (each tab has its own addres
 
 | Option | What it does |
 |---|---|
-| Sources | The integrations the panel reads (all of the supported ones set up, when none is chosen) |
+| Sources | The integrations the panel reads (all of the supported ones set up, those added later included, except the ones you untick) |
 | Switches | Devices shown as switches whatever their model, including from integrations not listed above |
 | Internet box device | Optional: the device shown as the internet box instead of the one found automatically, e.g. an OPNsense or pfSense firewall; it must come from one of the sources |
 | Name aliases | Optional: a name for an entity ID, IP address or host name (e.g. `device_tracker.abc: Living room TV`); it replaces the tracker's name everywhere in the panel |

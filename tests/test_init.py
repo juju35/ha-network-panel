@@ -7,6 +7,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.network_panel.const import (
     CONF_ALIASES,
     CONF_BOX_DEVICE,
+    CONF_EXCLUDED_SOURCES,
     CONF_LEASES_SENSOR,
     CONF_SOURCES,
     CONF_SWITCHES,
@@ -19,6 +20,7 @@ from custom_components.network_panel.const import (
     PANEL_URL,
     VERSION,
 )
+from custom_components.network_panel.discovery import async_inventory
 from custom_components.network_panel.panel import INVENTORY_CACHE
 
 
@@ -44,7 +46,7 @@ async def test_config_flow_single_entry(hass: HomeAssistant):
     assert result["options"] == {
         **DEFAULTS,
         **ENRICHMENT_DEFAULTS,
-        CONF_SOURCES: ["freebox"],
+        CONF_EXCLUDED_SOURCES: [],
         CONF_SWITCHES: [],
         CONF_BOX_DEVICE: "",
     }
@@ -64,10 +66,45 @@ async def test_options_flow_keeps_the_settings(hass: HomeAssistant):
     )
     assert result["type"] == "create_entry"
     await hass.async_block_till_done()
-    assert entry.options[CONF_SOURCES] == ["unifi"]
+    assert entry.options[CONF_EXCLUDED_SOURCES] == []
     assert entry.options["confirm_actions"] is False
     # New options: the inventory is scanned again
     assert INVENTORY_CACHE not in hass.data
+
+
+async def test_an_integration_added_later_is_read(hass: HomeAssistant):
+    """Only the sources unticked are kept: an integration set up after the panel is read by itself."""
+    for domain in ("freebox", "unifi"):
+        MockConfigEntry(domain=domain, title=domain).add_to_hass(hass)
+    entry = await _setup(hass, {**DEFAULTS, CONF_EXCLUDED_SOURCES: ["adguard"]})
+
+    async def choose(*sources):
+        result = await hass.config_entries.options.async_init(entry.entry_id)
+        await hass.config_entries.options.async_configure(
+            result["flow_id"], {CONF_SOURCES: list(sources), CONF_SWITCHES: []}
+        )
+        await hass.async_block_till_done()
+
+    def read():
+        return [s["platform"] for s in async_inventory(hass).sources]
+
+    await choose("freebox")
+    # A source left out before and not offered now (no entry) stays out
+    assert set(entry.options[CONF_EXCLUDED_SOURCES]) == {"unifi", "adguard"}
+    MockConfigEntry(domain="snmp_device", title="Lab").add_to_hass(hass)
+    assert read() == ["freebox", "snmp_device"]
+    # None ticked: every one
+    await choose()
+    assert read() == ["freebox", "unifi", "snmp_device"]
+
+
+async def test_migrates_the_list_of_sources(hass: HomeAssistant):
+    """The list of 2.4.0 and before hid every integration added since."""
+    MockConfigEntry(domain="snmp_device", title="Lab").add_to_hass(hass)
+    entry = await _setup(hass, {**DEFAULTS, CONF_SOURCES: ["freebox"], CONF_SWITCHES: ["x"]})
+    assert entry.minor_version == 2
+    assert entry.options == {**DEFAULTS, CONF_SWITCHES: ["x"]}
+    assert [s["platform"] for s in async_inventory(hass).sources] == ["snmp_device"]
 
 
 async def test_panel_registered_for_admins(hass: HomeAssistant):

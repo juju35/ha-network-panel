@@ -108,6 +108,26 @@ test("the switch chassis draws one port per entry, with its own gradient", () =>
   assert.equal((svg.match(/<title>Port \d<\/title>/g) || []).length, 8);
 });
 
+test("a Netgear GS308T has its own front panel, its ports placed by their number", () => {
+  const ports = [1, 3, 8].map((n) => ({ label: String(n), state: "up", title: `Port ${n}` }));
+  const svg = lib.networkChassisSvg(ports, "t1", "GS308T");
+  assert.match(svg, /^<svg class="chassis"[^>]*viewBox/);
+  assert.match(svg, />NETGEAR</);
+  assert.match(svg, /ng-body-t1/);
+  // The 8 ports are drawn, those not reported grey
+  assert.deepEqual([...svg.matchAll(/<g>(?:<title>(Port \d)<\/title>)?/g)].map((m) => m[1] || ""), ["Port 1", "", "Port 3", "", "", "", "", "Port 8"]);
+  for (const model of ["GS308TP", "USW Lite 8 PoE", undefined]) assert.match(lib.networkChassisSvg(ports, "t1", model), /hs-body-t1/);
+  assert.match(lib.networkChassisSvg([...ports, { label: "9", state: "up" }], "t1", "GS308T"), /hs-body-t1/);
+  // In the header too, with a cord to a named port
+  const named = [{ sw: 0, index: 1, state: "up", title: "NAS", icon: "nas" }];
+  const data = { switches: [ports], models: ["GS308T"], named, active: 3, total: 3, known: true, online: true, box: "", ap: "", router: "", wifi: true };
+  for (const tab of ["switches", "overview"]) {
+    const scene = lib.networkHeaderSvg(tab, false, data);
+    assert.match(scene, /ng-body-head0/);
+    assert.doesNotMatch(scene, /NaN|undefined/);
+  }
+});
+
 test("the header's scene is day or night", () => {
   const data = { online: true, box: "", switches: [], ap: "", router: "", wifi: true };
   const day = lib.networkHeaderSvg("overview", false, data);
@@ -789,6 +809,7 @@ test("SNMP Device switch: link, answer, aliases, figures and the traffic of its 
   assert.deepEqual(el._switchPorts(sw).map((p) => [p.title, p.state, p.watched]), [["<b>AP</b>", "up", false], ["NAS", "up", true], ["Port 3", "down", false]]);
   const html = el._switchCard(sw, 0);
   assert.match(html, /&lt;b&gt;AP/);
+  assert.match(html, /ng-body-tab0/);
   assert.match(html, /2 \/ 3/);
   assert.match(html, /14 %/);
   assert.match(html, /25\.5 W/);
