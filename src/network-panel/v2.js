@@ -370,7 +370,7 @@ Object.assign(NetworkPanel.prototype, {
       .map((id) => this._st(id)?.attributes)
       .filter((a) => a?.installed_version)
       .map((a) => [a.friendly_name || d.title, a.installed_version]);
-    const sw = d.platform === "pi_hole" && d.switches[0];
+    const sw = d.platform === "pi_hole" && d.protection;
     const buttons =
       sw && this._st(sw)?.state === "on"
         ? [5, 15, 30, 60, 120]

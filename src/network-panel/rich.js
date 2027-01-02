@@ -272,7 +272,7 @@ Object.assign(NetworkPanel.prototype, {
     }
     const missed = inv.box ? networkValue(this._st(inv.box.entities.missed_calls)) : null;
     if (missed) out.push(["warn", `<b>${networkEsc(this._t("missed_n", { n: missed }))}</b>`, this._actBtn("press", inv.box.entities.mark_calls, this._t("mark_read"), "on")]);
-    if (this._dnsProtected() === false) out.push(["warn", `<b>${networkEsc(inv.dns.title)}</b> · ${networkEsc(this._t("protection_off"))}`, this._actBtn("toggle", inv.dns.switches[0], this._t("turn_on"), "on", ' data-on="1"')]);
+    if (this._dnsProtected() === false) out.push(["warn", `<b>${networkEsc(inv.dns.title)}</b> · ${networkEsc(this._t("protection_off"))}`, this._actBtn("toggle", inv.dns.protection, this._t("turn_on"), "on", ' data-on="1"')]);
     const priority = { bad: 0, warn: 1, idle: 2 };
     return out.sort((a, b) => priority[a[0]] - priority[b[0]]);
   },
