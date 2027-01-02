@@ -14,6 +14,7 @@ from .const import (
     BOX_PLATFORMS,
     CONF_ALIASES,
     CONF_BOX_DEVICE,
+    CONF_EXCLUDED_SOURCES,
     CONF_LEASES_SENSOR,
     CONF_RESERVATIONS_SENSOR,
     CONF_SOURCES,
@@ -40,7 +41,10 @@ def _suggested(value: Any) -> dict[str, Any]:
 
 def _schema(hass: HomeAssistant, current: dict[str, Any]) -> vol.Schema:
     sources = available_sources(hass)
-    chosen = [s for s in current.get(CONF_SOURCES) or sources if s in sources]
+    excluded = current.get(CONF_EXCLUDED_SOURCES) or []
+    # The form sent again with an error: as it was sent
+    chosen = [s for s in sources if s in current[CONF_SOURCES]] if CONF_SOURCES in current else []
+    chosen = chosen or [s for s in sources if s not in excluded]
     fields: dict[Any, Any] = {}
     if sources:
         fields[vol.Optional(CONF_SOURCES, default=chosen)] = selector.SelectSelector(
@@ -99,7 +103,16 @@ def _vlans(value: Any) -> dict[str, str] | None:
     return out
 
 
-def _clean(user_input: dict[str, Any] | None) -> tuple[dict[str, Any] | None, dict[str, str]]:
+def _excluded(hass: HomeAssistant, user_input: dict[str, Any], before: list[str]) -> list[str]:
+    """The sources unticked in the form (none ticked means every one), and those left out before it did not offer."""
+    sources = available_sources(hass)
+    chosen = user_input.get(CONF_SOURCES) or sources
+    return [s for s in SOURCE_PLATFORMS if (s not in chosen if s in sources else s in before)]
+
+
+def _clean(
+    hass: HomeAssistant, user_input: dict[str, Any] | None, before: list[str]
+) -> tuple[dict[str, Any] | None, dict[str, str]]:
     """The options to store (None until the form is sent and valid), and the errors of the invalid fields."""
     if user_input is None:
         return None, {}
@@ -113,7 +126,7 @@ def _clean(user_input: dict[str, Any] | None) -> tuple[dict[str, Any] | None, di
     if errors:
         return None, errors
     return {
-        CONF_SOURCES: list(user_input.get(CONF_SOURCES, [])),
+        CONF_EXCLUDED_SOURCES: _excluded(hass, user_input, before),
         CONF_SWITCHES: list(user_input.get(CONF_SWITCHES, [])),
         CONF_BOX_DEVICE: str(user_input.get(CONF_BOX_DEVICE) or ""),
         CONF_ALIASES: aliases or {},
@@ -127,9 +140,10 @@ class NetworkPanelConfigFlow(ConfigFlow, domain=DOMAIN):
     """Add the network panel to the sidebar."""
 
     VERSION = 1
+    MINOR_VERSION = 2
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        options, errors = _clean(user_input)
+        options, errors = _clean(self.hass, user_input, [])
         if options is not None:
             return self.async_create_entry(
                 title="Network Panel", data={}, options={**DEFAULTS, **ENRICHMENT_DEFAULTS, **options}
@@ -152,7 +166,8 @@ class NetworkPanelOptionsFlow(OptionsFlow):
     """Change the sources, the extra switches and the enrichment; the display settings stay in the panel."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        options, errors = _clean(user_input)
+        before = self.config_entry.options.get(CONF_EXCLUDED_SOURCES) or []
+        options, errors = _clean(self.hass, user_input, before)
         if options is not None:
             return self.async_create_entry(data={**self.config_entry.options, **options})
         current = {**self.config_entry.options, **(user_input or {})}

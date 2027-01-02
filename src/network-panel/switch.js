@@ -52,17 +52,48 @@ const networkChassisGrid = (count) => {
   return { rows, PW, X0, W: X0 + Math.ceil(count / rows) * PW + 18, H: rows === 1 ? 112 : 172, rowY: rows === 1 ? [30] : [26, 86] };
 };
 
-/** Where the port of index `i` is on the front panel of `count` ports (its centre), with the panel's size. */
-export const networkPortSpot = (count, i) => {
+// Netgear GS308T (S350), as in ha-switch-card (gs308tSvg, duplicated): black chassis, power LED and reset on the left,
+// two groups of four ports in a silver bezel, each port with its link LED at the top-left corner.
+const NETWORK_GS308T = { W: 748, H: 150, CELL: 62, X0: 150, BEZEL_Y: 38, PORT_Y: 52, PORT_H: 44 };
+const networkGs308tX = (i) => NETWORK_GS308T.X0 + i * 70 + (i >= 4 ? 16 : 0);
+
+const networkGs308tSvg = (ports, uid, powerColor) => {
+  const g = NETWORK_GS308T;
+  const right = networkGs308tX(7) + g.CELL + 8;
+  const text = (x, y, size, fill, label, more = "") => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" font-family="Arial, Helvetica, sans-serif"${more}>${label}</text>`;
+  const mid = ' text-anchor="middle"';
+  const bezel = [0, 4].map((i) => `<rect x="${networkGs308tX(i) - 8}" y="${g.BEZEL_Y}" width="288" height="66" rx="3" fill="url(#ng-bezel-${uid})"/>`).join("");
+  const slots = Array.from({ length: 8 }, (_, i) => {
+    // By its number: some ports may be left out in the switch's integration
+    const p = ports.find((port) => Number(port.label) === i + 1);
+    const [col, dark] = NETWORK_PORT_COLORS[p?.state] || NETWORK_PORT_COLORS.unknown;
+    const x = networkGs308tX(i);
+    const y = g.PORT_Y;
+    const contacts = Array.from({ length: 8 }, (_c, k) => `<rect x="${x + 16 + k * 4}" y="${y + 16}" width="2" height="12" style="fill:${dark}" opacity="0.8"/>`).join("");
+    const glow = p?.state === "up" ? `<rect x="${x + 1}" y="${g.BEZEL_Y + 2}" width="16" height="10" rx="2" style="fill:${col}" opacity="0.3"/>` : "";
+    return `<g>${p?.title ? `<title>${networkEsc(p.title)}</title>` : ""}<rect x="${x}" y="${y}" width="${g.CELL}" height="${g.PORT_H}" rx="2" fill="#0d0e10"/><path d="M${x + 6} ${y + 6} h50 v28 h-16 v6 h-18 v-6 h-16 z" style="fill:${col}"/>${contacts}<rect x="${x + 3}" y="${g.BEZEL_Y + 4}" width="12" height="6" rx="1" style="fill:${p?.state === "up" ? col : p?.state === "alert" ? "#2a2b2e" : "#5f6368"}"/>${glow}${text(x + 31, 126, 13, "#d6d6d6", i + 1, mid)}</g>`;
+  }).join("");
+  return `<svg class="chassis" viewBox="0 0 ${g.W} ${g.H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="ng-body-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2c2f"/><stop offset=".12" stop-color="#1b1c1e"/><stop offset="1" stop-color="#141517"/></linearGradient><linearGradient id="ng-bezel-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4e6e8"/><stop offset="1" stop-color="#a7abb0"/></linearGradient></defs><rect x="18" y="136" width="44" height="10" rx="2" fill="#0b0b0c"/><rect x="${g.W - 62}" y="136" width="44" height="10" rx="2" fill="#0b0b0c"/><rect x="2" y="4" width="${g.W - 4}" height="134" rx="1" fill="url(#ng-body-${uid})"/><rect x="2" y="4" width="${g.W - 4}" height="6" rx="1" fill="#ffffff" opacity="0.07"/>${text(26, 34, 17, "#f2f2f2", "NETGEAR", ' font-weight="700" letter-spacing="1.5"')}${text(44, 48, 9, "#d0d0d0", "S350 Series")}${text((g.X0 + right) / 2, 28, 10, "#e6e6e6", "Green=1000M, Yellow=100M/10M, Blink=ACT", mid)}${text(right, 30, 17, "#f2f2f2", "GS308T", ' font-weight="700" text-anchor="end"')}${text(44, 80, 9, "#d0d0d0", "Power", mid)}<rect x="35" y="88" width="18" height="8" rx="2" fill="#3a3b3e"/><rect x="37" y="90" width="14" height="4" rx="1" style="fill:${powerColor}"/><rect x="31" y="84" width="26" height="16" rx="4" style="fill:${powerColor}" opacity="0.18"/>${text(100, 80, 9, "#d0d0d0", "Reset", mid)}<circle cx="100" cy="92" r="4.5" fill="#0b0b0c" stroke="#3a3b3e" stroke-width="1.5"/>${bezel}${slots}</svg>`;
+};
+
+/** Whether the switch has its own drawing: a GS308T, not its PoE version (GS308TP), with no other port than its 8. */
+const networkIsGs308t = (model, ports) => /GS308T(?!P)/i.test(model || "") && ports.every((p) => /^[1-8]$/.test(p.label));
+
+/** Where the port of index `i` is on the front panel of `ports` (its centre), with the panel's size. */
+export const networkPortSpot = (ports, i, model) => {
+  if (networkIsGs308t(model, ports)) return { x: networkGs308tX(Number(ports[i].label) - 1) + 31, y: 74, W: NETWORK_GS308T.W, H: NETWORK_GS308T.H };
+  const count = ports.length;
   const { rows, PW, X0, W, H, rowY } = networkChassisGrid(count);
   return { x: X0 + Math.floor(i / rows) * PW + 20, y: rowY[i % rows] + 18, W, H };
 };
 
 /**
  * The switch's front panel. `ports`: [{ label, state, title }], `uid` keeps the gradient of several switches apart,
- * `powerColor` the power light (green when the switch is reachable).
+ * `model` its model (one that is drawn gets its own front panel), `powerColor` the power light (green when the switch
+ * is reachable).
  */
-export const networkChassisSvg = (ports, uid, powerColor = "#43a047") => {
+export const networkChassisSvg = (ports, uid, model = "", powerColor = "#43a047") => {
+  if (networkIsGs308t(model, ports)) return networkGs308tSvg(ports, uid, powerColor);
   const list = ports.length ? ports : Array.from({ length: 8 }, (_, i) => ({ label: String(i + 1), state: "unknown" }));
   const { rows, PW, X0, W, H, rowY } = networkChassisGrid(list.length);
   const vents = Array.from({ length: 6 }, (_, i) => `<rect x="${22 + i * 14}" y="${H / 2 - 22}" width="6" height="44" rx="3" class="hs-vent"/>`).join("");

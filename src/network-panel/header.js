@@ -67,6 +67,7 @@ Object.assign(NetworkPanel.prototype, {
     named.sort((a, b) => Number(b.state === "down") - Number(a.state === "down"));
     return {
       switches,
+      models: this._inv.switches.map((sw) => sw.model),
       named,
       down: named.filter((p) => p.state === "down"),
       active: ports.filter((p) => p.state === "up").length,
@@ -92,6 +93,7 @@ Object.assign(NetworkPanel.prototype, {
     const ap = routers.find((r) => networkRouterKind(r) === "ap");
     const other = this._topology?.gateway || routers[0];
     const online = this._online();
+    const rack = inv ? this._headerPorts() : { switches: [], models: [] };
     return {
       pill: !inv ? null : online ? ["ok", this._t("pill_online")] : ["idle", this._t(box ? "unknown" : "pill_nobox")],
       sub: [model, clients.length ? `${this._t("tracked")} · ${home} ${this._t("online")}` : ""].filter(Boolean).join(" · "),
@@ -99,7 +101,8 @@ Object.assign(NetworkPanel.prototype, {
       data: {
         online: online !== false,
         box: box ? networkBoxPicture(box) : "",
-        switches: inv ? this._headerPorts().switches : [],
+        switches: rack.switches,
+        models: rack.models,
         ap: ap ? networkRouterPicture(ap) : "",
         router: other ? networkRouterPicture(other) : "",
         wifi: (inv?.wifi || []).some((id) => networkWifiOn(this._st(id))),

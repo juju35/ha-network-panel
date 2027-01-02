@@ -1,7 +1,7 @@
 """Constants for the Network Panel integration."""
 
 DOMAIN = "network_panel"
-VERSION = "2.4.0"
+VERSION = "2.4.1"
 
 # Files served by the integration, and the sidebar panel (its own path, not /network_panel, so the frontend's panel
 # route never shadows the files)
@@ -109,9 +109,11 @@ SOURCE_NAMES = {
     "npm": "Nginx Proxy Manager",
 }
 
-# Options of the config entry: the sources read (integration domains; none chosen means every one found) and the
-# devices shown as switches besides the ones recognised by their model (a generic switch, its ports as entities)
+# Options of the config entry: the sources not read (integration domains; an integration added later is read, as is one
+# this panel learns to read) and the devices shown as switches besides the ones recognised by their model (a generic
+# switch, its ports as entities). The form asks for the sources read.
 CONF_SOURCES = "sources"
+CONF_EXCLUDED_SOURCES = "excluded_sources"
 CONF_SWITCHES = "switches"
 # Optional: the device to show as the internet box (empty = automatic detection).
 CONF_BOX_DEVICE = "box_device"

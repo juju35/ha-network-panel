@@ -11,7 +11,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
-from .const import DOMAIN, I18N_URL, PANEL_PATH, PANEL_URL
+from .const import CONF_SOURCES, DOMAIN, I18N_URL, PANEL_PATH, PANEL_URL
 from .panel import INVENTORY_CACHE, async_register_commands, async_register_panel
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -27,6 +27,20 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         ]
     )
     async_register_commands(hass)
+    return True
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """1.2: the sources left out are kept, no longer those read.
+
+    The list kept was the integrations found on the day of the form, so one added since was never read. Nothing tells
+    it from one unticked on purpose: every source is read again.
+    """
+    if entry.version > 1:
+        return False
+    if entry.minor_version < 2:
+        options = {key: value for key, value in entry.options.items() if key != CONF_SOURCES}
+        hass.config_entries.async_update_entry(entry, options=options, minor_version=2)
     return True
 
 

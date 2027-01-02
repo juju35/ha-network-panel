@@ -10,3 +10,5 @@ _.async_step_init  # unused method (custom_components/network_panel/config_flow.
 url  # unused variable (custom_components/network_panel/discovery.py): Device field, sent through asdict
 temps  # unused variable (custom_components/network_panel/discovery.py): Device field, sent through asdict
 fans  # unused variable (custom_components/network_panel/discovery.py): Device field, sent through asdict
+async_migrate_entry  # unused function (custom_components/network_panel/__init__.py)
+MINOR_VERSION  # unused variable (custom_components/network_panel/config_flow.py)

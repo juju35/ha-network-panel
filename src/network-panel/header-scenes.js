@@ -47,15 +47,15 @@ const nhGlobe = (night, x, y, r, on) => {
 };
 
 /** The switches (two at most) of a rack, and where each of their ports is. */
-const nhSwitches = (switches, x, y, w, h, step) =>
+const nhSwitches = (switches, models, x, y, w, h, step) =>
   switches
     .slice(0, 2)
-    .map((ports, i) => nhFit(networkChassisSvg(ports, `head${i}`), x, y + i * step, w, h))
+    .map((ports, i) => nhFit(networkChassisSvg(ports, `head${i}`, models?.[i]), x, y + i * step, w, h))
     .join("");
 
 // ----- Overview: the house in section, from the mast to the devices -----
 
-const nhOverview = (c, { online, box, switches, ap, router, wifi }) => {
+const nhOverview = (c, { online, box, switches, models, ap, router, wifi }) => {
   const { night } = c;
   const wall = night ? "#8794ad" : "#fff";
   const steel = night ? "#8ea0c4" : "#6f86ad";
@@ -73,7 +73,7 @@ const nhOverview = (c, { online, box, switches, ap, router, wifi }) => {
   s += online ? nhFill("M152 37l12 7.5l-12 7.5Z", "#fff", 'opacity=".92"') : nhIcon("wifi_off", 157, 44, 15, "#aab6c6");
   s += nhImage(box, 187, 27, 64, 36) + (box && wifi && online ? nhWaves(219, 36, c.accent, [9, 15], -1, 2) : "");
   // Office: the switches in their rack, a computer without one
-  if (switches.length) s += nhRect(274, 28, 124, 49, night ? "#1c2740" : "#53627c", 3) + nhRect(277, 31, 118, 46, night ? "#111a2b" : "#36445c", 2) + nhSwitches(switches, 280, switches.length > 1 ? 32.5 : 43, 112, 21, 22.5);
+  if (switches.length) s += nhRect(274, 28, 124, 49, night ? "#1c2740" : "#53627c", 3) + nhRect(277, 31, 118, 46, night ? "#111a2b" : "#36445c", 2) + nhSwitches(switches, models, 280, switches.length > 1 ? 32.5 : 43, 112, 21, 22.5);
   else s += nhRect(280, 62, 112, 4, c.wood, 2) + nhRect(286, 66, 4, 11, c.wood2) + nhRect(382, 66, 4, 11, c.wood2) + nhRect(312, 32, 48, 27, c.screen, 2) + nhRect(314.5, 34.5, 43, 22, screen, 1) + nhRect(328, 59, 16, 3, c.metal2);
   // Bedroom: the access point on the ceiling (or the router on the desk), a laptop and a phone
   s += nhImage(ap, 452, 8, 62, 33) + (ap && wifi ? nhWaves(483, 25, c.accent, [18, 27], 1, 2) : "");
@@ -151,19 +151,19 @@ const nhRouters = (c, { gear, stats }) => {
 
 const NH_CORDS = ["#f59f00", "#2f9e44", "#1c7ed6", "#9c5de0"];
 
-const nhSwitchRack = (c, { switches, named, active, total, known }) => {
+const nhSwitchRack = (c, { switches, models, named, active, total, known }) => {
   const shown = switches.slice(0, 2);
   const two = shown.length > 1;
   const top = two ? [2.5, 40.5] : [21.5];
   let s = nhShade(124, 124) + nhRect(0, 0, 248, 80, c.night ? "#24354a" : "#4a5b74", 4) + nhRect(9, 3, 230, 74, c.night ? "#0e1826" : "#2b394e", 2);
   s += [12, 30, 48, 66].map((y) => nhDot(4.5, y, 1.5, "#0b1420") + nhDot(243.5, y, 1.5, "#0b1420")).join("");
-  s += shown.map((ports, i) => nhFit(networkChassisSvg(ports, `head${i}`), 26, top[i], 196, 37)).join("");
+  s += shown.map((ports, i) => nhFit(networkChassisSvg(ports, `head${i}`, models?.[i]), 26, top[i], 196, 37)).join("");
   let x = 268;
   // Four ports at most, those of the switches drawn: the cords run between the rows of cards
   const cords = named.filter((p) => p.sw < shown.length).slice(0, 4);
   if (cords.length) {
     const cards = cords.map((p, i) => {
-      const spot = networkPortSpot(shown[p.sw].length, p.index);
+      const spot = networkPortSpot(shown[p.sw], p.index, models?.[p.sw]);
       const k = Math.min(196 / spot.W, 37 / spot.H);
       const down = p.state === "down";
       return {

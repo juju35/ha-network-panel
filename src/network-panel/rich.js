@@ -214,7 +214,7 @@ Object.assign(NetworkPanel.prototype, {
       const active = ports.filter((p) => p.state === "up").length;
       const watched = ports.filter((p) => p.state === "down" && p.watched).length;
       const health = this._health(sw);
-      nodes.push(this._pnode(`<span class="psw">${networkChassisSvg(ports, `plan${i}`)}</span>`, sw.name, [ports.length ? this._t("ports_active", { n: ports.length, active }) : sw.model, watched ? this._watchedLabel(ports, watched) : "", this._rate(sw.entities.rate_down) !== null ? `↓ ${this._formatRate(lang, this._rate(sw.entities.rate_down))}` : ""], health.cls, health.text, "wifi"));
+      nodes.push(this._pnode(`<span class="psw">${networkChassisSvg(ports, `plan${i}`, sw.model)}</span>`, sw.name, [ports.length ? this._t("ports_active", { n: ports.length, active }) : sw.model, watched ? this._watchedLabel(ports, watched) : "", this._rate(sw.entities.rate_down) !== null ? `↓ ${this._formatRate(lang, this._rate(sw.entities.rate_down))}` : ""], health.cls, health.text, "wifi"));
     });
     for (const r of inv.routers) {
       const clients = networkValue(this._st(r.entities.clients));
@@ -441,7 +441,7 @@ Object.assign(NetworkPanel.prototype, {
       this._traffic(e.rate_up, e.tx_total, `↑ ${this._t("sent")}`) || this._portsTraffic(sw, "rate_up", `↑ ${this._t("sent")}`),
     ].join("");
     const power = this._st(e.power) ? `<div class="r" style="margin-top:10px"><span class="s m">${networkEsc(this._t("power"))}</span>${this._toggleSw(e.power, sw.name)}</div>` : "";
-    const chassis = extra && !ports.length ? "" : this._customSwitch(sw,ports) || networkChassisSvg(ports, `tab${i}`);
+    const chassis = extra && !ports.length ? "" : this._customSwitch(sw,ports) || networkChassisSvg(ports, `tab${i}`, sw.model);
     return `<div class="c swc"><div class="h"><span>${networkEsc(sw.name)}</span><span class="s m">${networkEsc([sw.model, sw.sw_version ? `${this._t("firmware")} ${sw.sw_version}` : ""].filter(Boolean).join(" · "))}</span></div>${chassis}${names}<div class="gs">${tiles}</div>${power}</div>`;
   },
 
