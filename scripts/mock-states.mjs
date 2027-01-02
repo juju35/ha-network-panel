@@ -190,6 +190,7 @@ export const inventory = {
     details: ["sensor.adguard_home_safe_browsing_blocked", "sensor.adguard_home_parental_control_blocked", "sensor.adguard_home_safe_searches_enforced", "sensor.adguard_home_rules_count"],
     buttons: ["button.adguard_home_refresh_filters"],
     updates: ["update.adguard_home"],
+    protection: "switch.adguard_home_protection",
     switches: ["switch.adguard_home_protection", "switch.adguard_home_filtering", "switch.adguard_home_parental_control", "switch.adguard_home_safe_search"],
   },
   speed: { platform: "speedtestdotcom", title: "Speedtest.net", entities: { download: "sensor.speedtest_download", upload: "sensor.speedtest_upload", ping: "sensor.speedtest_ping", jitter: "sensor.speedtest_jitter" } },

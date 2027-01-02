@@ -765,8 +765,9 @@ export class NetworkPanel extends HTMLElement {
   }
 
   _dnsProtected(dns = this._inv.dns) {
-    if (!dns?.switches.length || dns.platform === "nextdns") return null;
-    return networkOn(this._st(dns.switches[0]));
+    // Told by the integration, never "the first switch": AdGuard Home's may be its DHCP server (#61)
+    const st = this._st(dns?.protection);
+    return st && ["on", "off"].includes(st.state) ? st.state === "on" : null;
   }
 
   // ----- Devices -----

@@ -200,6 +200,33 @@ async def test_dns_speed_and_proxy(hass: HomeAssistant):
     assert inv.box is None
 
 
+async def test_adguard_protection_is_never_the_dhcp_server(hass: HomeAssistant):
+    """Its switches come in any order, the DHCP server first (#61)."""
+    adguard = _entry(hass, "adguard", "AdGuard Home")
+    dev = _device(hass, adguard, "adg", "AdGuard Home")
+    _entity(hass, adguard, dev, "sensor", "adguard_home_dns_queries", key="dns_queries")
+    dhcp = _entity(hass, adguard, dev, "switch", "adguard_home_dhcp")
+    protection = _entity(hass, adguard, dev, "switch", "adguard_home_protection", key="protection")
+    filtering = _entity(hass, adguard, dev, "switch", "adguard_home_filtering", key="filtering")
+
+    inv = async_inventory(hass)
+    assert inv.dns["protection"] == protection
+    assert inv.dns["switches"] == [dhcp, protection, filtering]
+
+    # Disabled: nothing stands in for it
+    er.async_get(hass).async_update_entity(protection, disabled_by=er.RegistryEntryDisabler.USER)
+    assert async_inventory(hass).dns["protection"] is None
+
+
+async def test_protection_of_the_other_filters(hass: HomeAssistant):
+    pihole = _entry(hass, "pi_hole", "Pi-hole")
+    only = _entity(hass, pihole, _device(hass, pihole, "pi", "Pi-hole"), "switch", "pi_hole")
+    nextdns = _entry(hass, "nextdns", "Home")
+    _entity(hass, nextdns, _device(hass, nextdns, "nd", "Home"), "switch", "home_block_page", key="block_page")
+    found = {f["platform"]: f["protection"] for f in async_inventory(hass).filters}
+    assert found == {"pi_hole": only, "nextdns": None}
+
+
 async def test_nextdns_discovery(hass: HomeAssistant):
     nextdns = _entry(hass, "nextdns", "Maison")
     dev = _device(hass, nextdns, "ndns", "Maison", manufacturer="NextDNS Inc.")

@@ -464,6 +464,19 @@ def _first(entities: list[er.RegistryEntry], domain: str, slots: dict[str, re.Pa
     return found
 
 
+def _protection(platform: str, entities: list[er.RegistryEntry]) -> str | None:
+    """The one switch that says whether the filter protects, and that turns it back on: None when it can't be told.
+
+    AdGuard Home registers its DHCP server next to its protection, in any order (#61): never the first switch there.
+    """
+    switches = [e for e in entities if e.domain == "switch"]
+    if platform == "adguard":
+        switches = [e for e in switches if _key(e) == "protection"]
+    elif platform == "nextdns":
+        return None
+    return switches[0].entity_id if len(switches) == 1 else None
+
+
 def _nextdns(entities: list[er.RegistryEntry], slots: dict[str, str]) -> tuple[list[str], list[str]]:
     """NextDNS: its blocked ratio in the ratio slot, its switches without the parental ones, its chosen details."""
     sensors = {_key(e): e.entity_id for e in entities if e.domain == "sensor"}
@@ -657,6 +670,7 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
                     "title": entry.title,
                     "entities": dns_slots,
                     "switches": dns_switches,
+                    "protection": _protection(platform, entry_entities),
                     # The other counters (parental, safe browsing, rules, clients…), its buttons (refresh the
                     # filters) and pending updates, as ha-dns-filter-card shows them
                     "details": dns_details,
