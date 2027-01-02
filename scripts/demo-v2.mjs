@@ -82,6 +82,7 @@ inventory.filters = [
       blocked: add("sensor.pi_block", "Blocked", "1920"),
     },
     switches: [add("switch.pi", "Pi-hole", "on")],
+    protection: "switch.pi",
   },
 ];
 const json = (x) => JSON.stringify(x).replaceAll("<", "\\u003c");

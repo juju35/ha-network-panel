@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- **AdGuard Home**: *Protection on / off* now reads the protection switch itself. It took the first switch of the integration, which could be the DHCP server: the panel then said *Protection off* wrongly, and its **Turn on** button would have started AdGuard's DHCP server. When the protection can't be told (its entity is disabled), the panel says nothing and offers no button (#61).
+
 ## 2.4.1 - 2027-01-02
 
 ### Fixes

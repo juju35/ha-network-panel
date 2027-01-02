@@ -341,6 +341,25 @@ test("denied and error states", () => {
   assert.match(p.shadowRoot.innerHTML, /boom &lt;x&gt;/);
 });
 
+test("AdGuard Home's DHCP server is never taken for its protection (#61)", () => {
+  const at = (id, state) => [id, { entity_id: id, state, attributes: { friendly_name: id } }];
+  const p = panel();
+  const show = (protection, state) => {
+    p._hass.states = { ...states, ...Object.fromEntries([at("switch.adguard_home_dhcp", "off"), at("switch.adguard_home_protection", state)]) };
+    p._inv.dns = { ...inventory.dns, switches: ["switch.adguard_home_dhcp", ...inventory.dns.switches], protection };
+    return p._attention().map((x) => x.join(" ")).filter((x) => x.includes("Protection off"));
+  };
+  assert.deepEqual(show("switch.adguard_home_protection", "on"), []);
+  const [off] = show("switch.adguard_home_protection", "off");
+  assert.match(off, /data-arg="switch\.adguard_home_protection"/);
+  assert.doesNotMatch(off, /dhcp/);
+  // Not told, or not read: nothing is said, and no button is offered
+  for (const args of [[null, "off"], ["switch.adguard_home_protection", "unavailable"]]) {
+    assert.deepEqual(show(...args), []);
+    assert.equal(p._dnsProtected(), null);
+  }
+});
+
 test("an empty network says what to add", () => {
   const p = panel([], { states: {} });
   p._inv = { box: null, routers: [], switches: [], wifi: [], dns: null, speed: null, proxy: null, sources: [], settings: {} };
