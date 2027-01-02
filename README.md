@@ -31,7 +31,7 @@
   <a href="https://www.netgear.com"><img src="https://raw.githubusercontent.com/juju35/ha-network-panel/main/images/netgear.svg" alt="NETGEAR" height="32"></a>&nbsp;&nbsp;
   <a href="https://mikrotik.com"><img src="https://raw.githubusercontent.com/juju35/ha-network-panel/main/images/mikrotik.svg" alt="MikroTik" height="32"></a>&nbsp;&nbsp;
   <a href="https://openwrt.org"><img src="https://raw.githubusercontent.com/juju35/ha-network-panel/main/images/openwrt.svg" alt="OpenWrt" height="32"></a>&nbsp;&nbsp;
-  <a href="https://github.com/juju35/ha-snmp-device"><img src="https://raw.githubusercontent.com/juju35/ha-network-panel/main/images/snmp_device.svg" alt="SNMP Device" height="32"></a>&nbsp;&nbsp;
+  <a href="https://github.com/juju35/ha-snmp-device"><img src="https://raw.githubusercontent.com/juju35/ha-snmp-device/main/custom_components/snmp_device/brand/icon.png" alt="SNMP Device" height="32"></a>&nbsp;&nbsp;
   <a href="https://adguard.com/adguard-home/overview.html"><img src="https://raw.githubusercontent.com/juju35/ha-network-panel/main/images/adguard.svg" alt="AdGuard Home" height="32"></a>&nbsp;&nbsp;
   <a href="https://pi-hole.net"><img src="https://raw.githubusercontent.com/juju35/ha-network-panel/main/images/pihole.svg" alt="Pi-hole" height="32"></a>&nbsp;&nbsp;
   <a href="https://nextdns.io"><img src="https://raw.githubusercontent.com/juju35/ha-network-panel/main/images/nextdns.png" alt="NextDNS" height="32"></a>&nbsp;&nbsp;
